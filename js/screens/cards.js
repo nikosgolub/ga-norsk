@@ -5,6 +5,7 @@ import * as cards from '../features/cards.js';
 import { buzz } from '../core/tg.js';
 import { toast } from '../features/toast.js';
 import { update } from '../core/store.js';
+import { GA_LOGO } from '../core/logo.js';
 import { findLine, playContext, stopContext } from '../features/ctxaudio.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,8 +16,8 @@ const bindSpk = app => app.querySelectorAll('[data-ctx]').forEach(b => { b.oncli
 
 register('cards', app => {
   const all = cards.list(), dueN = cards.due().length;
-  app.innerHTML = topbar(L('Мои карточки', 'My Cards')) +
-    '<p class="mut">' + wordsN(all.length) + '</p>' +
+  app.innerHTML = topbar('<span class="logo">' + GA_LOGO + '</span>') +
+    '<h1 class="h2">' + L('Мои карточки', 'My Cards') + '</h1><p class="mut">' + wordsN(all.length) + '</p>' +
     (dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-4)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
     (all.length ? '' : '<div class="empty"><img src="img/s/S-empty-words.webp" alt="" width="240" height="180"><p class="mut">' + L('Пока пусто. Нажми на слово в режиме «Следить» — оно появится здесь.', 'Empty for now. Tap a word in Follow mode — it will appear here.') + '</p></div>') +
     '<div class="list" style="margin-top:var(--sp-4)">' + all.map((w, i) =>

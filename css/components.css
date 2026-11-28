@@ -187,3 +187,9 @@
 .streak .chk{color:var(--ok);font-weight:800}
 .rcard .spk.under{position:static;width:48px;height:48px;color:var(--night-ink)}
 .rcard .spk.under svg{width:26px;height:26px}
+
+/* wordmark */
+.logo{color:var(--ink);line-height:0;display:flex;align-items:center}
+.logo svg{display:block;height:28px;width:65px}   /* AD 2026-11-28: 28×65, min 24 high, clear space 8 */
+.top .logo{margin-left:var(--sp-1)}   /* 16 page padding + 4 = 20 margin */
+.top{min-height:44px}

@@ -2,6 +2,7 @@ import { DIALOGS } from '../data/dialogs.js';
 import { cover } from '../data/covers.js';
 import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js';
 import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js';
+import { GA_LOGO } from '../core/logo.js';
 import * as P from '../core/player.js';
 import { dialogRow, bindRows } from './path.js';
 import { register, go } from '../core/router.js';
@@ -47,7 +48,7 @@ register('home', app => {
   const shown = [cur, cur + 1, cur + 2].filter(k => k < DIALOGS.length);
   const tot = dlgTotal(cd.id);
   app.innerHTML =
-    '<div class="top"><span class="t">Gå!</span>' + streakHTML() + '<button class="hb round" id="th" aria-label="' + L('Тема', 'Theme') + '">◐</button></div>' +
+    '<div class="top"><span class="t logo">' + GA_LOGO + '</span>' + streakHTML() + '<button class="hb round" id="th" aria-label="' + L('Тема', 'Theme') + '">◐</button></div>' +
     noteHTML() +
     '<div class="night-card day-card" style="margin-top:var(--sp-4)">' + ring(sec) + '<p class="sline" id="sline">' + streakLine(sec) + '</p>' +
       '<button class="btn" id="go">' + BTN(cs, cur) + '</button>' + (tot ? '<p class="cap">' + L('на диалоге ', 'on this dialogue ') + fmtDur(tot) + '</p>' : '') + '</div>' +
