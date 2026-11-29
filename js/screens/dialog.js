@@ -19,8 +19,8 @@ const PAUSE = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true
 const SW = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const ICON = {
   back: '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '><path d="m15 18-6-6 6-6"/></svg>',
-  ccw: '<svg width="28" height="28" viewBox="0 0 24 24" ' + SW + '><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" stroke="none" fill="currentColor" font-family="Manrope,system-ui">5</text></svg>',
-  cw: '<svg width="28" height="28" viewBox="0 0 24 24" ' + SW + '><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" stroke="none" fill="currentColor" font-family="Manrope,system-ui">5</text></svg>'
+  ccw: '<svg width="32" height="32" viewBox="0 0 24 24" ' + SW + '><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" stroke="none" fill="currentColor" font-family="Manrope,system-ui">5</text></svg>',
+  cw: '<svg width="32" height="32" viewBox="0 0 24 24" ' + SW + '><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" stroke="none" fill="currentColor" font-family="Manrope,system-ui">5</text></svg>'
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -53,26 +53,27 @@ register('dialog', (app, { i, autoplay }) => {
           (mode === 'follow' ? '<button class="glass-btn pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button>' : '<span class="pill-gap"></span>') +
         '</div>' +
         (mode === 'listen' ? listenBody(total) : followBody()) +
-        (mode === 'listen' && total >= 3 * 3600 && !stripHidden ? '<div class="strip"><button class="btn" id="toFollow">' + L('Слышу все звуки → Следить', 'I hear every sound → Follow') + '</button><button class="link" id="keep">' + L('Позже', 'Later') + '</button></div>' : '') +
+        (mode === 'listen' && total >= 3 * 3600 && !stripHidden ? '<div class="strip"><button class="link" id="keep">' + L('Позже', 'Later') + '</button><button class="btn" id="toFollow">' + L('Слышу все звуки → Следить', 'I hear every sound → Follow') + '</button></div>' : '') +
         '<div class="dock glass" id="dock">' +
-          '<div class="trk-row"><span class="tm" id="cur">0:00</span><div class="pl-track" id="trk"><i id="fill"></i></div><span class="tm" id="dur">--:--</span></div>' +
-          '<div class="ctl"><button class="cb txt" id="rate" aria-label="' + L('Скорость', 'Speed') + '">' + ((state.rate || 1) === 1 ? '1×' : '0.75×') + '</button>' +
-            '<button class="cb" id="m5" aria-label="' + L('Назад на 5 секунд', 'Back 5 seconds') + '">' + ICON.ccw + '</button>' +
+          '<div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div>' +
+          '<div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div>' +
+          '<div class="ctl3"><div class="c-l"><button class="cb txt" id="rate" aria-label="' + L('Скорость', 'Speed') + '">' + ((state.rate || 1) === 1 ? '1×' : '0.75×') + '</button></div>' +
+            '<div class="c-c"><button class="cb big" id="m5" aria-label="' + L('Назад на 5 секунд', 'Back 5 seconds') + '">' + ICON.ccw + '</button>' +
             '<button class="play' + (ghost ? ' ghost' : '') + '" id="play" aria-label="' + L('Играть', 'Play') + '">' + (audio.paused ? PLAY : PAUSE) + '</button>' +
-            '<button class="cb" id="p5" aria-label="' + L('Вперёд на 5 секунд', 'Forward 5 seconds') + '">' + ICON.cw + '</button></div>' +
+            '<button class="cb big" id="p5" aria-label="' + L('Вперёд на 5 секунд', 'Forward 5 seconds') + '">' + ICON.cw + '</button></div><div class="c-r"></div></div>' +
         '</div></div>';
     const dock = app.querySelector('#dock'); app.querySelector('.dlg').style.setProperty('--dock-h', dock.offsetHeight + 'px');
     bind();
-    if(mode === 'follow' && heardAll) pinMaster();
+    if(mode === 'follow') pinMaster(heardAll);
     if(mode === 'follow'){
       kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing,
         onSeek: t => { audio.currentTime = t; },
         heard: dlgState(d.id).heard,
         onHeard: k => {
-          toggleHeard(d.id, k); const n = dlgState(d.id).heard.length;
+          toggleHeard(d.id, k); const n = dlgState(d.id).heard.length; pinMaster(n === d.lines.length); const pb0 = app.querySelector('#play'); if(pb0) pb0.classList.toggle('ghost', n === d.lines.length);
           const h = app.querySelector('#hc'); if(h) h.textContent = n;
           const lab = app.querySelector('#hl'); if(lab) lab.textContent = n ? L('Слышу каждое слово', 'I hear every word') : L('Отметь реплики, которые слышишь целиком', 'Mark lines you hear in full');
-          if(n === d.lines.length){ const pb = app.querySelector('#play'); if(pb) pb.classList.add('ghost'); pinMaster(); toast(L('Все ', 'All ') + n + L(' реплик. Дальше?', ' lines. Next?')); }
+          if(n === d.lines.length){ const pb = app.querySelector('#play'); if(pb) pb.classList.add('ghost'); toast(L('Все ', 'All ') + n + L(' реплик. Дальше?', ' lines. Next?')); }
         },
         onWord: (w, k) => {
           if(/^\d+$/.test(w.replace(/\W/g, ''))) return;
@@ -108,7 +109,6 @@ register('dialog', (app, { i, autoplay }) => {
       '<p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' + (offline ? '<p class="method">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<p class="heard"><span id="hl">' + (n ? L('Слышу каждое слово', 'I hear every word') : L('Отметь реплики, которые слышишь целиком', 'Mark lines you hear in full')) + '</span><span><b id="hc">' + n + '</b> ' + L('из ', 'of ') + d.lines.length + '</span></p>' +
       '<div id="kh"></div>' +
-      (next ? '<button class="btn sec done-btn' + (n === d.lines.length ? ' all' : '') + '" id="mastered">' + L('Диалог освоен → к диалогу ', 'Dialogue mastered → to dialogue ') + (i + 2) + '</button>' : '') +
       '<div class="sheet-end"></div></div></div>';
   }
 
@@ -117,12 +117,16 @@ register('dialog', (app, { i, autoplay }) => {
     toast(L('Диалог ', 'Dialogue ') + (i + 1) + L(' пройден', ' done'), { action: L('Отменить', 'Undo'), onAction: () => setStage(d.id, 'follow') });
     back();
   }
-  function pinMaster(){   // 10 of 10: the transition becomes the single accent, pinned above the dock (C-10)
-    if(app.querySelector('#mstrip') || !DIALOGS[i + 1]) return;
-    const el = document.createElement('div'); el.className = 'strip'; el.id = 'mstrip';
-    el.innerHTML = '<button class="btn" id="mstripbtn">' + L('Диалог освоен → к диалогу ', 'Dialogue mastered → to dialogue ') + (i + 2) + '</button>';
-    app.querySelector('.dlg').insertBefore(el, app.querySelector('#dock')); el.querySelector('button').onclick = master;
-    app.querySelector('.dlg').classList.add('allheard'); const lb = app.querySelector('#mastered'); if(lb) lb.style.display = 'none';
+  function pinMaster(all){   // «Диалог освоен» is always pinned above the dock; accent only at 10 of 10 (C-10)
+    if(!DIALOGS[i + 1]) return;
+    let el = app.querySelector('#mstrip');
+    if(!el){
+      el = document.createElement('div'); el.className = 'strip'; el.id = 'mstrip';
+      el.innerHTML = '<button class="btn" id="mstripbtn">' + L('Диалог освоен → к диалогу ', 'Dialogue mastered → to dialogue ') + (i + 2) + '</button>';
+      app.querySelector('.dlg').insertBefore(el, app.querySelector('#dock')); el.querySelector('button').onclick = master;
+    }
+    el.querySelector('button').className = 'btn' + (all ? '' : ' sec');
+    app.querySelector('.dlg').classList.toggle('allheard', !!all);
   }
   function bind(){
     const q = s => app.querySelector(s);
@@ -139,15 +143,14 @@ register('dialog', (app, { i, autoplay }) => {
     q('#trk').onclick = e => { if(!audio.duration) return; const r = q('#trk').getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
     const tf = q('#toFollow'); if(tf) tf.onclick = () => { mode = 'follow'; P.setMode('follow'); setStage(d.id, 'follow'); draw(); };
     const kp = q('#keep'); if(kp) kp.onclick = () => { stripHidden = true; draw(); };
-    const md = q('#mastered'); if(md) md.onclick = master;
     const ms = q('#mstripbtn'); if(ms) ms.onclick = master;
   }
 
   // живые счётчики: время дня, «на диалоге», позиция — раз в секунду и по событиям плеера
   const C17 = 2 * Math.PI * 21;
   function tick(){
-    const c = app.querySelector('#cur'), f = app.querySelector('#fill'), du = app.querySelector('#dur');
-    if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration){ f.style.width = (audio.currentTime / audio.duration * 100) + '%'; du.textContent = mmss(audio.duration); } }
+    const c = app.querySelector('#cur'), f = app.querySelector('#fill'), rem = app.querySelector('#rem'), th = app.querySelector('#thumb');
+    if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration){ const pc = Math.min(100, audio.currentTime / audio.duration * 100); f.style.width = pc + '%'; if(th) th.style.left = pc + '%'; rem.textContent = '−' + mmss(audio.duration - audio.currentTime); } }
     const ln = app.querySelector('#lnow');
     if(ln){
       const sec = P.liveDaySec();

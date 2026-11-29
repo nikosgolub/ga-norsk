@@ -143,7 +143,6 @@
 .hrs{color:var(--ink-2);font-size:var(--fs-14);font-variant-numeric:tabular-nums;flex-shrink:0}
 .link-row{display:block;width:100%;min-height:44px;margin-top:var(--sp-2);text-align:left;color:var(--ink-2);font-weight:700;font-size:var(--fs-14)}
 .hb.round{border:1px solid var(--line);width:40px;height:40px;border-radius:50%;margin-left:var(--sp-2)}
-.done-btn{margin-top:var(--sp-6)}
 .kl-ear i{border-width:2px;border-color:var(--ink-2)}
 .kl.on .kl-ear i{border-color:var(--ink)}
 .kl-ear[aria-pressed=true] i{border-color:var(--ring-words)}
@@ -167,7 +166,6 @@
 .toast button{color:var(--ink)}
 .saved-row{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4)}
 .saved-row .btn{flex:1}
-.done-btn.all{background:var(--accent);color:var(--on-accent);border-color:var(--accent);min-height:56px;position:sticky;bottom:calc(var(--dock-h,150px) + var(--sp-3));z-index:2}
 .streak .chk{color:var(--ok);font-weight:800}
 .rcard .spk.under{position:static;width:48px;height:48px}
 .rcard .spk.under svg{width:26px;height:26px}
