@@ -41,7 +41,8 @@ register('dialog', (app, { i, autoplay }) => {
 
   function draw(){
     if(kar){ kar.dispose(); kar = null; }
-    const total = dlgTotal(d.id);
+    const total = dlgTotal(d.id), heardAll = dlgState(d.id).heard.length === d.lines.length;
+    const ghost = (mode === 'listen' && total >= 3 * 3600 && !stripHidden) || (mode === 'follow' && heardAll);   // one accent per screen: Play goes quiet when another action is wanted
     app.innerHTML =
       '<div class="dlg ' + mode + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
@@ -56,11 +57,12 @@ register('dialog', (app, { i, autoplay }) => {
           '<div class="trk-row"><span class="tm" id="cur">0:00</span><div class="pl-track" id="trk"><i id="fill"></i></div><span class="tm" id="dur">--:--</span></div>' +
           '<div class="ctl"><button class="cb txt" id="rate" aria-label="' + L('Скорость', 'Speed') + '">' + ((state.rate || 1) === 1 ? '1×' : '0.75×') + '</button>' +
             '<button class="cb" id="m5" aria-label="' + L('Назад на 5 секунд', 'Back 5 seconds') + '">' + ICON.ccw + '</button>' +
-            '<button class="play" id="play" aria-label="' + L('Играть', 'Play') + '">' + (audio.paused ? PLAY : PAUSE) + '</button>' +
+            '<button class="play' + (ghost ? ' ghost' : '') + '" id="play" aria-label="' + L('Играть', 'Play') + '">' + (audio.paused ? PLAY : PAUSE) + '</button>' +
             '<button class="cb" id="p5" aria-label="' + L('Вперёд на 5 секунд', 'Forward 5 seconds') + '">' + ICON.cw + '</button></div>' +
         '</div></div>';
     const dock = app.querySelector('#dock'); app.querySelector('.dlg').style.setProperty('--dock-h', dock.offsetHeight + 'px');
     bind();
+    if(mode === 'follow' && heardAll) pinMaster();
     if(mode === 'follow'){
       kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing,
         onSeek: t => { audio.currentTime = t; },
@@ -69,7 +71,7 @@ register('dialog', (app, { i, autoplay }) => {
           toggleHeard(d.id, k); const n = dlgState(d.id).heard.length;
           const h = app.querySelector('#hc'); if(h) h.textContent = n;
           const lab = app.querySelector('#hl'); if(lab) lab.textContent = n ? L('Слышу каждое слово', 'I hear every word') : L('Отметь реплики, которые слышишь целиком', 'Mark lines you hear in full');
-          if(n === d.lines.length){ const m = app.querySelector('#mastered'); if(m){ m.classList.add('all'); m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } toast(L('Все ', 'All ') + n + L(' реплик. Дальше?', ' lines. Next?')); }
+          if(n === d.lines.length){ const pb = app.querySelector('#play'); if(pb) pb.classList.add('ghost'); pinMaster(); toast(L('Все ', 'All ') + n + L(' реплик. Дальше?', ' lines. Next?')); }
         },
         onWord: (w, k) => {
           if(/^\d+$/.test(w.replace(/\W/g, ''))) return;
@@ -87,13 +89,13 @@ register('dialog', (app, { i, autoplay }) => {
       : total >= 7200 ? 'Два часа на этом диалоге. Знакомые куски начнут всплывать сами. Не всё сразу — это нормально.'
       : total >= 3600 ? 'Час на этом диалоге. Мозг делит кашу звуков на слова, даже если пока не слышно.'
       : 'Не ищи смысл. Просто слушай — уши привыкают к звукам.';
-    const C = 2 * Math.PI * 17;
+    const C = 2 * Math.PI * 21;
     return '<div class="listen' + (ready && !stripHidden ? ' has-strip' : '') + '"><img class="art" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
-      '<h2 class="lt" lang="nb">' + esc(d.title) + '</h2><p class="mut one">' + esc(d.sub) + '</p>' +
-      '<div class="lday"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--tint-2)" stroke-width="6"/>' +
-        '<circle id="lring" cx="20" cy="20" r="17" fill="none" stroke="var(--ring-day)" stroke-width="6" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" transform="rotate(-90 20 20)"/></svg>' +
-        '<b id="lnow">0:00</b><span>' + L('из 3 ч сегодня', 'of 3 h today') + '</span></div>' +
-      '<p class="mut one" id="ltot"></p>' + (ready && !stripHidden ? '' : '<p class="method">' + msg + '</p>') + '</div>';
+      '<h2 class="lt" lang="nb">' + esc(d.title.replace(/\s+[-–—]\s+(\d+)$/, ' · $1')) + '</h2><p class="mut one">' + esc(d.sub.split(' · ')[0].replace(/\s+[-–—]\s+(\d+)$/, ', часть $1')) + '</p>' +
+      '<div class="lday"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--line)" stroke-width="6"/>' +
+        '<circle id="lring" cx="24" cy="24" r="21" fill="none" stroke="var(--ring-day)" stroke-width="6" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" transform="rotate(-90 24 24)"/></svg>' +
+        '<div class="ltx"><p class="l1"><span id="lnow">0:00</span> ' + L('из 3 ч сегодня', 'of 3 h today') + '</p><p class="l2" id="ltot"></p></div></div>' +
+      (ready && !stripHidden ? '' : '<p class="method">' + msg + '</p>') + '</div>';
   }
 
   function followBody(){
@@ -109,6 +111,18 @@ register('dialog', (app, { i, autoplay }) => {
       '<div class="sheet-end"></div></div></div>';
   }
 
+  function master(){
+    setStage(d.id, 'done'); P.unload(); buzz('win');
+    toast(L('Диалог ', 'Dialogue ') + (i + 1) + L(' пройден', ' done'), { action: L('Отменить', 'Undo'), onAction: () => setStage(d.id, 'follow') });
+    back();
+  }
+  function pinMaster(){   // 10 of 10: the transition becomes the single accent, pinned above the dock (C-10)
+    if(app.querySelector('#mstrip') || !DIALOGS[i + 1]) return;
+    const el = document.createElement('div'); el.className = 'strip'; el.id = 'mstrip';
+    el.innerHTML = '<button class="btn" id="mstripbtn">' + L('Диалог освоен → к диалогу ', 'Dialogue mastered → to dialogue ') + (i + 2) + '</button>';
+    app.querySelector('.dlg').insertBefore(el, app.querySelector('#dock')); el.querySelector('button').onclick = master;
+    app.querySelector('.dlg').classList.add('allheard'); const lb = app.querySelector('#mastered'); if(lb) lb.style.display = 'none';
+  }
   function bind(){
     const q = s => app.querySelector(s);
     q('#bk').onclick = back;
@@ -124,16 +138,12 @@ register('dialog', (app, { i, autoplay }) => {
     q('#trk').onclick = e => { if(!audio.duration) return; const r = q('#trk').getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
     const tf = q('#toFollow'); if(tf) tf.onclick = () => { mode = 'follow'; P.setMode('follow'); setStage(d.id, 'follow'); draw(); };
     const kp = q('#keep'); if(kp) kp.onclick = () => { stripHidden = true; draw(); };
-    const md = q('#mastered');
-    if(md) md.onclick = () => {
-      setStage(d.id, 'done'); P.unload(); buzz('win');
-      toast(L('Диалог ', 'Dialogue ') + (i + 1) + L(' пройден', ' done'), { action: L('Отменить', 'Undo'), onAction: () => setStage(d.id, 'follow') });
-      back();
-    };
+    const md = q('#mastered'); if(md) md.onclick = master;
+    const ms = q('#mstripbtn'); if(ms) ms.onclick = master;
   }
 
   // живые счётчики: время дня, «на диалоге», позиция — раз в секунду и по событиям плеера
-  const C17 = 2 * Math.PI * 17;
+  const C17 = 2 * Math.PI * 21;
   function tick(){
     const c = app.querySelector('#cur'), f = app.querySelector('#fill'), du = app.querySelector('#dur');
     if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration){ f.style.width = (audio.currentTime / audio.duration * 100) + '%'; du.textContent = mmss(audio.duration); } }
