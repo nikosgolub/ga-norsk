@@ -1,0 +1,58 @@
+/* Direction C (Art Director, 29.11): margins 20, spacing 4/8/12/16/20/24/32/40/48, one accent per screen, no dark block.
+   Loaded after components.css and overrides it. Spec: design-review/2026-11-28-redesign/screens-C-spec.md */
+#app{padding-left:var(--sp-5);padding-right:var(--sp-5);
+  padding-top:max(56px,calc(var(--tg-top,0px) + env(safe-area-inset-top)));
+  padding-bottom:calc(var(--sp-8) + env(safe-area-inset-bottom))}
+.btn{border-radius:28px;min-height:56px;font-size:var(--fs-16);font-weight:800}
+.btn.sec{border:2px solid var(--ink);color:var(--ink);background:none}
+.top{min-height:44px;gap:var(--sp-3)}
+.top .sp{flex:1}
+.top .logo{margin-left:0}
+.hb.round{width:44px;height:44px;margin-left:0;border:1px solid var(--line);background:var(--surface);font-size:var(--fs-16)}
+.streak{height:44px;border-radius:22px;padding:0 var(--sp-4);background:var(--surface);border:1px solid var(--line);color:var(--ink);gap:var(--sp-2)}
+.streak b{font-weight:800}
+
+/* Home: day block */
+.day{display:flex;align-items:center;gap:var(--sp-4);margin-top:var(--sp-6)}
+.ring72{width:72px;height:72px;flex-shrink:0;transform:rotate(-90deg)}
+.dtx{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0}
+.dtx .num{font-size:var(--fs-28);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.dtx span{font-size:var(--fs-14);color:var(--ink-2)}
+
+/* Path thread */
+.thread{position:relative;margin-top:var(--sp-6)}
+.thread::before{content:'';position:absolute;left:11px;top:12px;bottom:0;width:2px;background:var(--line)}
+.ti{position:relative;display:flex;align-items:center;gap:var(--sp-3);width:100%;padding-left:44px;margin-bottom:var(--sp-3);text-align:left}
+.ti .nd{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;box-sizing:border-box;background:var(--bg)}
+.ti .nd.ok{background:var(--ok);color:var(--on-sem);display:grid;place-items:center}
+.ti .nd.ring{border:4px solid var(--ring-day)}
+.ti .nd.hol{border:2px solid var(--line)}
+.ti.nx .nd{top:50%;margin-top:-12px}
+.ti.done{min-height:24px;align-items:center}
+.ti.done .tl{display:flex;align-items:baseline;gap:var(--sp-1);flex-wrap:wrap}
+.ti.done b{font-family:var(--f-no);font-size:var(--fs-16);font-weight:700}
+.ti.done i{font-style:normal;font-size:var(--fs-14);color:var(--ink-2)}
+.ti.nx img{width:56px;height:56px;border-radius:var(--r-chip);object-fit:cover;flex-shrink:0;background:var(--paper)}
+.ti.nx .tx{min-width:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.ti.nx .tx b{font-family:var(--f-no);font-size:var(--fs-20);font-weight:800;line-height:1.15;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ti.nx.is-cur .tx b{color:var(--ink)}
+.ti.nx .tx small{font-size:var(--fs-14);color:var(--ink-2)}
+.ti.cur{align-items:flex-start}
+.ti.cur .nd{top:14px}
+.ccard{width:100%;background:var(--surface);border-radius:var(--r-sheet);overflow:hidden}
+.ccard .cv{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--paper)}
+.ccard .cbody{padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-1)}
+.ccard .lab{font-size:var(--fs-12);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.ccard .ct{font-family:var(--f-no);font-size:var(--fs-20);font-weight:800;line-height:1.15}
+.ccard .cap{font-size:var(--fs-14);color:var(--ink-2)}
+.ccard .btn{margin-top:var(--sp-4)}
+.link-row{margin-top:var(--sp-2)}
+.pg-t{margin:var(--sp-2) 0 0}
+
+/* Mini-player */
+.mini{left:var(--sp-5);right:var(--sp-5);bottom:calc(12px + env(safe-area-inset-bottom));height:64px;background:var(--glass-w);border:1px solid var(--line);border-radius:var(--r-card);padding:0 var(--sp-2);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.mini-t{font-size:var(--fs-16);font-weight:700}
+.mini-pp{color:var(--ink)}
+#app.has-mini{padding-bottom:calc(var(--sp-8) + 76px + env(safe-area-inset-bottom))}
+.import-note{margin:var(--sp-4) 0 0;background:var(--surface);border:1px solid var(--line)}
+#cards.row,#how.row{margin-top:var(--sp-3)}

@@ -1,7 +1,7 @@
 import { state, update } from './store.js';
 import { tgScheme, TG } from './tg.js';
 export function applyTheme(){
-  const light = (state.theme === 'auto' ? tgScheme() : state.theme) === 'light';
+  const light = (state.theme === 'auto' ? 'light' : state.theme) === 'light';   // light first (owner, 29.11); dark stays available via the toggle
   document.documentElement.classList.toggle('theme-light', light);
   const m = document.querySelector('meta[name=theme-color]');
   if(m) m.content = light ? '#F4F2EE' : '#141414';
