@@ -12,10 +12,10 @@ const SLIDES = [
 
 const nb = t => t.replace(/ ([^ ]{1,3}) /g, ' $1\u00a0').replace(/ ([^ ]+)$/, '\u00a0$1');   // без висячих коротких слов и вдов
 function ringArt(){
-  const R = 90, C = 2 * Math.PI * R;
-  return '<div class="ob-ring night-card"><div class="ring"><svg viewBox="0 0 216 216"><circle class="trk" cx="108" cy="108" r="' + R + '" fill="none" stroke-width="20"/>' +
-    '<circle class="arc" cx="108" cy="108" r="' + R + '" fill="none" stroke-width="20" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * 0.62) + '"/></svg>' +
-    '<div class="mid"><b>1 ч 54 мин</b><small>из ' + (DAY_GOAL_SEC / 3600) + ' ч</small></div></div><span class="ob-cap">пример</span></div>';
+  const R = 72, C = 2 * Math.PI * R;
+  return '<div class="ob-card"><span class="ob-cap">ПРИМЕР</span><div class="ring160"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="16"/>' +
+    '<circle cx="80" cy="80" r="' + R + '" fill="none" stroke="var(--ring-day)" stroke-width="16" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * 0.37) + '" stroke-linecap="round" transform="rotate(-90 80 80)"/></svg>' +
+    '<div class="mid"><b>1 ч 54 мин</b><small>из ' + (DAY_GOAL_SEC / 3600) + ' ч</small></div></div></div>';
 }
 
 register('onboarding', app => {
@@ -25,7 +25,7 @@ register('onboarding', app => {
     const s = SLIDES[i], last = i === SLIDES.length - 1;
     app.innerHTML =
       '<div class="ob"><div class="top"><span class="t"></span>' + (last ? '' : '<button class="skip" id="skip">Пропустить</button>') + '</div>' +
-      '<div class="ob-art">' + (s.ring ? ringArt() : '<img src="' + s.img + '" alt="" width="640" height="640">') + '</div>' +
+      '<div class="ob-art">' + (s.ring ? ringArt() : '<img src="' + s.img + '" alt="" width="640" height="480">') + '</div>' +
       '<h1 class="h1">' + nb(s.h) + '</h1><p class="ob-p">' + nb(s.p) + '</p>' +
       '<div class="ob-foot"><div class="dots" aria-hidden="true">' + SLIDES.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('') + '</div>' +
       '<button class="btn" id="next">' + (last ? 'Начать' : 'Дальше') + '</button></div></div>';
