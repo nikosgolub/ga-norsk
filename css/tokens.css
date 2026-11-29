@@ -21,10 +21,6 @@
   --accent:#5A57E0;       /* главное действие; белый текст 5,4:1 */
   --on-accent:#FFFFFF;
 
-  --night:#1E1C2E;        /* фиксированная подложка карточки дня и статистики */
-  --night-ink:#F4F2EE;
-  --night-ink-2:#B4B0C8;
-  --night-line:#34314A;
 
   --ring-phrases:#7D7AFF; /* фразы: кольцо, точки, график, путь до A2 */
   --ring-words:#F2A2F0;   /* слова */
@@ -86,5 +82,3 @@
   .glass{background:var(--surface)}
 }
 
-/* Карточки с брендовыми цветами — всегда на ночной подложке */
-.night-card{background:var(--night);color:var(--night-ink);border-radius:var(--r-sheet)}

@@ -7,6 +7,7 @@ import { toast } from '../features/toast.js';
 import { update } from '../core/store.js';
 import { findLine, playContext, stopContext } from '../features/ctxaudio.js';
 
+const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const topbar = t => '<div class="top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>' + (t ? '<span class="t">' + t + '</span>' : '') + '</div>';
 const SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -20,7 +21,7 @@ register('cards', app => {
     (dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
     (all.length ? '' : '<div class="empty"><img src="img/s/S-empty-words.webp" alt="" width="240" height="180"><p class="empty-t">' + L('Пока пусто. Нажми на слово в режиме «Следить» — оно появится здесь.', 'Empty for now. Tap a word in Follow mode — it will appear here.') + '</p></div>') +
     '<div class="clist">' + all.map((w, i) =>
-      '<div class="crow"><div class="ctx-b"><b lang="nb">' + esc(w.n) + '</b><span>' + esc(w.r) + '</span>' + (w.ctx ? '<em lang="nb">' + esc(w.ctx) + '</em>' : '') + '</div>' +
+      '<div class="crow"><div class="ctx-b"><b lang="nb">' + esc(w.n) + '</b><span>' + esc(w.r) + '</span>' + (w.ctx ? '<em lang="nb">' + esc(ctxText(w.ctx)) + '</em>' : '') + '</div>' +
       '<span class="lvl" role="img" aria-label="' + L('Уровень ', 'Level ') + (w.s || 0) + L(' из 5', ' of 5') + '">' + [0, 1, 2, 3, 4].map(k => '<i class="' + (k < (w.s || 0) ? 'on' : '') + ((w.s || 0) >= 5 ? ' full' : '') + '"></i>').join('') + '</span>' +
       '<button class="hb del" data-del="' + i + '" aria-label="' + L('Удалить', 'Delete') + '">✕</button></div>').join('') + '</div>' +
     '<button class="addrow" id="plus">+ ' + L('Добавить слово', 'Add a word') + '</button>' +
@@ -50,7 +51,7 @@ register('review', app => {
     }
     const w = cards.list()[queue[0]], pos = total - queue.length + 1;
     app.innerHTML = head(pos + L(' из ', ' of ') + total) + '<div class="rv-bar"><i style="width:' + Math.round((pos - 1) / total * 100 + 100 / total * (flipped ? 1 : 0.5)) + '%"></i></div>' +
-      '<div class="rwrap"><div class="rcard" id="flip"><div class="rq" lang="nb">' + esc(w.n) + '</div>' + spk(w, 'under') + (flipped ? '<div class="rr">' + esc(w.r) + '</div>' : '') + (flipped && w.ctx ? '<div class="rc" lang="nb">' + esc(w.ctx) + '</div>' : '') + '</div>' +
+      '<div class="rwrap"><div class="rcard" id="flip"><div class="rq" lang="nb">' + esc(w.n) + '</div>' + spk(w, 'under') + (flipped ? '<div class="rr">' + esc(w.r) + '</div>' : '') + (flipped && w.ctx ? '<div class="rc" lang="nb">' + esc(ctxText(w.ctx)) + '</div>' : '') + '</div>' +
       (flipped ? '<div class="two"><button class="btn sec" id="no">' + L('Не помню', 'Again') + '</button><button class="btn" id="yes">' + L('Помню', 'Got it') + '</button></div>'
                : '<button class="btn" id="show">' + L('Показать перевод', 'Show translation') + '</button>') + '</div>';
     app.querySelector('#bk').onclick = back;

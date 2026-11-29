@@ -11,6 +11,7 @@ import { karaoke } from '../features/karaoke.js';
 import { buzz, swipes } from '../core/tg.js';
 import { openWordCard, closeSheet } from '../features/wordcard.js';
 import { toast } from '../features/toast.js';
+import { nbTitle } from './path.js';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -44,7 +45,7 @@ register('dialog', (app, { i, autoplay }) => {
     const total = dlgTotal(d.id), heardAll = dlgState(d.id).heard.length === d.lines.length;
     const ghost = (mode === 'listen' && total >= 3 * 3600 && !stripHidden) || (mode === 'follow' && heardAll);   // one accent per screen: Play goes quiet when another action is wanted
     app.innerHTML =
-      '<div class="dlg ' + mode + '">' +
+      '<div class="dlg m-' + mode + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
         '<div class="dlg-top"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
           '<div class="seg" role="tablist"><button role="tab" data-m="listen" aria-selected="' + (mode === 'listen') + '">' + L('Слушать', 'Listen') + '</button>' +
@@ -104,7 +105,7 @@ register('dialog', (app, { i, autoplay }) => {
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
     const next = DIALOGS[i + 1];
     return '<div class="sheet"><i class="grip"></i><div class="sheet-in" id="sc">' +
-      '<p class="sh-t" lang="nb">' + esc(d.title) + '</p>' + (offline ? '<p class="method">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
+      '<p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' + (offline ? '<p class="method">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<p class="heard"><span id="hl">' + (n ? L('Слышу каждое слово', 'I hear every word') : L('Отметь реплики, которые слышишь целиком', 'Mark lines you hear in full')) + '</span><span><b id="hc">' + n + '</b> ' + L('из ', 'of ') + d.lines.length + '</span></p>' +
       '<div id="kh"></div>' +
       (next ? '<button class="btn sec done-btn' + (n === d.lines.length ? ' all' : '') + '" id="mastered">' + L('Диалог освоен → к диалогу ', 'Dialogue mastered → to dialogue ') + (i + 2) + '</button>' : '') +

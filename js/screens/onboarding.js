@@ -10,7 +10,7 @@ const SLIDES = [
   { ring: true, h: 'Три часа в день', p: 'Одно кольцо. Оно растёт, пока играет диалог или идёт проговаривание. Первые пять диалогов — самые важные, на каждый уходит около двух недель. Переход к следующему этапу решаешь ты — когда слышишь все звуки.' }
 ];
 
-const nb = t => t.replace(/ ([^ ]{1,3}) /g, ' $1\u00a0').replace(/ ([^ ]+)$/, '\u00a0$1');   // без висячих коротких слов и вдов
+const nb = t => t.replace(/ ([^ ]{1,3}) /g, ' $1\u00a0').replace(/([^ ]+) ([^ ]+) ([^ ]+)$/, '$1\u00a0$2\u00a0$3');   // без висячих коротких слов и вдов
 function ringArt(){
   const R = 72, C = 2 * Math.PI * R;
   return '<div class="ob-card"><span class="ob-cap">ПРИМЕР</span><div class="ring160"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="16"/>' +

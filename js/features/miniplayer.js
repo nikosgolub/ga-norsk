@@ -4,6 +4,7 @@ import { cover } from '../data/covers.js';
 import { current, playing, toggle, subscribe } from '../core/player.js';
 import { go } from '../core/router.js';
 import { L } from '../core/i18n.js';
+import { nbTitle } from '../screens/path.js';
 
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
@@ -20,7 +21,7 @@ export function mountMini(name, app){
       el = document.createElement('div'); el.className = 'mini glass'; document.body.appendChild(el); app.classList.add('has-mini');
       el.onclick = e => { if(e.target.closest('.mini-pp')) toggle(); else go('dialog', { i: P.i }); };
     }
-    el.innerHTML = '<img src="' + cover(d.id) + '" alt="" width="40" height="40"><span class="mini-t" lang="nb">' + d.title.replace(/[<>&]/g, '') + '</span>' +
+    el.innerHTML = '<img src="' + cover(d.id) + '" alt="" width="40" height="40"><span class="mini-t" lang="nb">' + nbTitle(d) + '</span>' +
       '<button class="mini-pp" aria-label="' + (playing() ? L('Пауза', 'Pause') : L('Играть', 'Play')) + '">' + (playing() ? PAUSE : PLAY) + '</button>';
   };
   draw();
