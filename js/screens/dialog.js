@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=887d7edf7d';
-import { cover } from '../data/covers.js?v=887d7edf7d';
-import { register, back, go } from '../core/router.js?v=887d7edf7d';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=887d7edf7d';
-import { state, update } from '../core/store.js?v=887d7edf7d';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=887d7edf7d';
-import * as P from '../core/player.js?v=887d7edf7d';
-import { karaoke } from '../features/karaoke.js?v=887d7edf7d';
-import { buzz, swipes } from '../core/tg.js?v=887d7edf7d';
-import { openWordCard, closeSheet } from '../features/wordcard.js?v=887d7edf7d';
-import { toast } from '../features/toast.js?v=887d7edf7d';
-import { BUILD } from '../core/build.js?v=887d7edf7d';
-import { nbTitle, ruTitle } from './path.js?v=887d7edf7d';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=887d7edf7d';
-import { number, remaining, blockLen } from '../core/blocks.js?v=887d7edf7d';
+import { DIALOGS } from '../data/dialogs.js?v=1d4eb5ddf6';
+import { cover } from '../data/covers.js?v=1d4eb5ddf6';
+import { register, back, go } from '../core/router.js?v=1d4eb5ddf6';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=1d4eb5ddf6';
+import { state, update } from '../core/store.js?v=1d4eb5ddf6';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=1d4eb5ddf6';
+import * as P from '../core/player.js?v=1d4eb5ddf6';
+import { karaoke } from '../features/karaoke.js?v=1d4eb5ddf6';
+import { buzz, swipes } from '../core/tg.js?v=1d4eb5ddf6';
+import { openWordCard, closeSheet } from '../features/wordcard.js?v=1d4eb5ddf6';
+import { toast } from '../features/toast.js?v=1d4eb5ddf6';
+import { BUILD } from '../core/build.js?v=1d4eb5ddf6';
+import { nbTitle, ruTitle } from './path.js?v=1d4eb5ddf6';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=1d4eb5ddf6';
+import { number, remaining, blockLen } from '../core/blocks.js?v=1d4eb5ddf6';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -89,7 +89,7 @@ register('dialog', (app, { i, autoplay }) => {
       '<p class="tip blk" id="fblk"></p>' +
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<div id="kh"></div>' +
-      '<div class="mastered">' + (next ? '<p class="m-lab">' + L('Диалог освоен?', 'Dialogue mastered?') + '</p><button class="m-plate" id="mnext"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Диалог ', 'Dialogue ') + (i + 2) + '</small><b lang="nb">' + nbTitle(next).replace(/ · /g, '\u00a0·\u00a0') + '</b></span><span class="m-pill" id="mpill">' + L('Дальше', 'Next') + '</span></button>' : '') +
+      '<div class="mastered">' + (next ? '<p class="m-lab">' + L('Диалог освоен?', 'Dialogue mastered?') + '</p><button class="m-plate" id="mnext" aria-label="' + L('Дальше', 'Next') + '"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Диалог ', 'Dialogue ') + (i + 2) + '</small><b lang="nb">' + nbTitle(next).replace(/ · /g, '\u00a0·\u00a0') + '</b></span><span class="m-go" id="mpill" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>' : '') +
       '<button class="link-row chips-link" id="chips">' + L('Собрать реплики по словам ›', 'Build the lines from words ›') + '</button></div>' +
       '</div></div>';
   }

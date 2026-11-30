@@ -248,3 +248,7 @@ div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .listen .bblock .bl b::after{content:', ';font-weight:600}
 .listen .bblock .bl span{text-align:left}
 @media (max-width:380px){.dlg-top .seg button{padding:0 16px}}
+/* ROUND-9 §16 (variant C): «Дальше» = neutral round chevron button, whole row tappable */
+.m-go{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:#ECE9F2;color:var(--ink)}
+:root:not(.theme-light) .m-go{background:#34333D}
+.m-plate .m-tx b{overflow:visible;white-space:normal}
