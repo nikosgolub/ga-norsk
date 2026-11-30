@@ -263,3 +263,8 @@ div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :root .kl-who.s2{background:var(--ring-audio);color:#141414}
 :root:not(.theme-light) .kl-who.s3{color:#F4F2EE}
 .theme-light .kl-who.s3{color:#141414}
+/* ROUND-9 §19: dark theme — the big player shares the mini-player surface (light unchanged) */
+:root:not(.theme-light) .dlg > .dock{background:rgba(62,62,74,.90);box-shadow:0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.16),0 14px 30px -8px rgba(0,0,0,.75)}
+:root:not(.theme-light) .dlg > .dock .pill-rate{background:#4A4A5A}
+:root:not(.theme-light) .dlg > .dock .pl-track{background:rgba(255,255,255,.18)}
+:root:not(.theme-light) .dlg > .dock .pl-track i,:root:not(.theme-light) .dlg > .dock .pl-track b{background:#F4F2EE}
