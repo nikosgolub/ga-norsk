@@ -1,0 +1,12 @@
+const { chromium } = require('./pw/node_modules/playwright-core');
+(async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});const errs=[];let bad=0;const ok=(n,c)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
+const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const mk=(sec,bl)=>({v:1,imported:true,onboarded:true,knownWords:[],cards:{list:[],sets:[]},days:{[dk()]:{l:sec,f:0,s:0}},path:{'01nor':{stage:'listen',sec:{l:sec,f:0,s:0},heard:[],rec:{}}},blocks:Object.assign({day:dk(),done:0,cur:0,breakUntil:0,breakLong:false,pendingEnd:false,skips:0},bl||{})});
+const open=async(st)=>{const ctx=await b.newContext({viewport:{width:393,height:852}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));await p.addInitScript(s=>{if(!localStorage.getItem('ga2_state'))localStorage.setItem('ga2_state',JSON.stringify(s))},st);await p.goto('http://localhost:8765/');return [ctx,p];};
+let [c,p]=await open(mk(600));await p.waitForSelector('#sline');ok('<1.5 h: «цель 3 ч, минимум 1,5 ч»',/цель 3 ч, минимум 1,5 ч/.test(await p.textContent('#sline')));ok('day pie has no tick',await p.evaluate(()=>!document.querySelector('.ring72 line')));await c.close();
+[c,p]=await open(mk(6000));await p.waitForSelector('#sline');ok('≥1.5 h: minimum done, to the goal',/минимум есть · до цели ещё/.test(await p.textContent('#sline')));await c.close();
+[c,p]=await open(mk(5400,{done:3,pendingEnd:true,breakLong:true}));await p.waitForSelector('.bscr[data-k=long]');await p.waitForTimeout(600);ok('1.5 h screen: NO confetti',await p.evaluate(()=>document.querySelectorAll('body > canvas').length)===0);await c.close();
+[c,p]=await open(mk(10800,{done:6,pendingEnd:true,breakLong:true}));await p.waitForSelector('.bscr[data-k=goal]');await p.waitForTimeout(600);ok('3 h goal: confetti shown',await p.evaluate(()=>document.querySelectorAll('body > canvas').length)===1);
+ok('goal buttons «Готово» + «Закончить на сегодня»',(await p.textContent('.bscr-btns')).replace(/\s+/g,' ').includes('Готово')&&/Закончить на сегодня/.test(await p.textContent('#g-more')));
+await p.click('#g-more');await p.waitForSelector('#go');ok('«Закончить на сегодня» → Home, pendingEnd cleared',(await p.evaluate(()=>JSON.parse(localStorage.getItem('ga2_state')).blocks.pendingEnd))===false);await c.close();
+ok('no page errors',!errs.length);if(errs.length)console.log(errs.join('\n'));await b.close();process.exit(bad?1:0);})();

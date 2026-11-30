@@ -1,12 +1,12 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { L } from '../core/i18n.js?v=0ad3d74406';
-import { state, update, subscribe } from '../core/store.js?v=0ad3d74406';
-import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=0ad3d74406';
-import { currentIndex } from '../core/path.js?v=0ad3d74406';
-import { register, go, goRoot } from '../core/router.js?v=0ad3d74406';
-import * as P from '../core/player.js?v=0ad3d74406';
-import { confetti } from '../features/confetti.js?v=0ad3d74406';
-import { buzz } from '../core/tg.js?v=0ad3d74406';
+import { L } from '../core/i18n.js?v=780281cfb2';
+import { state, update, subscribe } from '../core/store.js?v=780281cfb2';
+import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=780281cfb2';
+import { currentIndex } from '../core/path.js?v=780281cfb2';
+import { register, go, goRoot } from '../core/router.js?v=780281cfb2';
+import * as P from '../core/player.js?v=780281cfb2';
+import { confetti } from '../features/confetti.js?v=780281cfb2';
+import { buzz } from '../core/tg.js?v=780281cfb2';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок ', 'Block ') + n + L(' из ', ' of ') + BLOCKS_PER_DAY : L('Блок ', 'Block ') + n);
 
@@ -56,7 +56,7 @@ register('longbreak', app => {
     '<div class="bscr-btns"><button class="btn bscr-main" id="go-brk">' + L('Начать перерыв', 'Start the break') + '</button><button class="bscr-sec" id="skip-brk">' + L('Пропустить перерыв', 'Skip the break') + '</button></div></div>';
   app.querySelector('#go-brk').onclick = startBreak;
   app.querySelector('#skip-brk').onclick = skipBreak;
-  if(once('blk3')){ confetti(false); buzz('win'); }
+  if(once('blk3')) buzz('win');                               // confetti only at the 3 h goal
   return null;
 });
 
@@ -64,9 +64,9 @@ register('longbreak', app => {
 register('goal', app => {
   const done = () => update(s => { const x = ensureBlocks(s); x.pendingEnd = false; });
   app.innerHTML = '<div class="bscr" data-k="goal">' + heroHTML('goal', L('Фух, ну ты и даёшь!', 'Phew, you are amazing!'), L('3 часа языка за один день. Это очень круто. Ты молодец!', '3 hours of language in one day. That is really cool. Well done!')) +
-    '<div class="bscr-btns"><button class="btn bscr-main" id="g-ok">' + L('Готово', 'Done') + '</button><button class="bscr-sec" id="g-more">' + L('Слушать дальше', 'Keep listening') + '</button></div></div>';
+    '<div class="bscr-btns"><button class="btn bscr-main" id="g-ok">' + L('Готово', 'Done') + '</button><button class="bscr-sec" id="g-more">' + L('Закончить на сегодня', 'Finish for today') + '</button></div></div>';
   app.querySelector('#g-ok').onclick = () => { done(); goRoot('home'); };
-  app.querySelector('#g-more').onclick = () => { done(); goRoot('home'); setTimeout(() => go('dialog', { i: currentIndex(), autoplay: true }), 0); };
+  app.querySelector('#g-more').onclick = () => { done(); goRoot('home'); };
   if(once('goal')){ confetti(true); buzz('win'); }
   return null;
 });
