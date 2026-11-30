@@ -1,11 +1,12 @@
 // «Собери реплику»: assemble a dialogue line from word chips (CHIPS.md). Words come from the line's timing data; no time is counted here.
-import { DIALOGS } from '../data/dialogs.js';
-import { register, back } from '../core/router.js';
-import { L } from '../core/i18n.js';
-import { state, update } from '../core/store.js';
-import { dlgState } from '../core/path.js';
-import { buzz } from '../core/tg.js';
-import { playContext, stopContext } from '../features/ctxaudio.js';
+import { DIALOGS } from '../data/dialogs.js?v=84146d0739';
+import { register, back } from '../core/router.js?v=84146d0739';
+import { L } from '../core/i18n.js?v=84146d0739';
+import { state, update } from '../core/store.js?v=84146d0739';
+import { dlgState } from '../core/path.js?v=84146d0739';
+import { buzz } from '../core/tg.js?v=84146d0739';
+import { BUILD } from '../core/build.js?v=84146d0739';
+import { playContext, stopContext } from '../features/ctxaudio.js?v=84146d0739';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -79,6 +80,6 @@ register('chips', (app, { i }) => {
     const ag = q('#again'); if(ag) ag.onclick = () => { setup(); draw(); };
   }
 
-  fetch('audio/' + d.id + '.json').then(r => r.ok ? r.json() : null).catch(() => null).then(t => { timing = t; k = nextTodo(0); if(k >= 0) setup(); draw(); });
+  fetch('audio/' + d.id + '.json?v=' + BUILD).then(r => r.ok ? r.json() : null).catch(() => null).then(t => { timing = t; k = nextTodo(0); if(k >= 0) setup(); draw(); });
   return stopContext;
 });

@@ -1,6 +1,7 @@
 // Фрагмент диалога по меткам: 🔊 у слова в карточке проигрывает реплику, из которой слово сохранено.
-import { DIALOGS } from '../data/dialogs.js';
-import * as P from '../core/player.js';
+import { DIALOGS } from '../data/dialogs.js?v=84146d0739';
+import * as P from '../core/player.js?v=84146d0739';
+import { BUILD } from '../core/build.js?v=84146d0739';
 
 let a = null;
 const norm = s => String(s || '').replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, '').trim();
@@ -12,7 +13,7 @@ export function findLine(ctx){
 export async function playContext(ctx){
   const f = findLine(ctx); if(!f) return false;
   const d = DIALOGS[f.di];
-  let t; try{ t = await (await fetch('audio/' + d.id + '.json')).json(); }catch(e){ return false; }
+  let t; try{ t = await (await fetch('audio/' + d.id + '.json?v=' + BUILD)).json(); }catch(e){ return false; }
   const l = t.l[f.k]; if(!l || !l.w.length) return false;
   if(P.playing()) P.toggle();
   if(a){ a.pause(); a = null; }

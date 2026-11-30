@@ -1,12 +1,12 @@
 // Аудио-синглтон: звук живёт вне экрана — «Назад» его не гасит, на главной и в карточках остаётся мини-плеер.
 // Остановка — только по паузе или при смене диалога (ревью 28.11, правка 2).
-import { DIALOGS } from '../data/dialogs.js';
-import { cover } from '../data/covers.js';
-import { L } from './i18n.js';
-import { state } from './store.js';
-import { trackAudio } from './clock.js';
-import { daySec } from './path.js';
-import { setMediaSession } from '../features/mediasession.js';
+import { DIALOGS } from '../data/dialogs.js?v=84146d0739';
+import { cover } from '../data/covers.js?v=84146d0739';
+import { L } from './i18n.js?v=84146d0739';
+import { state } from './store.js?v=84146d0739';
+import { trackAudio } from './clock.js?v=84146d0739';
+import { daySec } from './path.js?v=84146d0739';
+import { setMediaSession } from '../features/mediasession.js?v=84146d0739';
 
 let P = null;
 const subs = new Set();

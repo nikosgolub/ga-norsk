@@ -1,15 +1,15 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js';
-import { cover } from '../data/covers.js';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js';
-import { GA_LOGO } from '../core/logo.js';
-import * as P from '../core/player.js';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js';
-import { register, go, rerender } from '../core/router.js';
-import { toggleTheme } from '../core/theme.js';
-import { state, update } from '../core/store.js';
-import * as cards from '../features/cards.js';
+import { DIALOGS } from '../data/dialogs.js?v=84146d0739';
+import { cover } from '../data/covers.js?v=84146d0739';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=84146d0739';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=84146d0739';
+import { GA_LOGO } from '../core/logo.js?v=84146d0739';
+import * as P from '../core/player.js?v=84146d0739';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=84146d0739';
+import { register, go, rerender } from '../core/router.js?v=84146d0739';
+import { toggleTheme } from '../core/theme.js?v=84146d0739';
+import { state, update } from '../core/store.js?v=84146d0739';
+import * as cards from '../features/cards.js?v=84146d0739';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const R = 31.5, C = 2 * Math.PI * R;

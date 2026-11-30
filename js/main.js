@@ -1,15 +1,15 @@
-import { tgInit } from './core/tg.js';
-import { cloudRestore } from './core/store.js';
-import { applyTheme, watchTheme } from './core/theme.js';
-import { importLegacy } from './core/legacy.js';
-import { go, onShow } from './core/router.js';
-import { mountMini } from './features/miniplayer.js';
-import './screens/home.js';
-import './screens/dialog.js';
-import './screens/cards.js';
-import './screens/onboarding.js';
-import './screens/chips.js';
-import { state } from './core/store.js';
+import { tgInit } from './core/tg.js?v=84146d0739';
+import { cloudRestore } from './core/store.js?v=84146d0739';
+import { applyTheme, watchTheme } from './core/theme.js?v=84146d0739';
+import { importLegacy } from './core/legacy.js?v=84146d0739';
+import { go, onShow } from './core/router.js?v=84146d0739';
+import { mountMini } from './features/miniplayer.js?v=84146d0739';
+import './screens/home.js?v=84146d0739';
+import './screens/dialog.js?v=84146d0739';
+import './screens/cards.js?v=84146d0739';
+import './screens/onboarding.js?v=84146d0739';
+import './screens/chips.js?v=84146d0739';
+import { state } from './core/store.js?v=84146d0739';
 
 onShow(mountMini);
 tgInit();

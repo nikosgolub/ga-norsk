@@ -1,12 +1,12 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js';
-import { L, wordsN } from '../core/i18n.js';
-import * as cards from '../features/cards.js';
-import { buzz } from '../core/tg.js';
-import { toast } from '../features/toast.js';
-import { update } from '../core/store.js';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js';
-import { openSheet, closeSheet } from '../features/wordcard.js';
+import { register, go, back, rerender } from '../core/router.js?v=84146d0739';
+import { L, wordsN } from '../core/i18n.js?v=84146d0739';
+import * as cards from '../features/cards.js?v=84146d0739';
+import { buzz } from '../core/tg.js?v=84146d0739';
+import { toast } from '../features/toast.js?v=84146d0739';
+import { update } from '../core/store.js?v=84146d0739';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=84146d0739';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=84146d0739';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts

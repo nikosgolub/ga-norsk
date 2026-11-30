@@ -1,17 +1,18 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js';
-import { cover } from '../data/covers.js';
-import { register, back, go } from '../core/router.js';
-import { L, fmtDur, fmtLive } from '../core/i18n.js';
-import { state, update } from '../core/store.js';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js';
-import * as P from '../core/player.js';
-import { karaoke } from '../features/karaoke.js';
-import { buzz, swipes } from '../core/tg.js';
-import { openWordCard, closeSheet } from '../features/wordcard.js';
-import { toast } from '../features/toast.js';
-import { nbTitle, ruTitle } from './path.js';
+import { DIALOGS } from '../data/dialogs.js?v=84146d0739';
+import { cover } from '../data/covers.js?v=84146d0739';
+import { register, back, go } from '../core/router.js?v=84146d0739';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=84146d0739';
+import { state, update } from '../core/store.js?v=84146d0739';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=84146d0739';
+import * as P from '../core/player.js?v=84146d0739';
+import { karaoke } from '../features/karaoke.js?v=84146d0739';
+import { buzz, swipes } from '../core/tg.js?v=84146d0739';
+import { openWordCard, closeSheet } from '../features/wordcard.js?v=84146d0739';
+import { toast } from '../features/toast.js?v=84146d0739';
+import { BUILD } from '../core/build.js?v=84146d0739';
+import { nbTitle, ruTitle } from './path.js?v=84146d0739';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -29,7 +30,7 @@ register('dialog', (app, { i, autoplay }) => {
   const audio = player.audio;
   swipes(false);
 
-  fetch('audio/' + d.id + '.json').then(r => r.ok ? r.json() : null).catch(() => null).then(t => {
+  fetch('audio/' + d.id + '.json?v=' + BUILD).then(r => r.ok ? r.json() : null).catch(() => null).then(t => {
     if(disposed) return;
     timing = t; offline = !t; if(mode === 'follow') draw();
   });
