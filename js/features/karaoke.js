@@ -17,7 +17,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
   const els = Array.from(host.querySelectorAll('.kl'));
   const reduced = (() => { try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
   host.classList.toggle('focus', !!focus);
-  let cur = -1, lastWord = -1, raf = 0, userScrollUntil = 0, programmatic = 0;
+  let cur = -1, lastWord = -1, raf = 0, userScrollUntil = 0;
 
   host.addEventListener('click', e => {
     const ear = e.target.closest('.kl-ear');
@@ -35,32 +35,32 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     els.forEach((el, i) => { const d = cur < 0 ? 99 : Math.abs(i - cur); el.classList.toggle('fxb', d > 0 && d <= 4); el.classList.toggle('fxf', d > 4); });
   }
   applyFocus();
-  scroller.addEventListener('touchstart', () => { userScrollUntil = performance.now() + 3000; }, { passive: true });   // цель не движется под пальцем
-  scroller.addEventListener('scroll', () => { if(!programmatic) userScrollUntil = performance.now() + 3000; }, { passive: true });
+  // Only a real finger / wheel counts as the user's scroll. (Before, the auto-scroll's own late 'scroll' events were taken for the user:
+  // auto-follow paused for 3 s after every line change and focus flashed to «all sharp» — the list lagged two lines behind.)
+  let touching = false, lastTouchEnd = 0;
+  const userScroll = () => { userScrollUntil = performance.now() + 3000; cancelAnimationFrame(tween); };
+  scroller.addEventListener('touchstart', () => { touching = true; userScroll(); }, { passive: true });
+  scroller.addEventListener('touchmove', userScroll, { passive: true });
+  scroller.addEventListener('touchend', () => { touching = false; lastTouchEnd = performance.now(); userScroll(); }, { passive: true });
+  scroller.addEventListener('wheel', userScroll, { passive: true });
+  scroller.addEventListener('scroll', () => { if(touching || performance.now() - lastTouchEnd < 1200) userScroll(); }, { passive: true });   // iOS momentum after the finger
 
   let tween = 0;
   function scrollEase(target){                              // 700 ms, ease-out close to cubic-bezier(.3,.7,.2,1)
     cancelAnimationFrame(tween);
     const from = scroller.scrollTop, d = target - from, t0 = performance.now(), DUR = 700;
-    programmatic++;
     const step = now => {
       const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3.4);
       scroller.scrollTop = from + d * e;
-      if(k < 1 && performance.now() >= 0 && !(userScrollUntil > performance.now() && touching)) tween = requestAnimationFrame(step);
-      else programmatic = Math.max(0, programmatic - 1);
+      if(k < 1 && !touching) tween = requestAnimationFrame(step);
     };
     tween = requestAnimationFrame(step);
   }
-  let touching = false;
-  scroller.addEventListener('touchstart', () => { touching = true; cancelAnimationFrame(tween); }, { passive: true });
-  scroller.addEventListener('touchend', () => { touching = false; }, { passive: true });
   function center(smooth){
     const el = els[cur]; if(!el) return;
     const target = Math.max(0, el.offsetTop - scroller.clientHeight * (focus ? 0.2 : 0.3));
     if(focus && smooth && !reduced){ scrollEase(target); return; }
-    programmatic++;
     scroller.scrollTo({ top: target, behavior: smooth && !reduced ? 'smooth' : 'auto' });
-    setTimeout(() => { programmatic = Math.max(0, programmatic - 1); }, smooth ? 600 : 60);
   }
   function lineAt(t){
     let k = -1;

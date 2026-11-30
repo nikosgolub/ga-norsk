@@ -1,10 +1,10 @@
 // Мини-плеер на главной и в карточках: звук не гаснет при выходе из диалога.
-import { DIALOGS } from '../data/dialogs.js?v=8a287022dc';
-import { cover } from '../data/covers.js?v=8a287022dc';
-import { current, playing, toggle, subscribe } from '../core/player.js?v=8a287022dc';
-import { go } from '../core/router.js?v=8a287022dc';
-import { L } from '../core/i18n.js?v=8a287022dc';
-import { nbTitle } from '../screens/path.js?v=8a287022dc';
+import { DIALOGS } from '../data/dialogs.js?v=5d1ad9b7fb';
+import { cover } from '../data/covers.js?v=5d1ad9b7fb';
+import { current, playing, toggle, subscribe } from '../core/player.js?v=5d1ad9b7fb';
+import { go } from '../core/router.js?v=5d1ad9b7fb';
+import { L } from '../core/i18n.js?v=5d1ad9b7fb';
+import { nbTitle } from '../screens/path.js?v=5d1ad9b7fb';
 
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
