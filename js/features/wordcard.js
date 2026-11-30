@@ -38,15 +38,16 @@ export function openWordCard(word, lineText, onClose){
     : { n: tok, r: '', word: tok, form: false, unknown: true };
   let seq = 0, justAdded = false;
   const draw = () => {
-    const have = c.r && cards.isIn(c.n);
+    const have = c.r && cards.isIn(c.n), known = !!c.r && cards.isKnownWord(c.n);
     const sh = openSheet(
       '<div class="wcard-w" lang="nb">' + esc(c.word) + '</div>' +
       (c.unknown ? '<div class="wcard-base" id="wc-tr">' + L('Этого слова нет в словаре курса', 'This word is not in the course vocabulary') + '</div>'
                  : '<div class="wcard-tr" id="wc-tr">' + esc(c.r) + '</div>') +
       (c.form && c.n !== c.word ? '<div class="wcard-base">' + L('Начальная форма: ', 'Base form: ') + '<b lang="nb">' + esc(c.n) + '</b></div>' : '') +
-      (have ? '<div class="saved-row"><b>✓ ' + L('В карточках', 'In My Cards') + '</b>' + (justAdded ? '<button class="link" id="wc-undo">' + L('Отменить', 'Undo') + '</button>' : '') + '</div>' : c.name ? '' : c.r ? '<button class="btn" id="wc-add">' + L('В карточки', 'Add to My Cards') + '</button>'
+      (known ? '<div class="saved-row"><b>✓ ' + L('Знаю', 'Known') + '</b></div>' : have ? '<div class="saved-row"><b>✓ ' + L('В карточках', 'In My Cards') + '</b>' + (justAdded ? '<button class="link" id="wc-undo">' + L('Отменить', 'Undo') + '</button>' : '') + '</div>' : c.name ? '' : c.r ? '<button class="btn" id="wc-add">' + L('В карточки', 'Add to My Cards') + '</button><button class="btn neutral" id="wc-known">' + L('Уже знаю это слово', 'I already know this word') + '</button>'
                        : '<button class="btn" id="wc-ai">' + L('Узнать перевод', 'Get translation') + '</button>'));
     const a = sh.querySelector('#wc-add'); if(a) a.onclick = () => { if(cards.add(c.n, c.r, lineText)){ buzz('ok'); justAdded = true; } draw(); };
+    const kw = sh.querySelector('#wc-known'); if(kw) kw.onclick = () => { cards.addKnownWord(c.n); buzz('ok'); closeSheet(); };
     const u = sh.querySelector('#wc-undo'); if(u) u.onclick = () => { cards.removeByName(c.n); justAdded = false; draw(); };
     const q = sh.querySelector('#wc-ai'); if(q) q.onclick = () => ask(sh);
   };

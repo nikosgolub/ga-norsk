@@ -123,3 +123,12 @@ i,em{font-style:normal}
 .m-tx b{font-family:var(--f-no);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-pill{height:44px;padding:0 16px;border-radius:22px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600;flex:none}
 .m-pill.quiet{background:var(--surface);color:var(--ink)}
+
+/* «Уже знаю» */
+.cseg{display:inline-flex;height:36px;padding:3px;margin-top:16px;border-radius:21px;background:var(--surface)}
+.cseg button{height:30px;padding:0 16px;border-radius:15px;font-size:14px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.cseg button[aria-selected=true]{background:var(--ink);color:var(--on-ink)}
+button.crow{width:100%;text-align:left;border:0;font:inherit;color:inherit}
+.crow.kn .ctx-b b{color:var(--ink-2)}
+.btn.neutral{background:var(--bg);color:var(--ink)}
+.modal-sheet > .btn.neutral{margin-top:12px}
