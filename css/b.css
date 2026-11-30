@@ -299,14 +299,16 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 /* Focus V2: big type for every line, uniform soft blur on non-current lines, smooth gradient sweep inside the current line, no card */
 .focus .kl{margin-bottom:34px;padding:0;transition:filter .6s ease}
 .focus .kl-no{font-family:var(--f-no);font-weight:700;font-size:33px;line-height:38px;letter-spacing:-.01em;color:var(--ink-3);color:color-mix(in srgb,var(--ink) 42%,transparent);transition:color .6s ease}
-.focus .kl.fxb{filter:blur(4.5px);will-change:filter}
+.focus .kl.fxb{filter:blur(4.5px)}
+.focus .kl.fxf .kl-no{color:color-mix(in srgb,var(--ink) 18%,transparent)}
+.focus .kl.fxf .kl-who{opacity:.25}
 /* the sweep runs on an INLINE wrapper: with box-decoration-break:slice the gradient is laid out over the lines as one continuous strip,
    so a wrapped line fills the first row first and then the second (on the block <p> every row filled at the same time) */
 .focus .kl.on .kl-no{transition:none}
 .focus .kl.on .kln{--k:0%;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,var(--ink) var(--k),color-mix(in srgb,var(--ink) 50%,transparent) calc(var(--k) + 6%));-webkit-background-clip:text;background-clip:text;-webkit-box-decoration-break:slice;box-decoration-break:slice}
 .focus .kl.on .kw,.focus .kl.on .kw.now,.focus .kl.on .kw.done{background:none;color:inherit;-webkit-text-fill-color:transparent;transition:none}
 .focus .kl .kl-tr{display:none}
-.focus .kl.on .kl-tr{display:block;font-size:16px;line-height:22px;margin-top:10px;color:var(--ink-2)}
+.focus.tr-on .kl.on .kl-tr{display:block;font-size:16px;line-height:22px;margin-top:10px;color:var(--ink-2)}
 .focus.free .kl{filter:none!important}
 .focus.free .kl:not(.on) .kl-no{color:var(--ink)}
 .fxm .sheet{background:var(--bg);border-radius:0;margin-top:12px}
@@ -329,3 +331,10 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 :root:not(.theme-light) .btn.neutral{background:#34333D}
 .focus .kl.on .kl-tr:empty{display:none}
 .fxm .tr-pill,.fxm .more-btn{background:var(--surface)}
+.dlg .pl-track i,.dlg .pl-track b{transition:none;will-change:transform}
+#kh:not(.tr-on) .kl-tr{display:none}
+/* WORD-SELECT.md (B): the tapped word stays highlighted while its sheet is open; its line is sharp meanwhile */
+#kh .kw.sel{color:#7D7AFF!important;-webkit-text-fill-color:#7D7AFF!important;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:#7D7AFF}
+.theme-light #kh .kw.sel{color:#5A57E0!important;-webkit-text-fill-color:#5A57E0!important;text-decoration-color:#5A57E0}
+.focus .kl.peek{filter:none!important}
+.focus .kl.peek .kl-no{color:var(--ink)}

@@ -25,13 +25,14 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     const w = e.target.closest('.kw'), line = e.target.closest('.kl');
     if(!line) return;
     const k = +line.dataset.k;
-    if(w && onWord){ onWord(w.textContent, k); return; }
+    if(w && onWord){ onWord(w.textContent, k, w); return; }
     if(starts[k] !== null) onSeek(Math.max(0, starts[k] - LEAD));
   });
   // Focus mode (FOCUS.md V2): every non-current line gets the same soft blur (class), the current line is sharp with a smooth gradient sweep
   function applyFocus(){
     if(!focus) return;
-    els.forEach((el, i) => { el.classList.toggle('fxb', i !== cur); });
+    // blur only the 4 nearest lines each side (on screen); farther lines are just dimmed — dozens of blurred layers froze iPhones
+    els.forEach((el, i) => { const d = cur < 0 ? 99 : Math.abs(i - cur); el.classList.toggle('fxb', d > 0 && d <= 4); el.classList.toggle('fxf', d > 4); });
   }
   applyFocus();
   scroller.addEventListener('touchstart', () => { userScrollUntil = performance.now() + 3000; }, { passive: true });   // цель не движется под пальцем

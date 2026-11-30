@@ -9,7 +9,7 @@ ok(T+': focus is ON by default',await p.evaluate(()=>document.querySelector('#kh
 await p.waitForSelector('#kh .kl.on',{state:'attached',timeout:15000});await p.waitForTimeout(1500);
 const r=await p.evaluate(()=>{const ls=[...document.querySelectorAll('#kh .kl')],cur=ls.findIndex(l=>l.classList.contains('on'));return {cur,fil:ls.map(l=>getComputedStyle(l).filter),fs:ls.map(l=>getComputedStyle(l.querySelector('.kl-no')).fontSize),tr:ls.map(l=>getComputedStyle(l.querySelector('.kl-tr')).display),k:ls[cur]&&ls[cur].querySelector('.kln').style.getPropertyValue('--k'),top:ls[cur]&&Math.round(ls[cur].getBoundingClientRect().top-document.querySelector('#sc').getBoundingClientRect().top)};});
 console.log(T,JSON.stringify({cur:r.cur,fil:r.fil.slice(0,4),fs:r.fs.slice(0,3),k:r.k,top:r.top}));
-ok(T+': V2: current sharp, all others blur(4.5px), every line 33px, no translation by itself, sweep --k set', r.cur>=0&&r.fil[r.cur]==='none'&&r.fil.filter((f,i)=>i!==r.cur).every(f=>f==='blur(4.5px)')&&r.fs.every(f=>f==='33px')&&r.tr.every(x=>x==='none')&&r.k);
+ok(T+': V2: current sharp, 4 nearest each side blur(4.5px), farther dimmed, every line 33px, no translation by itself, sweep --k set', r.cur>=0&&r.fil[r.cur]==='none'&&r.fil.every((f,i)=>{const d=Math.abs(i-r.cur);return d===0?f==='none':d<=4?f==='blur(4.5px)':f==='none';})&&r.fs.every(f=>f==='33px')&&r.tr.every(x=>x==='none')&&r.k);
 await p.screenshot({path:`fx-${sc}-${w}.png`});
 await p.evaluate(()=>{const s=document.querySelector('#sc');s.dispatchEvent(new Event('touchstart'));s.scrollTop+=30;});await p.waitForTimeout(700);
 ok(T+': manual scroll → free (all lines sharp) …',await p.evaluate(()=>document.querySelector('#kh').classList.contains('free')));
