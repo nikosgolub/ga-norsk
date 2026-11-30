@@ -268,3 +268,6 @@ div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :root:not(.theme-light) .dlg > .dock .pill-rate{background:#4A4A5A}
 :root:not(.theme-light) .dlg > .dock .pl-track{background:rgba(255,255,255,.18)}
 :root:not(.theme-light) .dlg > .dock .pl-track i,:root:not(.theme-light) .dlg > .dock .pl-track b{background:#F4F2EE}
+/* ROUND-9 §20 (option A): the «Следить» pill in the Listen nudge row is neutral, not blue */
+.nudge .pill-btn{height:44px;padding:0 20px;border-radius:22px;font-size:15px;font-weight:700;background:#ECE9F2;color:var(--ink)}
+:root:not(.theme-light) .nudge .pill-btn{background:#34333D}

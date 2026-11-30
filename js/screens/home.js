@@ -1,17 +1,17 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=3b93edebbc';
-import { cover } from '../data/covers.js?v=3b93edebbc';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=3b93edebbc';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=3b93edebbc';
-import { GA_LOGO } from '../core/logo.js?v=3b93edebbc';
-import * as P from '../core/player.js?v=3b93edebbc';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=3b93edebbc';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=3b93edebbc';
-import { number } from '../core/blocks.js?v=3b93edebbc';
-import { register, go, rerender } from '../core/router.js?v=3b93edebbc';
-import { toggleTheme } from '../core/theme.js?v=3b93edebbc';
-import { state, update } from '../core/store.js?v=3b93edebbc';
-import * as cards from '../features/cards.js?v=3b93edebbc';
+import { DIALOGS } from '../data/dialogs.js?v=a87198ce0d';
+import { cover } from '../data/covers.js?v=a87198ce0d';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=a87198ce0d';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=a87198ce0d';
+import { GA_LOGO } from '../core/logo.js?v=a87198ce0d';
+import * as P from '../core/player.js?v=a87198ce0d';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=a87198ce0d';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=a87198ce0d';
+import { number } from '../core/blocks.js?v=a87198ce0d';
+import { register, go, rerender } from '../core/router.js?v=a87198ce0d';
+import { toggleTheme } from '../core/theme.js?v=a87198ce0d';
+import { state, update } from '../core/store.js?v=a87198ce0d';
+import * as cards from '../features/cards.js?v=a87198ce0d';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 // Day indicator = filled pie (R10 §15): track --line, blue sector from 12 o'clock; the 10-min tick stays at 20° (svg is rotated −90°)
