@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=906af62f9d';
-import { cover } from '../data/covers.js?v=906af62f9d';
-import { register, back, go } from '../core/router.js?v=906af62f9d';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=906af62f9d';
-import { state, update } from '../core/store.js?v=906af62f9d';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=906af62f9d';
-import * as P from '../core/player.js?v=906af62f9d';
-import { karaoke } from '../features/karaoke.js?v=906af62f9d';
-import { buzz, swipes } from '../core/tg.js?v=906af62f9d';
-import { openWordCard, closeSheet } from '../features/wordcard.js?v=906af62f9d';
-import { toast } from '../features/toast.js?v=906af62f9d';
-import { BUILD } from '../core/build.js?v=906af62f9d';
-import { nbTitle, ruTitle } from './path.js?v=906af62f9d';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=906af62f9d';
-import { number, remaining, blockLen } from '../core/blocks.js?v=906af62f9d';
+import { DIALOGS } from '../data/dialogs.js?v=9449d75808';
+import { cover } from '../data/covers.js?v=9449d75808';
+import { register, back, go } from '../core/router.js?v=9449d75808';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=9449d75808';
+import { state, update } from '../core/store.js?v=9449d75808';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=9449d75808';
+import * as P from '../core/player.js?v=9449d75808';
+import { karaoke } from '../features/karaoke.js?v=9449d75808';
+import { buzz, swipes } from '../core/tg.js?v=9449d75808';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=9449d75808';
+import { toast } from '../features/toast.js?v=9449d75808';
+import { BUILD } from '../core/build.js?v=9449d75808';
+import { nbTitle, ruTitle } from './path.js?v=9449d75808';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=9449d75808';
+import { number, remaining, blockLen } from '../core/blocks.js?v=9449d75808';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -38,7 +38,8 @@ register('dialog', (app, { i, autoplay }) => {
   });
 
   const stripWho = t => String(t || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,20}:\s*/, '');
-  const lines = () => d.lines.map(l => Object.assign({}, l, { tr: showTr ? stripWho(state.lang === 'en' ? l.en : l.ru) : '' }));
+  const focusOn = () => state.focusLines !== false;           // default ON (FOCUS.md)
+  const lines = () => d.lines.map(l => Object.assign({}, l, { tr: (showTr || focusOn()) ? stripWho(state.lang === 'en' ? l.en : l.ru) : '' }));   // focus: the current line always shows its translation, CSS hides the rest
 
   let animate = true;
   function draw(){
@@ -59,13 +60,14 @@ register('dialog', (app, { i, autoplay }) => {
     const dock = app.querySelector('#dock'); app.querySelector('.dlg').style.setProperty('--dock-h', (dock.offsetHeight + parseFloat(getComputedStyle(dock).bottom || 0)) + 'px');   // card height + gap under it
     bind();
     if(mode === 'follow'){
-      kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing,
+      kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing, focus: focusOn(),
         onSeek: t => { audio.currentTime = t; },
         onWord: (w, k) => {
           if(/^\d+$/.test(w.replace(/\W/g, ''))) return;
           resume = !audio.paused; if(resume) audio.pause();                  // the word sheet pauses the audio while open
           openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(resume && !disposed) audio.play().catch(() => {}); resume = false; });
         } });
+      app.querySelector('#kh').classList.toggle('tr-all', showTr);
       swipes(false);
     }
     tick(); animate = false;
@@ -85,7 +87,7 @@ register('dialog', (app, { i, autoplay }) => {
     const next = DIALOGS[i + 1];
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
       '<div class="sh-row"><p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' +
-        '<button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button></div>' +
+        '<div class="sh-act"><button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button><button class="more-btn" id="more" aria-label="' + L('Ещё', 'More') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>' +
       '<p class="tip blk" id="fblk"></p>' +
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<div id="kh"></div>' +
@@ -106,6 +108,10 @@ register('dialog', (app, { i, autoplay }) => {
       if(b.dataset.m === mode) return;
       mode = b.dataset.m; P.setMode(mode); setStage(d.id, mode); buzz('tap'); animate = true; draw();
     }; });
+    const mb = q('#more'); if(mb) mb.onclick = () => {
+      const sh = openSheet('<div class="set-row"><span><b>' + L('Фокус на строке', 'Focus on the line') + '</b><small>' + L('Звучащая строка чёткая, остальные размыты', 'The spoken line is sharp, the rest is blurred') + '</small></span><button class="sw" id="sw-focus" role="switch" aria-checked="' + focusOn() + '"><i></i></button></div>');
+      sh.querySelector('#sw-focus').onclick = () => { update(s => { s.focusLines = !focusOn(); }); closeSheet(); draw(); };
+    };
     const trb = q('#tr'); if(trb) trb.onclick = () => { showTr = !showTr; draw(); };
     q('#play').onclick = () => P.toggle();
     q('#rate').onclick = () => { update(s => { s.rate = (s.rate || 1) === 1 ? 0.75 : 1; }); audio.playbackRate = state.rate; q('#rate').textContent = state.rate === 1 ? '1×' : '0.75×'; };

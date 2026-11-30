@@ -2,7 +2,7 @@
 // Механика Apple Music: текущая реплика в фокусе, слово заливается по ходу, автопрокрутка с паузой при ручной прокрутке.
 const LEAD = 0.12;   // реплика становится текущей чуть раньше первого слова
 
-export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, heard = [], onHeard }){
+export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, heard = [], onHeard, focus = false }){
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const starts = lines.map((l, k) => (timing && timing.l[k] && timing.l[k].w.length) ? timing.l[k].s : null);
   const spk = {}; lines.forEach(l => { const m = /^([^:]{1,24}):/.exec(l.no); if(m && !(m[1] in spk)) spk[m[1]] = Math.min(Object.keys(spk).length + 1, 3); });   // speaker order → chip color (ROUND-9 §17)
@@ -15,6 +15,8 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
       (onHeard ? '<button class="kl-ear" data-ear="' + k + '" aria-pressed="' + heard.includes(k) + '" aria-label="Слышу эту реплику целиком"><i></i></button>' : '') + '</div>';
   }).join('');
   const els = Array.from(host.querySelectorAll('.kl'));
+  const reduced = (() => { try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
+  host.classList.toggle('focus', !!focus);
   let cur = -1, lastWord = -1, raf = 0, userScrollUntil = 0, programmatic = 0;
 
   host.addEventListener('click', e => {
@@ -26,14 +28,26 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     if(w && onWord){ onWord(w.textContent, k); return; }
     if(starts[k] !== null) onSeek(Math.max(0, starts[k] - LEAD));
   });
+  // Focus mode (FOCUS.md): distance d from the current line → blur(min(1.2 + d·1.3, 6)px) and opacity max(.95 − d·.2, .3); farther than 6 lines = fixed class
+  function applyFocus(){
+    if(!focus) return;
+    els.forEach((el, i) => {
+      const d = cur < 0 ? 3 : Math.abs(i - cur);
+      if(d === 0){ el.classList.remove('far'); el.style.removeProperty('--b'); el.style.removeProperty('--o'); }
+      else if(d > 6){ if(!el.classList.contains('far')){ el.classList.add('far'); el.style.removeProperty('--b'); el.style.removeProperty('--o'); } }
+      else { el.classList.remove('far'); el.style.setProperty('--b', Math.min(1.2 + d * 1.3, 6).toFixed(2) + 'px'); el.style.setProperty('--o', Math.max(0.95 - d * 0.2, 0.3).toFixed(2)); }
+      el.classList.toggle('near', d <= 6);
+    });
+  }
+  applyFocus();
   scroller.addEventListener('touchstart', () => { userScrollUntil = performance.now() + 3000; }, { passive: true });   // цель не движется под пальцем
-  scroller.addEventListener('scroll', () => { if(!programmatic) userScrollUntil = performance.now() + 4000; }, { passive: true });
+  scroller.addEventListener('scroll', () => { if(!programmatic) userScrollUntil = performance.now() + 3000; }, { passive: true });
 
   function center(smooth){
     const el = els[cur]; if(!el) return;
-    const target = el.offsetTop - scroller.clientHeight * 0.3;
+    const target = el.offsetTop - scroller.clientHeight * (focus ? 0.38 : 0.3);
     programmatic++;
-    scroller.scrollTo({ top: Math.max(0, target), behavior: smooth ? 'smooth' : 'auto' });
+    scroller.scrollTo({ top: Math.max(0, target), behavior: smooth && !reduced ? 'smooth' : 'auto' });
     setTimeout(() => { programmatic = Math.max(0, programmatic - 1); }, smooth ? 600 : 60);
   }
   function lineAt(t){
@@ -56,13 +70,16 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     if(est < ct) est = ct;
     lastEst = est; return est;
   }
+  let freeNow = false;
   function frame(){
     const t = clock();
+    if(focus){ const f = performance.now() < userScrollUntil; if(f !== freeNow){ freeNow = f; host.classList.toggle('free', f); } }   // manual scroll: all lines sharp for 3 s
     const k = timing ? lineAt(t) : -1;
     if(k !== cur){
       if(els[cur]) els[cur].classList.remove('on');
       cur = k; lastWord = -1;
       if(els[cur]){ els[cur].classList.add('on'); if(performance.now() >= userScrollUntil) center(true); }
+      applyFocus();
       els.forEach((el, i) => {
         el.classList.toggle('past', cur >= 0 && i < cur);
         if(i === cur) return;
