@@ -252,3 +252,10 @@ div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .m-go{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:#ECE9F2;color:var(--ink)}
 :root:not(.theme-light) .m-go{background:#34333D}
 .m-plate .m-tx b{overflow:visible;white-space:normal}
+/* ROUND-9 §17: speaker names are small colored chips (same speaker = same color) */
+.kl-who{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;line-height:16px;font-weight:700;color:#141414;margin-bottom:6px;background:#ECE9F2}
+:root:not(.theme-light) .kl-who{background:#34333D;color:#F4F2EE}
+:root .kl-who.s1{background:var(--ring-words);color:#141414}
+:root .kl-who.s2{background:var(--ring-audio);color:#141414}
+:root:not(.theme-light) .kl-who.s3{color:#F4F2EE}
+.theme-light .kl-who.s3{color:#141414}

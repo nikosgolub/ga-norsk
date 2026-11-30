@@ -5,10 +5,11 @@ const LEAD = 0.12;   // реплика становится текущей чу�
 export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, heard = [], onHeard }){
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const starts = lines.map((l, k) => (timing && timing.l[k] && timing.l[k].w.length) ? timing.l[k].s : null);
+  const spk = {}; lines.forEach(l => { const m = /^([^:]{1,24}):/.exec(l.no); if(m && !(m[1] in spk)) spk[m[1]] = Math.min(Object.keys(spk).length + 1, 3); });   // speaker order → chip color (ROUND-9 §17)
   host.innerHTML = lines.map((l, k) => {
     const m = /^([^:]{1,24}):\s*(.*)$/.exec(l.no);
     const words = timing && timing.l[k] && timing.l[k].w.length ? timing.l[k].w.map(w => w[0]) : (m ? m[2] : l.no).split(/\s+/);
-    return '<div class="kl" data-k="' + k + '"><div class="kl-body">' + (m ? '<span class="kl-who">' + esc(m[1]) + '</span>' : '') +
+    return '<div class="kl" data-k="' + k + '"><div class="kl-body">' + (m ? '<span class="kl-who s' + spk[m[1]] + '">' + esc(m[1]) + '</span>' : '') +
       '<p class="kl-no" lang="nb">' + words.map((w, j) => '<span class="kw" data-j="' + j + '">' + esc(w) + '</span>').join(' ') + '</p>' +
       '<p class="kl-tr">' + esc(l.tr || '') + '</p></div>' +
       (onHeard ? '<button class="kl-ear" data-ear="' + k + '" aria-pressed="' + heard.includes(k) + '" aria-label="Слышу эту реплику целиком"><i></i></button>' : '') + '</div>';
