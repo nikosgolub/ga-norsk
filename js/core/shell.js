@@ -1,15 +1,15 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=f3c2f7d307';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=f3c2f7d307';
-import { GA_LOGO } from './logo.js?v=f3c2f7d307';
-import { toggleTheme } from './theme.js?v=f3c2f7d307';
-import { goRoot, rerender } from './router.js?v=f3c2f7d307';
-import * as cards from '../features/cards.js?v=f3c2f7d307';
+import { L, wordsN } from './i18n.js?v=7b82fa1397';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=7b82fa1397';
+import { GA_LOGO } from './logo.js?v=7b82fa1397';
+import { toggleTheme } from './theme.js?v=7b82fa1397';
+import { goRoot, rerender } from './router.js?v=7b82fa1397';
+import * as cards from '../features/cards.js?v=7b82fa1397';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);
-const FOOTER = new Set(['home', 'path', 'cards', 'stats', 'review']);
+const FOOTER = new Set(['home', 'path', 'cards', 'stats', 'review', 'cdlg']);
 const SW = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const ICON = {
   home: '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/></svg>',
@@ -44,7 +44,7 @@ export function mountShell(name){
     hdr.querySelector('#th').onclick = () => { toggleTheme(); rerender(); };
   }
   if(sf){
-    const active = name === 'review' ? 'cards' : name, due = cards.due().length;
+    const active = name === 'review' || name === 'cdlg' ? 'cards' : name, due = cards.due().length;
     ftr.innerHTML = TABS().map(([id, label]) => '<button class="tab" data-tab="' + id + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="ti-ic">' + ICON[id] + (id === 'cards' && due ? '<i class="badge" aria-label="' + wordsN(due) + '">' + due + '</i>' : '') + '</span><span class="ti-l">' + label + '</span></button>').join('');
     ftr.querySelectorAll('.tab').forEach(b => { b.onclick = () => { if(b.dataset.tab === name){ scrollTo({ top: 0, behavior: 'smooth' }); } else goRoot(b.dataset.tab); }; });
   }

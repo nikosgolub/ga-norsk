@@ -1,12 +1,15 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=f3c2f7d307';
-import { L, wordsN } from '../core/i18n.js?v=f3c2f7d307';
-import * as cards from '../features/cards.js?v=f3c2f7d307';
-import { buzz } from '../core/tg.js?v=f3c2f7d307';
-import { toast } from '../features/toast.js?v=f3c2f7d307';
-import { update } from '../core/store.js?v=f3c2f7d307';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=f3c2f7d307';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=f3c2f7d307';
+import { register, go, back, rerender } from '../core/router.js?v=7b82fa1397';
+import { L, wordsN } from '../core/i18n.js?v=7b82fa1397';
+import * as cards from '../features/cards.js?v=7b82fa1397';
+import { buzz } from '../core/tg.js?v=7b82fa1397';
+import { toast } from '../features/toast.js?v=7b82fa1397';
+import { update } from '../core/store.js?v=7b82fa1397';
+import { DIALOGS } from '../data/dialogs.js?v=7b82fa1397';
+import { cover } from '../data/covers.js?v=7b82fa1397';
+import { nbTitle } from './path.js?v=7b82fa1397';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=7b82fa1397';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=7b82fa1397';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -16,26 +19,49 @@ const SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke=
 const spk = (w, cls = '') => (w.ctx && findLine(w.ctx) ? '<button class="hb spk ' + cls + '" data-ctx="' + esc(w.ctx) + '" aria-label="' + L('Послушать фразу', 'Listen to the phrase') + '">' + SPK + '</button>' : '');
 const bindSpk = app => app.querySelectorAll('[data-ctx]').forEach(b => { b.onclick = e => { e.stopPropagation(); playContext(b.dataset.ctx); }; });
 
+const CHEV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const wN = n => { const k = n % 10, h = n % 100; return n + L(h >= 11 && h <= 14 ? ' слов' : k === 1 ? ' слово' : k >= 2 && k <= 4 ? ' слова' : ' слов', n === 1 ? ' word' : ' words'); };
+const meta = st => wN(st.total) + (st.due ? ' · ' + L(st.due + ' к повтору', st.due + ' due') : '') + (st.known ? ' · ' + L(st.known + ' знаю', st.known + ' known') : '');
+
+// Root: folders per dialog — «Изучаю» (started) and «Впереди» (not started)
 register('cards', app => {
-  const learn = cards.learning(), knownL = cards.knownCards(), dueN = cards.due().length;
+  const all = cards.words().filter(w => cards.started(w.dlg)), dueN = cards.due().length;   // R9 owner decision: not-started dialogs stay hidden
+  const folders = DIALOGS.map((d, i) => ({ d, i, st: cards.dialogStats(i), on: cards.started(i) })).filter(f => f.st.total);
+  const mine = all.filter(w => w.dlg === -1);
+  const row = f => f.on
+    ? '<button class="crow fold" data-f="' + f.i + '"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b"><b lang="nb">' + nbTitle(f.d) + '</b><span>' + meta(f.st) + '</span></span><span class="chev">' + CHEV + '</span></button>'
+    : '<div class="crow fold soon" aria-disabled="true"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b"><b lang="nb">' + nbTitle(f.d) + '</b><span>' + wN(f.st.total) + ' · ' + L('откроется позже', 'opens later') + '</span></span></div>';
+  const on = folders.filter(f => f.on), soon = folders.filter(f => !f.on);
+  app.innerHTML =
+    '<h1 class="h1 pg-t">' + L('Мои карточки', 'My Cards') + '</h1><p class="mut pg-s">' + wN(all.length) + L(' доступно', ' available') + (dueN ? ' · ' + L(dueN + ' к повтору', dueN + ' due') : '') + '</p>' +
+    (dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
+    (on.length || mine.length ? '<h2 class="sh2">' + L('Изучаю', 'Learning') + '</h2><div class="clist">' + on.map(row).join('') +
+      (mine.length ? '<button class="crow fold" data-f="-1"><span class="ctx-b"><b>' + L('Мои слова', 'My words') + '</b><span>' + wN(mine.length) + '</span></span><span class="chev">' + CHEV + '</span></button>' : '') + '</div>'
+      : '<div class="empty"><img src="img/s/S-empty-words.webp" alt="" width="240" height="180"><p class="empty-t">' + L('Начни первый диалог — его слова появятся здесь сами', 'Start the first dialogue — its words will appear here') + '</p></div>') +
+    (soon.length ? '<h2 class="sh2">' + L('Впереди', 'Ahead') + '</h2><div class="clist">' + soon.map(row).join('') + '</div>' : '');
+  const rev = app.querySelector('#rev'); if(rev) rev.onclick = () => go('review', {});
+  app.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => go('cdlg', { i: +b.dataset.f }); });
+  return null;
+});
+
+// One dialog's words: Изучаю / Знаю switch, review of this dialog only
+register('cdlg', (app, { i }) => {
+  const d = DIALOGS[i], mineF = i < 0, st = cards.dialogStats(i), all = cards.forDialog(i);
+  const learn = cards.learning(all), knownL = cards.knownCards(all), dueN = cards.due(i).length;
   const shown = tab === 'known' ? knownL : learn;
   app.innerHTML =
-    '<h1 class="h1 pg-t">' + L('Мои карточки', 'My Cards') + '</h1><p class="mut pg-s">' + wordsN(cards.list().length) + (dueN ? ' · ' + L(dueN + ' к повтору', dueN + ' due') : '') + '</p>' +
+    '<div class="top cd-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button></div>' +
+    '<h1 class="h1 pg-t cd-t"' + (mineF ? '' : ' lang="nb"') + '>' + (mineF ? L('Мои слова', 'My words') : nbTitle(d)) + '</h1><p class="mut pg-s">' + meta(st) + '</p>' +
     '<div class="cseg" role="tablist"><button role="tab" data-t="learn" aria-selected="' + (tab === 'learn') + '">' + L('Изучаю · ', 'Learning · ') + learn.length + '</button><button role="tab" data-t="known" aria-selected="' + (tab === 'known') + '">' + L('Знаю · ', 'Known · ') + knownL.length + '</button></div>' +
     (tab === 'learn' && dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
-    (shown.length ? '' : '<div class="empty"><img src="img/s/S-empty-words.webp" alt="" width="240" height="180"><p class="empty-t">' + (tab === 'known' ? L('Здесь будут слова, которые ты уже знаешь: они не попадают в повторение.', 'Words you already know will be here; they stay out of review.') : L('Пока пусто. Нажми на слово в режиме «Следить» — оно появится здесь.', 'Empty for now. Tap a word in Follow mode — it will appear here.')) + '</p></div>') +
-    '<div class="clist">' + shown.map(w => {
-      const i = cards.list().indexOf(w);
-      return '<button class="crow' + (w.known ? ' kn' : '') + '" data-row="' + i + '"><span class="ctx-b"><b lang="nb">' + esc(w.n) + '</b><span>' + esc(w.r) + '</span>' + (w.ctx ? '<em lang="nb">' + esc(ctxText(w.ctx)) + '</em>' : '') + '</span>' +
-        (w.known ? '' : '<span class="lvl" role="img" aria-label="' + L('Уровень ', 'Level ') + (w.s || 0) + L(' из 5', ' of 5') + '">' + [0, 1, 2, 3, 4].map(k => '<i class="' + (k < (w.s || 0) ? 'on' : '') + ((w.s || 0) >= 5 ? ' full' : '') + '"></i>').join('') + '</span>') + '</button>';
-    }).join('') + '</div>' +
-    (tab === 'learn' ? '<button class="addrow" id="plus">+ ' + L('Добавить слово', 'Add a word') + '</button>' +
-    '<form class="add" id="addf" hidden><input id="an" lang="nb" placeholder="norsk" autocapitalize="off" maxlength="60" aria-label="norsk"><input id="ar" placeholder="' + L('перевод', 'translation') + '" maxlength="60" aria-label="' + L('перевод', 'translation') + '"><button class="btn sec" type="submit">' + L('Добавить', 'Add') + '</button></form>' : '');
+    (shown.length ? '' : '<p class="mut" style="margin-top:var(--sp-5)">' + (tab === 'known' ? L('Здесь будут слова, которые ты уже знаешь', 'Words you already know will appear here') : L('Все слова диалога отмечены как знакомые', 'Every word of this dialogue is marked as known')) + '</p>') +
+    '<div class="clist">' + shown.map((w, k) => '<div class="crow' + (w.known ? ' kn' : '') + '" role="button" tabindex="0" data-row="' + k + '"><span class="ctx-b"><b lang="nb">' + esc(w.n) + '</b><span>' + esc(w.r) + '</span>' + (w.ctx ? '<em lang="nb">' + esc(ctxText(w.ctx)) + '</em>' : '') + '</span>' + spk(w) +
+      (w.known ? '' : '<span class="lvl" role="img" aria-label="' + L('Уровень ', 'Level ') + (w.s || 0) + L(' из 5', ' of 5') + '">' + [0, 1, 2, 3, 4].map(k2 => '<i class="' + (k2 < (w.s || 0) ? (w.s >= 5 ? 'full' : 'on') : '') + '"></i>').join('') + '</span>') + '</div>').join('') + '</div>';
+  app.querySelector('#bk').onclick = back;
   app.querySelectorAll('.cseg [data-t]').forEach(b => { b.onclick = () => { tab = b.dataset.t; rerender(); }; });
-  const rev = app.querySelector('#rev'); if(rev) rev.onclick = () => go('review');
-  const plus = app.querySelector('#plus'); if(plus) plus.onclick = () => { const f = app.querySelector('#addf'); f.hidden = !f.hidden; if(!f.hidden) app.querySelector('#an').focus(); };
-  const addf = app.querySelector('#addf'); if(addf) addf.onsubmit = e => { e.preventDefault(); if(cards.add(app.querySelector('#an').value, app.querySelector('#ar').value)){ buzz('ok'); rerender(); } };
-  app.querySelectorAll('[data-row]').forEach(r => { r.onclick = () => rowSheet(cards.list()[+r.dataset.row]); });
+  const rev = app.querySelector('#rev'); if(rev) rev.onclick = () => go('review', { i });
+  app.querySelectorAll('[data-row]').forEach(r => { r.onclick = () => rowSheet(shown[+r.dataset.row]); });
+  bindSpk(app);
   return () => { stopContext(); closeSheet(); };
 });
 
@@ -52,13 +78,13 @@ function rowSheet(w){
   };
   const bk = q('#rs-back'); if(bk) bk.onclick = () => { cards.setKnown(w, false); closeSheet(); buzz('ok'); rerender(); };
   const dl = q('#rs-del'); if(dl) dl.onclick = () => {
-    const i = cards.list().indexOf(w); closeSheet(); cards.removeAt(i); rerender();
-    toast(L('Слово удалено', 'Word deleted'), { action: L('Отменить', 'Undo'), onAction: () => { update(s => { s.cards.list.splice(i, 0, w); }); rerender(); } });
+    closeSheet(); cards.hide(w, true); rerender();
+    toast(L('Слово убрано', 'Word removed'), { action: L('Отменить', 'Undo'), onAction: () => { cards.hide(w, false); rerender(); } });
   };
 }
 
-register('review', app => {
-  const queue = cards.due().map(w => cards.list().indexOf(w));
+register('review', (app, { i } = {}) => {
+  const queue = cards.due(i);
   const total = queue.length;
   let flipped = false, known = 0;
   const head = (n) => '<div class="top rv-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="t">' + L('Повторение', 'Review') + '</span>' + (n ? '<b class="rv-n">' + n + '</b>' : '') + '</div>';
@@ -68,7 +94,7 @@ register('review', app => {
       app.innerHTML = head('') + '<div class="done-box"><img src="img/s/S-all-done.webp" alt="" width="240" height="180"><h1 class="h1">' + L('На сегодня всё', 'All done for today') + '</h1><p class="mut">' + L('Повторено верно: ', 'Remembered: ') + known + L(' из ', ' of ') + total + (nd ? ' · ' + L('следующее повторение через ', 'next review in ') + nd + L(nd === 1 ? ' день' : nd < 5 ? ' дня' : ' дней', nd === 1 ? ' day' : ' days') : '') + '</p><button class="btn" id="ok">' + L('Готово', 'Done') + '</button></div>';
       app.querySelector('#bk').onclick = back; app.querySelector('#ok').onclick = back; return;
     }
-    const w = cards.list()[queue[0]], pos = total - queue.length + 1;
+    const w = queue[0], pos = total - queue.length + 1;
     app.innerHTML = head(pos + L(' из ', ' of ') + total) + '<div class="rv-bar"><i style="width:' + Math.round((pos - 1) / total * 100 + 100 / total * (flipped ? 1 : 0.5)) + '%"></i></div>' +
       '<div class="rwrap"><div class="rcard" id="flip"><div class="rq" lang="nb">' + esc(w.n) + '</div>' + spk(w, 'under') + (flipped ? '<div class="rr">' + esc(w.r) + '</div>' : '') + (flipped && w.ctx ? '<div class="rc" lang="nb">' + esc(ctxText(w.ctx)) + '</div>' : '') + '</div>' +
       (flipped ? '<div class="two"><button class="btn sec" id="no">' + L('Не помню', 'Again') + '</button><button class="btn" id="yes">' + L('Помню', 'Got it') + '</button></div>'
