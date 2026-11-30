@@ -28,26 +28,37 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     if(w && onWord){ onWord(w.textContent, k); return; }
     if(starts[k] !== null) onSeek(Math.max(0, starts[k] - LEAD));
   });
-  // Focus mode (FOCUS.md): distance d from the current line → blur(min(1.2 + d·1.3, 6)px) and opacity max(.95 − d·.2, .3); farther than 6 lines = fixed class
+  // Focus mode (FOCUS.md V2): every non-current line gets the same soft blur (class), the current line is sharp with a smooth gradient sweep
   function applyFocus(){
     if(!focus) return;
-    els.forEach((el, i) => {
-      const d = cur < 0 ? 3 : Math.abs(i - cur);
-      if(d === 0){ el.classList.remove('far'); el.style.removeProperty('--b'); el.style.removeProperty('--o'); }
-      else if(d > 6){ if(!el.classList.contains('far')){ el.classList.add('far'); el.style.removeProperty('--b'); el.style.removeProperty('--o'); } }
-      else { el.classList.remove('far'); el.style.setProperty('--b', Math.min(1.2 + d * 1.3, 6).toFixed(2) + 'px'); el.style.setProperty('--o', Math.max(0.95 - d * 0.2, 0.3).toFixed(2)); }
-      el.classList.toggle('near', d <= 6);
-    });
+    els.forEach((el, i) => { el.classList.toggle('fxb', i !== cur); });
   }
   applyFocus();
   scroller.addEventListener('touchstart', () => { userScrollUntil = performance.now() + 3000; }, { passive: true });   // цель не движется под пальцем
   scroller.addEventListener('scroll', () => { if(!programmatic) userScrollUntil = performance.now() + 3000; }, { passive: true });
 
+  let tween = 0;
+  function scrollEase(target){                              // 700 ms, ease-out close to cubic-bezier(.3,.7,.2,1)
+    cancelAnimationFrame(tween);
+    const from = scroller.scrollTop, d = target - from, t0 = performance.now(), DUR = 700;
+    programmatic++;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3.4);
+      scroller.scrollTop = from + d * e;
+      if(k < 1 && performance.now() >= 0 && !(userScrollUntil > performance.now() && touching)) tween = requestAnimationFrame(step);
+      else programmatic = Math.max(0, programmatic - 1);
+    };
+    tween = requestAnimationFrame(step);
+  }
+  let touching = false;
+  scroller.addEventListener('touchstart', () => { touching = true; cancelAnimationFrame(tween); }, { passive: true });
+  scroller.addEventListener('touchend', () => { touching = false; }, { passive: true });
   function center(smooth){
     const el = els[cur]; if(!el) return;
-    const target = el.offsetTop - scroller.clientHeight * (focus ? 0.38 : 0.3);
+    const target = Math.max(0, el.offsetTop - scroller.clientHeight * (focus ? 0.2 : 0.3));
+    if(focus && smooth && !reduced){ scrollEase(target); return; }
     programmatic++;
-    scroller.scrollTo({ top: Math.max(0, target), behavior: smooth && !reduced ? 'smooth' : 'auto' });
+    scroller.scrollTo({ top: target, behavior: smooth && !reduced ? 'smooth' : 'auto' });
     setTimeout(() => { programmatic = Math.max(0, programmatic - 1); }, smooth ? 600 : 60);
   }
   function lineAt(t){
@@ -96,6 +107,12 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
         else if(t >= a){ s.dataset.s = '0'; s.classList.remove('done'); s.classList.add('now'); s.style.setProperty('--p', Math.min(100, Math.max(0, (t - a) / Math.max(0.05, b - a) * 100)).toFixed(2) + '%'); }
         else if(s.dataset.s !== '0' || s.classList.contains('done') || s.classList.contains('now')){ s.dataset.s = '0'; s.classList.remove('done', 'now'); s.style.removeProperty('--p'); }
       }
+    }
+    if(focus && cur >= 0 && timing){
+      const ws = timing.l[cur].w; let tot = 0, got = 0;
+      for(let j = 0; j < ws.length; j++){ const L2 = ws[j][0].length, [, a2, b2] = ws[j]; tot += L2; if(t >= b2) got += L2; else if(t >= a2) got += L2 * (t - a2) / Math.max(0.05, b2 - a2); }
+      const kk = tot ? Math.min(100, got / tot * 100).toFixed(1) + '%' : '0%';
+      const nn = els[cur].querySelector('.kl-no'); if(nn && nn.dataset.k !== kk){ nn.dataset.k = kk; nn.style.setProperty('--k', kk); }
     }
     raf = requestAnimationFrame(frame);
   }

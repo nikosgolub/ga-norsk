@@ -296,14 +296,19 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 .sw i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,20,40,.25);transition:transform 200ms}
 .sw[aria-checked=true]{background:var(--accent-btn)}
 .sw[aria-checked=true] i{transform:translateX(20px)}
-.focus .kl{transition:filter .5s ease,opacity .5s ease}
-.focus .kl.near:not(.on){filter:blur(var(--b,0));opacity:var(--o,1);will-change:filter,opacity}
-.focus .kl.far:not(.on){filter:blur(6px);opacity:.3}
-.focus .kl:not(.on) .kl-tr{display:none}
-.focus.tr-all .kl:not(.on) .kl-tr{display:block}
-.focus.free .kl{filter:none!important;opacity:1!important}
-.m-follow .sheet-in:has(.focus){-webkit-mask-image:linear-gradient(transparent,#000 60px,#000 calc(100% - 60px),transparent);mask-image:linear-gradient(transparent,#000 60px,#000 calc(100% - 60px),transparent)}
-@media (prefers-reduced-motion:reduce){.focus .kl{transition:none}}
+/* Focus V2: big type for every line, uniform soft blur on non-current lines, smooth gradient sweep inside the current line, no card */
+.focus .kl{margin-bottom:34px;padding:0;transition:filter .6s ease}
+.focus .kl-no{font-family:var(--f-no);font-weight:700;font-size:33px;line-height:38px;letter-spacing:-.01em;color:var(--ink-3);color:color-mix(in srgb,var(--ink) 42%,transparent);transition:color .6s ease}
+.focus .kl.fxb{filter:blur(4.5px);will-change:filter}
+.focus .kl.on .kl-no{--k:0%;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,var(--ink) var(--k),color-mix(in srgb,var(--ink) 50%,transparent) calc(var(--k) + 6%));-webkit-background-clip:text;background-clip:text;transition:none}
+.focus .kl.on .kw,.focus .kl.on .kw.now,.focus .kl.on .kw.done{background:none;color:inherit;-webkit-text-fill-color:transparent;transition:none}
+.focus .kl .kl-tr{display:none}
+.focus .kl.on .kl-tr{display:block;font-size:16px;line-height:22px;margin-top:10px;color:var(--ink-2)}
+.focus.free .kl{filter:none!important}
+.focus.free .kl:not(.on) .kl-no{color:var(--ink)}
+.fxm .sheet{background:var(--bg);border-radius:0;margin-top:12px}
+.fxm .sheet-in{-webkit-mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(transparent,#000 70px,#000 calc(100% - 70px),transparent)}
+@media (prefers-reduced-motion:reduce){.focus .kl,.focus .kl-no{transition:none}}
 
 /* Compact buttons everywhere (BUTTONS-COMPACT.md): never full-width, centered, 44 high; secondary = text link */
 .btn{display:flex;width:fit-content;min-width:140px;max-width:100%;height:44px;min-height:44px;padding:0 28px;margin-left:auto;margin-right:auto;border-radius:22px;font-size:15px;font-weight:600;white-space:nowrap}
@@ -319,3 +324,5 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 .bscr-btns .btn{margin:0}
 .btn.neutral{background:#ECE9F2;color:var(--ink)}
 :root:not(.theme-light) .btn.neutral{background:#34333D}
+.focus .kl.on .kl-tr:empty{display:none}
+.fxm .tr-pill,.fxm .more-btn{background:var(--surface)}

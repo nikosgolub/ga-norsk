@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=cf7b968e01';
-import { cover } from '../data/covers.js?v=cf7b968e01';
-import { register, back, go } from '../core/router.js?v=cf7b968e01';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=cf7b968e01';
-import { state, update } from '../core/store.js?v=cf7b968e01';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=cf7b968e01';
-import * as P from '../core/player.js?v=cf7b968e01';
-import { karaoke } from '../features/karaoke.js?v=cf7b968e01';
-import { buzz, swipes } from '../core/tg.js?v=cf7b968e01';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=cf7b968e01';
-import { toast } from '../features/toast.js?v=cf7b968e01';
-import { BUILD } from '../core/build.js?v=cf7b968e01';
-import { nbTitle, ruTitle } from './path.js?v=cf7b968e01';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=cf7b968e01';
-import { number, remaining, blockLen } from '../core/blocks.js?v=cf7b968e01';
+import { DIALOGS } from '../data/dialogs.js?v=0ad3d74406';
+import { cover } from '../data/covers.js?v=0ad3d74406';
+import { register, back, go } from '../core/router.js?v=0ad3d74406';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=0ad3d74406';
+import { state, update } from '../core/store.js?v=0ad3d74406';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=0ad3d74406';
+import * as P from '../core/player.js?v=0ad3d74406';
+import { karaoke } from '../features/karaoke.js?v=0ad3d74406';
+import { buzz, swipes } from '../core/tg.js?v=0ad3d74406';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=0ad3d74406';
+import { toast } from '../features/toast.js?v=0ad3d74406';
+import { BUILD } from '../core/build.js?v=0ad3d74406';
+import { nbTitle, ruTitle } from './path.js?v=0ad3d74406';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=0ad3d74406';
+import { number, remaining, blockLen } from '../core/blocks.js?v=0ad3d74406';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -39,14 +39,14 @@ register('dialog', (app, { i, autoplay }) => {
 
   const stripWho = t => String(t || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,20}:\s*/, '');
   const focusOn = () => state.focusLines !== false;           // default ON (FOCUS.md)
-  const lines = () => d.lines.map(l => Object.assign({}, l, { tr: (showTr || focusOn()) ? stripWho(state.lang === 'en' ? l.en : l.ru) : '' }));   // focus: the current line always shows its translation, CSS hides the rest
+  const lines = () => d.lines.map(l => Object.assign({}, l, { tr: showTr ? stripWho(state.lang === 'en' ? l.en : l.ru) : '' }));   // focus: translation only when «Перевод» is on, and then only under the current line
 
   let animate = true;
   function draw(){
     if(kar){ kar.dispose(); kar = null; }
     const total = dlgTotal(d.id);
     app.innerHTML =
-      '<div class="dlg m-' + mode + (animate ? '' : ' still') + '">' +
+      '<div class="dlg m-' + mode + (mode === 'follow' && focusOn() ? ' fxm' : '') + (animate ? '' : ' still') + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
         '<div class="dlg-top"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
           '<div class="seg" role="tablist"><button role="tab" data-m="listen" aria-selected="' + (mode === 'listen') + '">' + L('Слушать', 'Listen') + '</button>' +
@@ -67,7 +67,6 @@ register('dialog', (app, { i, autoplay }) => {
           resume = !audio.paused; if(resume) audio.pause();                  // the word sheet pauses the audio while open
           openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(resume && !disposed) audio.play().catch(() => {}); resume = false; });
         } });
-      app.querySelector('#kh').classList.toggle('tr-all', showTr);
       swipes(false);
     }
     tick(); animate = false;
