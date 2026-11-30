@@ -1,17 +1,17 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=5ec9694a9f';
-import { cover } from '../data/covers.js?v=5ec9694a9f';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=5ec9694a9f';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=5ec9694a9f';
-import { GA_LOGO } from '../core/logo.js?v=5ec9694a9f';
-import * as P from '../core/player.js?v=5ec9694a9f';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=5ec9694a9f';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=5ec9694a9f';
-import { number } from '../core/blocks.js?v=5ec9694a9f';
-import { register, go, rerender } from '../core/router.js?v=5ec9694a9f';
-import { toggleTheme } from '../core/theme.js?v=5ec9694a9f';
-import { state, update } from '../core/store.js?v=5ec9694a9f';
-import * as cards from '../features/cards.js?v=5ec9694a9f';
+import { DIALOGS } from '../data/dialogs.js?v=f3c2f7d307';
+import { cover } from '../data/covers.js?v=f3c2f7d307';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=f3c2f7d307';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=f3c2f7d307';
+import { GA_LOGO } from '../core/logo.js?v=f3c2f7d307';
+import * as P from '../core/player.js?v=f3c2f7d307';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=f3c2f7d307';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=f3c2f7d307';
+import { number } from '../core/blocks.js?v=f3c2f7d307';
+import { register, go, rerender } from '../core/router.js?v=f3c2f7d307';
+import { toggleTheme } from '../core/theme.js?v=f3c2f7d307';
+import { state, update } from '../core/store.js?v=f3c2f7d307';
+import * as cards from '../features/cards.js?v=f3c2f7d307';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const R = 31.5, C = 2 * Math.PI * R;

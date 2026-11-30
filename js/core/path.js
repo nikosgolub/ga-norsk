@@ -1,7 +1,7 @@
 // Модель пути: этап диалога, секунды по этапам. Этапы переключает человек, не таймер.
-import { state, update } from './store.js?v=5ec9694a9f';
-import { ensureBlocks } from './blocks.js?v=5ec9694a9f';
-import { DIALOGS } from '../data/dialogs.js?v=5ec9694a9f';
+import { state, update } from './store.js?v=f3c2f7d307';
+import { ensureBlocks } from './blocks.js?v=f3c2f7d307';
+import { DIALOGS } from '../data/dialogs.js?v=f3c2f7d307';
 
 export const STAGES = ['listen', 'follow', 'speak', 'exam', 'done'];
 export const DAY_GOAL_SEC = 3 * 3600;
@@ -24,9 +24,27 @@ export function addTime(id, kind, sec){
     const day = s.days[dstr()] || (s.days[dstr()] = { l: 0, f: 0, s: 0 });
     day[kind] = (day[kind] || 0) + sec;
     ensureBlocks(s).cur += sec;   // study block progress (same active seconds)
-    const keys = Object.keys(s.days).sort();
-    while(keys.length > 60) delete s.days[keys.shift()];
+    // statistics data (STATS.md): seconds per hour (last 14 days), seconds per dialog (today), old days folded into months
+    const dk = dstr(), h = new Date().getHours();
+    const hrs = s.hours || (s.hours = {}); (hrs[dk] || (hrs[dk] = {}))[h] = (hrs[dk][h] || 0) + sec;
+    const td = s.today && s.today.d === dk ? s.today : (s.today = { d: dk, dlg: {} });
+    td.dlg[id] = (td.dlg[id] || 0) + sec;
+    compact(s);
   });
+}
+// Keep the last 90 days in full; older days are folded into months[YYYY-MM] = [l, f, s, activeDays] (cloud limit 4 KB per key, 8 keys).
+const KEEP_DAYS = 90, KEEP_HOURS = 14;
+export function compact(s){
+  const keys = Object.keys(s.days).sort();
+  if(keys.length > KEEP_DAYS){
+    const m = s.months || (s.months = {});
+    keys.slice(0, keys.length - KEEP_DAYS).forEach(k => {
+      const r = s.days[k], a = m[k.slice(0, 7)] || (m[k.slice(0, 7)] = [0, 0, 0, 0]);
+      a[0] += r.l || 0; a[1] += r.f || 0; a[2] += r.s || 0; if((r.l || 0) + (r.f || 0) + (r.s || 0) > 0) a[3]++;
+      delete s.days[k];
+    });
+  }
+  if(s.hours){ const hk = Object.keys(s.hours).sort(); while(hk.length > KEEP_HOURS) delete s.hours[hk.shift()]; }
 }
 
 // Самооценка: отметка «слышу эту реплику целиком» (по номеру реплики).
