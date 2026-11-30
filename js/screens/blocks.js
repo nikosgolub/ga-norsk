@@ -1,12 +1,12 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { L } from '../core/i18n.js?v=9449d75808';
-import { state, update, subscribe } from '../core/store.js?v=9449d75808';
-import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=9449d75808';
-import { currentIndex } from '../core/path.js?v=9449d75808';
-import { register, go, goRoot } from '../core/router.js?v=9449d75808';
-import * as P from '../core/player.js?v=9449d75808';
-import { confetti } from '../features/confetti.js?v=9449d75808';
-import { buzz } from '../core/tg.js?v=9449d75808';
+import { L } from '../core/i18n.js?v=38eb9ca2d6';
+import { state, update, subscribe } from '../core/store.js?v=38eb9ca2d6';
+import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=38eb9ca2d6';
+import { currentIndex } from '../core/path.js?v=38eb9ca2d6';
+import { register, go, goRoot } from '../core/router.js?v=38eb9ca2d6';
+import * as P from '../core/player.js?v=38eb9ca2d6';
+import { confetti } from '../features/confetti.js?v=38eb9ca2d6';
+import { buzz } from '../core/tg.js?v=38eb9ca2d6';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок ', 'Block ') + n + L(' из ', ' of ') + BLOCKS_PER_DAY : L('Блок ', 'Block ') + n);
 
@@ -53,7 +53,7 @@ const PIE = '<i class="tpie" id="bpie"></i><b id="brk-time"></b>';
 register('longbreak', app => {
   app.innerHTML = '<div class="bscr" data-k="long">' + heroHTML('long', L('Пора размяться', 'Time to stretch'),
     L('Полтора часа позади, отличная работа. Голова поработала, дай ей переключиться: прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'An hour and a half done, great work. Give your head a switch: take a walk, move around or sit in silence. Twenty minutes off the screen.')) +
-    '<div class="bscr-btns"><button class="btn bscr-main" id="go-brk">' + L('Начать перерыв', 'Start the break') + '</button><button class="btn neutral bscr-sec" id="skip-brk">' + L('Пропустить перерыв', 'Skip the break') + '</button></div></div>';
+    '<div class="bscr-btns"><button class="btn bscr-main" id="go-brk">' + L('Начать перерыв', 'Start the break') + '</button><button class="bscr-sec" id="skip-brk">' + L('Пропустить перерыв', 'Skip the break') + '</button></div></div>';
   app.querySelector('#go-brk').onclick = startBreak;
   app.querySelector('#skip-brk').onclick = skipBreak;
   if(once('blk3')){ confetti(false); buzz('win'); }
@@ -64,7 +64,7 @@ register('longbreak', app => {
 register('goal', app => {
   const done = () => update(s => { const x = ensureBlocks(s); x.pendingEnd = false; });
   app.innerHTML = '<div class="bscr" data-k="goal">' + heroHTML('goal', L('Фух, ну ты и даёшь!', 'Phew, you are amazing!'), L('3 часа языка за один день. Это очень круто. Ты молодец!', '3 hours of language in one day. That is really cool. Well done!')) +
-    '<div class="bscr-btns"><button class="btn bscr-main" id="g-ok">' + L('Готово', 'Done') + '</button><button class="btn neutral bscr-sec" id="g-more">' + L('Слушать дальше', 'Keep listening') + '</button></div></div>';
+    '<div class="bscr-btns"><button class="btn bscr-main" id="g-ok">' + L('Готово', 'Done') + '</button><button class="bscr-sec" id="g-more">' + L('Слушать дальше', 'Keep listening') + '</button></div></div>';
   app.querySelector('#g-ok').onclick = () => { done(); goRoot('home'); };
   app.querySelector('#g-more').onclick = () => { done(); goRoot('home'); setTimeout(() => go('dialog', { i: currentIndex(), autoplay: true }), 0); };
   if(once('goal')){ confetti(true); buzz('win'); }
@@ -86,7 +86,7 @@ register('break', app => {
       : heroHTML(long ? 'long' : 'short', long ? L('Пора размяться', 'Time to stretch') : L('Встань на пять минут', 'Stand up for five minutes'),
           long ? L('Прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'Take a walk, move around or sit in silence. Twenty minutes off the screen.') : L('Потянись, пройдись по комнате или просто посмотри вдаль.', 'Stretch, walk around the room or just look into the distance.')) +
         '<div class="bscr-cd" role="timer">' + PIE + '</div>') +
-      '<div class="bscr-btns">' + (done ? '<button class="btn bscr-main" id="brk-go">' + L('Начать блок ', 'Start block ') + (n + 1) + '</button>' : '<button class="btn neutral bscr-sec" id="brk-skip">' + L('Пропустить перерыв', 'Skip the break') + '</button>') + '</div></div>';
+      '<div class="bscr-btns">' + (done ? '<button class="btn bscr-main" id="brk-go">' + L('Начать блок ', 'Start block ') + (n + 1) + '</button>' : '<button class="bscr-sec" id="brk-skip">' + L('Пропустить перерыв', 'Skip the break') + '</button>') + '</div></div>';
     const go1 = app.querySelector('#brk-go'); if(go1) go1.onclick = () => { finish(); goRoot('home'); setTimeout(() => go('dialog', { i: currentIndex(), autoplay: true }), 0); };
     const sk = app.querySelector('#brk-skip'); if(sk) sk.onclick = () => { update(s => { const x = ensureBlocks(s); x.skips = (x.skips || 0) + 1; }); finish(); buzz('tap'); goRoot('home'); };
     tickCd();

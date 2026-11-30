@@ -190,10 +190,7 @@ html.has-ftr .rwrap{min-height:calc(100dvh - var(--hdr-h) - var(--ftr-h) - 96px)
 .bscr-cd{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .bscr-cd .tpie{width:20px;height:20px;border-radius:50%;flex:none;background:conic-gradient(var(--ring-day) var(--a,360deg),var(--line) 0)}
 .bscr-btns{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;gap:12px}
-.bscr-main{height:56px;border-radius:28px;font-size:17px;font-weight:600}
-.bscr-sec{height:48px;border-radius:24px;background:#ECE9F2;color:var(--ink)}
-:root:not(.theme-light) .bscr-sec{background:#34333D}
-
+:root:not(.theme-light) 
 /* ── Statistics (AD STATS.md, R8 step 3) ── */
 .sseg{display:flex;height:48px;padding:4px;margin-top:20px;border-radius:24px;background:var(--surface)}
 .sseg button{flex:1;height:40px;border-radius:20px;font-size:14px;font-weight:600;color:var(--ink-2)}
@@ -282,7 +279,7 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 .ob-art .ob-card{max-height:100%;height:100%}
 .ob .h1,.ob-p,.ob-foot{flex:none}
 .ob-foot{margin-top:auto}
-@media (max-height:700px){.ob .h1{font-size:28px;line-height:32px}.ob-p{font-size:15px;line-height:22px}}
+@media (max-height:700px){.ob{gap:8px}.ob .h1{font-size:28px;line-height:32px;margin-top:8px}.ob-p{font-size:14px;line-height:20px;margin-top:4px}.ob-foot{padding-top:8px;gap:12px}.ob-art{min-height:110px}}
 @media (max-height:700px){.bscr{padding-top:8px}.bscr-img{aspect-ratio:2/1}.bscr-h{margin-top:16px;font-size:28px;line-height:32px}.bscr-p{font-size:15px;line-height:1.35}.bscr-btns{padding-top:20px}}
 /* ROUND-9 §22/§23: no nudge row; the method reminder (until 3 h on the dialogue), then the big transition button */
 .listen .remind{margin-top:16px;font-size:15px;line-height:22px;font-weight:500;color:var(--ink-2)}
@@ -307,3 +304,18 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 .focus.free .kl{filter:none!important;opacity:1!important}
 .m-follow .sheet-in:has(.focus){-webkit-mask-image:linear-gradient(transparent,#000 60px,#000 calc(100% - 60px),transparent);mask-image:linear-gradient(transparent,#000 60px,#000 calc(100% - 60px),transparent)}
 @media (prefers-reduced-motion:reduce){.focus .kl{transition:none}}
+
+/* Compact buttons everywhere (BUTTONS-COMPACT.md): never full-width, centered, 44 high; secondary = text link */
+.btn{display:flex;width:fit-content;min-width:140px;max-width:100%;height:44px;min-height:44px;padding:0 28px;margin-left:auto;margin-right:auto;border-radius:22px;font-size:15px;font-weight:600;white-space:nowrap}
+.ccard .btn{margin-left:0;margin-right:0}
+.two{justify-content:center;gap:12px}
+.two .btn,.modal-row .btn,.saved-row .btn{flex:none;min-width:120px;margin:0}
+.strip .btn{width:fit-content;flex:none;min-height:44px}
+.done-box .btn{align-self:center}
+.ob-foot{align-items:center}
+.ob-foot .btn{min-height:44px}
+.bscr-btns{align-items:center}
+.bscr-sec{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;background:none;color:var(--ink-2);font-size:14px;font-weight:600}
+.bscr-btns .btn{margin:0}
+.btn.neutral{background:#ECE9F2;color:var(--ink)}
+:root:not(.theme-light) .btn.neutral{background:#34333D}

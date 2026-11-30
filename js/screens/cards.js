@@ -1,15 +1,15 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=9449d75808';
-import { L, wordsN } from '../core/i18n.js?v=9449d75808';
-import * as cards from '../features/cards.js?v=9449d75808';
-import { buzz } from '../core/tg.js?v=9449d75808';
-import { toast } from '../features/toast.js?v=9449d75808';
-import { update } from '../core/store.js?v=9449d75808';
-import { DIALOGS } from '../data/dialogs.js?v=9449d75808';
-import { cover } from '../data/covers.js?v=9449d75808';
-import { nbTitle } from './path.js?v=9449d75808';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=9449d75808';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=9449d75808';
+import { register, go, back, rerender } from '../core/router.js?v=38eb9ca2d6';
+import { L, wordsN } from '../core/i18n.js?v=38eb9ca2d6';
+import * as cards from '../features/cards.js?v=38eb9ca2d6';
+import { buzz } from '../core/tg.js?v=38eb9ca2d6';
+import { toast } from '../features/toast.js?v=38eb9ca2d6';
+import { update } from '../core/store.js?v=38eb9ca2d6';
+import { DIALOGS } from '../data/dialogs.js?v=38eb9ca2d6';
+import { cover } from '../data/covers.js?v=38eb9ca2d6';
+import { nbTitle } from './path.js?v=38eb9ca2d6';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=38eb9ca2d6';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=38eb9ca2d6';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -95,7 +95,7 @@ register('review', (app, { i } = {}) => {
     const w = queue[0], pos = total - queue.length + 1;
     app.innerHTML = head(pos + L(' из ', ' of ') + total) + '<div class="rv-bar"><i style="width:' + Math.round((pos - 1) / total * 100 + 100 / total * (flipped ? 1 : 0.5)) + '%"></i></div>' +
       '<div class="rwrap"><div class="rcard" id="flip"><div class="rq" lang="nb">' + esc(w.n) + '</div>' + spk(w, 'under') + (flipped ? '<div class="rr">' + esc(w.r) + '</div>' : '') + (flipped && w.ctx ? '<div class="rc" lang="nb">' + esc(ctxText(w.ctx)) + '</div>' : '') + '</div>' +
-      (flipped ? '<div class="two"><button class="btn sec" id="no">' + L('Не помню', 'Again') + '</button><button class="btn" id="yes">' + L('Помню', 'Got it') + '</button></div>'
+      (flipped ? '<div class="two"><button class="btn neutral" id="no">' + L('Не помню', 'Again') + '</button><button class="btn" id="yes">' + L('Помню', 'Got it') + '</button></div>'
                : '<button class="btn" id="show">' + L('Показать перевод', 'Show translation') + '</button>') + '</div>';
     app.querySelector('#bk').onclick = back;
     const flip = () => { flipped = true; draw(); };
