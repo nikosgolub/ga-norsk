@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=5ee8de4610';
-import { cover } from '../data/covers.js?v=5ee8de4610';
-import { register, back, go } from '../core/router.js?v=5ee8de4610';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=5ee8de4610';
-import { state, update } from '../core/store.js?v=5ee8de4610';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=5ee8de4610';
-import * as P from '../core/player.js?v=5ee8de4610';
-import { karaoke } from '../features/karaoke.js?v=5ee8de4610';
-import { buzz, swipes } from '../core/tg.js?v=5ee8de4610';
-import { openWordCard, closeSheet } from '../features/wordcard.js?v=5ee8de4610';
-import { toast } from '../features/toast.js?v=5ee8de4610';
-import { BUILD } from '../core/build.js?v=5ee8de4610';
-import { nbTitle, ruTitle } from './path.js?v=5ee8de4610';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=5ee8de4610';
-import { number, fracCur, blockLen } from '../core/blocks.js?v=5ee8de4610';
+import { DIALOGS } from '../data/dialogs.js?v=bf1b2c32c0';
+import { cover } from '../data/covers.js?v=bf1b2c32c0';
+import { register, back, go } from '../core/router.js?v=bf1b2c32c0';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=bf1b2c32c0';
+import { state, update } from '../core/store.js?v=bf1b2c32c0';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=bf1b2c32c0';
+import * as P from '../core/player.js?v=bf1b2c32c0';
+import { karaoke } from '../features/karaoke.js?v=bf1b2c32c0';
+import { buzz, swipes } from '../core/tg.js?v=bf1b2c32c0';
+import { openWordCard, closeSheet } from '../features/wordcard.js?v=bf1b2c32c0';
+import { toast } from '../features/toast.js?v=bf1b2c32c0';
+import { BUILD } from '../core/build.js?v=bf1b2c32c0';
+import { nbTitle, ruTitle } from './path.js?v=bf1b2c32c0';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=bf1b2c32c0';
+import { number, fracCur, blockLen } from '../core/blocks.js?v=bf1b2c32c0';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -89,8 +89,8 @@ register('dialog', (app, { i, autoplay }) => {
       '<p class="tip blk" id="fblk"></p>' +
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<div id="kh"></div>' +
-      (next ? '<div class="mastered"><p class="m-lab">' + L('Диалог освоен?', 'Dialogue mastered?') + '</p><button class="m-plate" id="mnext"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Диалог ', 'Dialogue ') + (i + 2) + '</small><b lang="nb">' + nbTitle(next) + '</b></span><span class="m-pill" id="mpill">' + L('Дальше', 'Next') + '</span></button></div>' : '') +
-      '<button class="link-row chips-link" id="chips">' + L('Собрать реплики по словам ›', 'Build the lines from words ›') + '</button>' +
+      '<div class="mastered">' + (next ? '<p class="m-lab">' + L('Диалог освоен?', 'Dialogue mastered?') + '</p><button class="m-plate" id="mnext"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Диалог ', 'Dialogue ') + (i + 2) + '</small><b lang="nb">' + nbTitle(next).replace(/ · /g, '\u00a0·\u00a0') + '</b></span><span class="m-pill" id="mpill">' + L('Дальше', 'Next') + '</span></button>' : '') +
+      '<button class="link-row chips-link" id="chips">' + L('Собрать реплики по словам ›', 'Build the lines from words ›') + '</button></div>' +
       '<div class="sheet-end"></div></div></div>';
   }
 

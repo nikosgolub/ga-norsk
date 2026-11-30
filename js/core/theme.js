@@ -1,5 +1,5 @@
-import { state, update } from './store.js?v=5ee8de4610';
-import { tgScheme, TG, inTelegram } from './tg.js?v=5ee8de4610';
+import { state, update } from './store.js?v=bf1b2c32c0';
+import { tgScheme, TG, inTelegram } from './tg.js?v=bf1b2c32c0';
 export function applyTheme(){
   const light = (state.theme === 'auto' ? tgScheme() : state.theme) === 'light';   // Telegram colorScheme by default, the Home toggle overrides
   document.documentElement.classList.toggle('theme-light', light);

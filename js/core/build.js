@@ -1,2 +1,2 @@
 // Build id: stamped by tools/stamp.mjs before each publish (do not edit by hand). Used to version data fetches.
-export const BUILD = '5ee8de4610';
+export const BUILD = 'bf1b2c32c0';

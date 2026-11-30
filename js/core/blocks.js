@@ -1,7 +1,7 @@
 // Study blocks (AD BLOCKS.md): 30 min of ACTIVE time + 5 min break; after blocks 3 and 6 a 20 min break. The day goal (3 h) = 6 blocks.
 // Block seconds come from the same active-time clock as the day ring (core/clock.js → path.addTime), so paused time and breaks never count.
 // Test overrides live in state.blocks (len, breakShortMs, breakLongMs) and are not exposed in the UI.
-import { state } from './store.js?v=5ee8de4610';
+import { state } from './store.js?v=bf1b2c32c0';
 
 export const BLOCKS_PER_DAY = 6;
 export const dkey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
