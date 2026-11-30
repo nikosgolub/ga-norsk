@@ -1,9 +1,9 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=38eb9ca2d6';
+import { TG, hasCloud } from './tg.js?v=f7223e7494';
 
 const KEY = 'ga2_state';
-const CHUNK = 3800, MAX_CHUNKS = 8;
+const CHUNK = 3800, MAX_CHUNKS = 40;       // Telegram allows 1024 keys per bot user; 40 × 3.8 KB is plenty even with all 662 words graded
 const DEFAULT = () => ({ v: 1, name: '', lang: 'ru', theme: 'auto', rate: 1, loop: 1, path: {}, days: {}, hours: {}, months: {}, today: null, cards: { list: [], sets: [] }, imported: false, onboarded: false, knownWords: [], blocks: null });
 
 export let state = DEFAULT();
@@ -42,6 +42,7 @@ function cloudPush(){
   cloudSet('ga2_i', String(nChunks));
 }
 function save(){
+  state.ts = Date.now();
   try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
   clearTimeout(saveTimer); saveTimer = setTimeout(cloudPush, 1200);
 }
@@ -49,21 +50,68 @@ export function flush(){ clearTimeout(saveTimer); try{ localStorage.setItem(KEY,
 document.addEventListener('visibilitychange', () => { if(document.hidden) flush(); });
 addEventListener('pagehide', flush);
 
-// Подтянуть состояние из облака, если на этом устройстве пусто (новое устройство).
-export function cloudRestore(){
+// ── Cloud sync (Telegram CloudStorage) ──
+// The state carries `ts` (time of the last local change). On start and whenever the app returns to the foreground the cloud copy is read
+// and MERGED with the local one: the newer copy wins for settings, counters take the larger value, sets are united — so progress made on
+// the phone shows up on the laptop and vice versa (the old code only restored into an EMPTY device).
+const mx = (a, b) => Math.max(a || 0, b || 0);
+function mergeStates(a, b){                       // a, b: whole states; returns a new state
+  const [newer, older] = (a.ts || 0) >= (b.ts || 0) ? [a, b] : [b, a];
+  const m = migrate(JSON.parse(JSON.stringify(newer)));
+  m.ts = mx(a.ts, b.ts);
+  m.onboarded = !!(a.onboarded || b.onboarded);
+  for(const k in older.days || {}){ const o = older.days[k], n = m.days[k] || (m.days[k] = { l: 0, f: 0, s: 0 }); n.l = mx(n.l, o.l); n.f = mx(n.f, o.f); n.s = mx(n.s, o.s); }
+  for(const k in older.hours || {}){ const o = older.hours[k], n = (m.hours || (m.hours = {}))[k] || (m.hours[k] = {}); for(const h in o) n[h] = mx(n[h], o[h]); }
+  for(const k in older.months || {}){ const o = older.months[k], n = (m.months || (m.months = {}))[k] || (m.months[k] = [0, 0, 0, 0]); for(let i = 0; i < 4; i++) n[i] = mx(n[i], o[i]); }
+  for(const id in older.path || {}){                  // per dialogue: the copy with more listened time wins, seconds take the max per mode
+    const o = older.path[id], n = m.path[id];
+    if(!n){ m.path[id] = JSON.parse(JSON.stringify(o)); continue; }
+    const tot = x => (x.sec ? (x.sec.l || 0) + (x.sec.f || 0) + (x.sec.s || 0) : 0);
+    const base = tot(o) > tot(n) ? JSON.parse(JSON.stringify(o)) : n;
+    base.sec = { l: mx(n.sec && n.sec.l, o.sec && o.sec.l), f: mx(n.sec && n.sec.f, o.sec && o.sec.f), s: mx(n.sec && n.sec.s, o.sec && o.sec.s) };
+    if(o.stage === 'done' || n.stage === 'done') base.stage = 'done';
+    m.path[id] = base;
+  }
+  const key = w => String(w.n).toLowerCase();
+  const by = new Map((m.cards.list || []).map(w => [key(w), w]));
+  for(const w of (older.cards && older.cards.list) || []){
+    const n = by.get(key(w));
+    if(!n){ m.cards.list.push(w); continue; }
+    n.s = mx(n.s, w.s); if(w.d !== undefined) n.d = n.d === undefined ? w.d : Math.max(n.d, w.d);
+    if(w.known) n.known = true; if(w.hid) n.hid = true;
+  }
+  m.knownWords = Array.from(new Set([].concat(a.knownWords || [], b.knownWords || [])));
+  return m;
+}
+function cloudRead(){
   return new Promise(resolve => {
-    if(!hasCloud || localStorage.getItem(KEY)) return resolve(false);
     TG.CloudStorage.getItem('ga2_i', (e, n) => {
       const cnt = parseInt(n, 10);
-      if(e || !cnt) return resolve(false);
+      if(e || !cnt) return resolve(null);
       const keys = Array.from({ length: cnt }, (_, i) => 'ga2_s' + i);
       TG.CloudStorage.getItems(keys, (e2, res) => {
-        if(e2 || !res) return resolve(false);
-        try{
-          state = migrate(JSON.parse(keys.map(k => res[k] || '').join('')));
-          nChunks = cnt; save(); resolve(true);
-        }catch(err){ resolve(false); }
+        if(e2 || !res) return resolve(null);
+        try{ resolve({ st: JSON.parse(keys.map(k => res[k] || '').join('')), cnt }); }catch(err){ resolve(null); }
       });
     });
   });
+}
+let syncing = null;
+// Resolves true when the local state changed because of the cloud copy.
+export function cloudRestore(){
+  if(!hasCloud) return Promise.resolve(false);
+  if(syncing) return syncing;
+  syncing = cloudRead().then(c => {
+    syncing = null;
+    if(!c) { if(localStorage.getItem(KEY)) cloudPush(); return false; }
+    const before = JSON.stringify(state);
+    const had = !!localStorage.getItem(KEY);
+    state = had ? mergeStates(state, migrate(c.st)) : migrate(c.st);
+    nChunks = c.cnt;
+    const changed = JSON.stringify(state) !== before;
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    if(changed) cloudPush();                       // push the merged result back so the other device converges
+    return changed;
+  }).catch(() => { syncing = null; return false; });
+  return syncing;
 }
