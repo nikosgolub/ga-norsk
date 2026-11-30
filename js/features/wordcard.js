@@ -1,11 +1,11 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=2b22f0734f';
-import { state } from '../core/store.js?v=2b22f0734f';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=2b22f0734f';
-import * as cards from './cards.js?v=2b22f0734f';
-import { aiAsk } from './ai.js?v=2b22f0734f';
-import { buzz } from '../core/tg.js?v=2b22f0734f';
-import { dismissToast } from './toast.js?v=2b22f0734f';
+import { L, } from '../core/i18n.js?v=967e72747e';
+import { state } from '../core/store.js?v=967e72747e';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=967e72747e';
+import * as cards from './cards.js?v=967e72747e';
+import { aiAsk } from './ai.js?v=967e72747e';
+import { buzz } from '../core/tg.js?v=967e72747e';
+import { dismissToast } from './toast.js?v=967e72747e';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null;
