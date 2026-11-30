@@ -1,25 +1,27 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=137847f58c';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=137847f58c';
-import { GA_LOGO } from './logo.js?v=137847f58c';
-import { toggleTheme } from './theme.js?v=137847f58c';
-import { goRoot, rerender } from './router.js?v=137847f58c';
-import * as cards from '../features/cards.js?v=137847f58c';
+import { L, wordsN } from './i18n.js?v=887d7edf7d';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=887d7edf7d';
+import { GA_LOGO } from './logo.js?v=887d7edf7d';
+import { toggleTheme } from './theme.js?v=887d7edf7d';
+import { goRoot, rerender } from './router.js?v=887d7edf7d';
+import * as cards from '../features/cards.js?v=887d7edf7d';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);
 const FOOTER = new Set(['home', 'path', 'cards', 'stats', 'review', 'cdlg']);
 const SW = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const svg = inner => '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '>' + inner + '</svg>';
+// One icon set (FOOTER-C.md): viewBox 24, stroke currentColor 2, round caps/joins
 const ICON = {
-  home: '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/></svg>',
-  path: '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '><circle cx="6" cy="19" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/><circle cx="18" cy="5" r="2.5"/></svg>',
-  cards: '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '><rect x="3" y="8" width="14" height="12" rx="3"/><path d="M7 4.5h11a3 3 0 0 1 3 3V16"/></svg>',
-  stats: '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '><path d="M5 20V11M12 20V4M19 20v-6"/></svg>'
+  home: svg('<path d="M4 11.5 12 4.5l8 7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>'),
+  path: svg('<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.4 6H15a3.4 3.4 0 0 1 0 6.8H9A3.4 3.4 0 0 0 9 19.6h6.6"/>'),
+  cards: svg('<rect x="4" y="8" width="13.5" height="11.5" rx="2.5"/><path d="M7.5 5h11A2.5 2.5 0 0 1 21 7.5V16"/>'),
+  stats: svg('<path d="M6 19v-6M12 19V5M18 19v-9"/>')
 };
 const TABS = () => [['home', L('Главная', 'Home')], ['path', L('Путь', 'Path')], ['cards', L('Карточки', 'Cards')]].concat(STATS_READY ? [['stats', L('Статистика', 'Stats')]] : []);
 const dayWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'дней' : k === 1 ? 'день' : k >= 2 && k <= 4 ? 'дня' : 'дней', n === 1 ? 'day' : 'days'); };
-let hdr = null, ftr = null;
+let hdr = null, ftr = null, curName = '';
 
 function chip(){
   const n = streak();
@@ -44,9 +46,19 @@ export function mountShell(name){
     hdr.querySelector('#th').onclick = () => { toggleTheme(); rerender(); };
   }
   if(sf){
-    const active = name === 'review' || name === 'cdlg' ? 'cards' : name, due = cards.due().length;
-    ftr.innerHTML = TABS().map(([id, label]) => '<button class="tab" data-tab="' + id + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="ti-ic">' + ICON[id] + (id === 'cards' && due ? '<i class="badge" aria-label="' + wordsN(due) + '">' + due + '</i>' : '') + '</span><span class="ti-l">' + label + '</span></button>').join('');
-    ftr.querySelectorAll('.tab').forEach(b => { b.onclick = () => { if(b.dataset.tab === name){ scrollTo({ top: 0, behavior: 'smooth' }); } else goRoot(b.dataset.tab); }; });
+    const active = name === 'review' || name === 'cdlg' ? 'cards' : name, due = cards.due().length, tabs = TABS();
+    const badge = '<i class="badge" aria-label="' + wordsN(due) + '">' + due + '</i>';
+    if(ftr.children.length !== tabs.length){        // built once: later calls only move the capsule (width animation)
+      ftr.innerHTML = tabs.map(([id, label]) => '<button class="tab" data-tab="' + id + '" aria-label="' + label + '"><span class="ti-ic">' + ICON[id] + '</span><span class="ti-l"><span>' + label + '</span></span></button>').join('');
+      ftr.querySelectorAll('.tab').forEach(b => { b.onclick = () => { if(b.dataset.tab === curName){ scrollTo({ top: 0, behavior: 'smooth' }); } else goRoot(b.dataset.tab); }; });
+    }
+    curName = name;
+    ftr.querySelectorAll('.tab').forEach(b => {
+      const on = b.dataset.tab === active;
+      if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      const old = b.querySelector('.badge'); if(old) old.remove();
+      if(b.dataset.tab === 'cards' && due) b.insertAdjacentHTML('beforeend', badge);
+    });
   }
   return null;
 }

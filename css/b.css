@@ -147,13 +147,18 @@ button.crow{width:100%;text-align:left;border:0;font:inherit;color:inherit}
 .hdr{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:8px;height:var(--hdr-h);padding:var(--top-gap,max(48px,env(safe-area-inset-top))) var(--m) 12px;background:var(--bg);box-shadow:inset 0 -1px 0 var(--line)}
 .hdr .sp{flex:1}
 .hdr[hidden],.ftr[hidden]{display:none}
-.ftr{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:4px;height:var(--ftr-h);padding:16px 0 max(env(safe-area-inset-bottom),var(--tg-bottom,0px),18px);background:var(--bg);box-shadow:inset 0 1px 0 var(--line)}
-.tab{flex:0 0 auto;padding:0 14px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink-3);font-size:12px;font-weight:600}
+.ftr{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-between;gap:8px;height:var(--ftr-h);padding:16px 16px max(env(safe-area-inset-bottom),var(--tg-bottom,0px),18px);background:var(--bg);box-shadow:inset 0 1px 0 var(--line)}
+/* Variant C (FOOTER-C.md): icon-only tabs, the active one is a blue capsule with icon + label */
+.tab{position:relative;flex:0 0 auto;height:44px;min-width:56px;padding:0 16px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--ink-3);background:transparent;transition:padding 200ms ease-out,background-color 200ms ease-out}
 .tab svg{stroke-width:2;display:block}
-.tab[aria-current=page]{color:var(--ink)}
-.tab[aria-current=page] svg{stroke-width:2.4}
+.ti-ic{display:grid;place-items:center;flex:none}
+.ti-l{display:block;max-width:0;overflow:hidden;opacity:0;white-space:nowrap;font-size:14px;font-weight:700;transition:max-width 200ms ease-out,opacity 80ms linear,margin 200ms ease-out}
+.tab[aria-current=page]{padding:0 14px;background:var(--accent-btn);color:#141414}
+.tab[aria-current=page] .ti-l{max-width:120px;opacity:1;margin-left:8px;transition:max-width 200ms ease-out,opacity 150ms linear 50ms,margin 200ms ease-out}
+.tab .badge{position:absolute;top:6px;right:10px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent-btn);color:#141414;font-size:11px;font-weight:700;line-height:16px;text-align:center;font-style:normal}
+.tab[aria-current=page] .badge{position:static;margin-left:8px;height:18px;min-width:0;padding:0 6px;border-radius:9px;background:#141414;color:#F4F2EE;line-height:18px}
+@media (prefers-reduced-motion:reduce){.tab,.ti-l{transition:none!important}}
 .ti-ic{position:relative;display:block;line-height:0}
-.badge{position:absolute;top:-6px;right:-12px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;font-style:normal;line-height:18px;text-align:center}
 html.has-hdr #app{padding-top:calc(var(--hdr-h) + 24px)}
 html.has-ftr #app{padding-bottom:calc(var(--ftr-h) + 40px)}
 html.has-ftr #app.has-mini{padding-bottom:calc(var(--ftr-h) + 12px + 64px + 24px)}
