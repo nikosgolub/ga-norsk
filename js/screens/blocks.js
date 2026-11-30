@@ -1,27 +1,29 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { DIALOGS } from '../data/dialogs.js?v=708fb5b4fd';
-import { cover } from '../data/covers.js?v=708fb5b4fd';
-import { L } from '../core/i18n.js?v=708fb5b4fd';
-import { state, update, subscribe } from '../core/store.js?v=708fb5b4fd';
-import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=708fb5b4fd';
-import { currentIndex } from '../core/path.js?v=708fb5b4fd';
-import { GA_LOGO } from '../core/logo.js?v=708fb5b4fd';
-import { register, go, goRoot } from '../core/router.js?v=708fb5b4fd';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=708fb5b4fd';
-import * as P from '../core/player.js?v=708fb5b4fd';
-import { nbTitle } from './path.js?v=708fb5b4fd';
-import { buzz } from '../core/tg.js?v=708fb5b4fd';
+import { DIALOGS } from '../data/dialogs.js?v=137847f58c';
+import { cover } from '../data/covers.js?v=137847f58c';
+import { L } from '../core/i18n.js?v=137847f58c';
+import { state, update, subscribe } from '../core/store.js?v=137847f58c';
+import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=137847f58c';
+import { currentIndex } from '../core/path.js?v=137847f58c';
+import { GA_LOGO } from '../core/logo.js?v=137847f58c';
+import { register, go, goRoot } from '../core/router.js?v=137847f58c';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=137847f58c';
+import * as P from '../core/player.js?v=137847f58c';
+import { nbTitle } from './path.js?v=137847f58c';
+import { buzz } from '../core/tg.js?v=137847f58c';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок ', 'Block ') + n + L(' из ', ' of ') + BLOCKS_PER_DAY : L('Блок ', 'Block ') + n);
 
 // Six segments, an extra gap between the cycles 1–3 and 4–6; done = accent ring color, current partly filled.
-export function stripHTML(pending = 0){
-  const b = blk(), cur = Math.round(fracCur(pending) * 100);
-  return '<div class="bstrip" id="bstrip" role="img" aria-label="' + blockLabel(number()) + '">' + Array.from({ length: BLOCKS_PER_DAY }, (_, k) =>
-    '<i class="' + (k < b.done ? 'd' : k === b.done ? 'c' : '') + '">' + (k === b.done ? '<b style="width:' + cur + '%"></b>' : '') + '</i>').join('') + '</div>';
+// One continuous 3 h bar with 5 thin gaps (BLOCKS.md update 30.11, variant C). labels = «0 · 1 ч 30 · 3 ч» row under it (Home, break screens).
+const stripPct = (pending = 0) => Math.min(100, (blk().done * blockLen() + blk().cur + pending) / (BLOCKS_PER_DAY * blockLen()) * 100);
+export function stripHTML(pending = 0, labels = false){
+  return '<div class="bstrip-w" id="bstrip"><div class="bstrip" role="img" aria-label="' + blockLabel(number()) + '"><i class="f" style="width:' + stripPct(pending).toFixed(2) + '%"></i>' +
+    [1, 2, 3, 4, 5].map(k => '<s style="left:' + (k / BLOCKS_PER_DAY * 100).toFixed(3) + '%"></s>').join('') + '</div>' +
+    (labels ? '<div class="bs-lab"><span>0</span><span>' + L('1 ч 30', '1 h 30') + '</span><span>' + L('3 ч', '3 h') + '</span></div>' : '') + '</div>';
 }
 export function updateStrip(root, pending = 0){
-  const f = root.querySelector('#bstrip .c b'); if(f) f.style.width = Math.round(fracCur(pending) * 100) + '%';
+  const f = root.querySelector('#bstrip .f'); if(f) f.style.width = stripPct(pending).toFixed(2) + '%';
 }
 export const breakNote = () => isLongAfter(number()) ? L('большой перерыв 20 мин', 'long break 20 min') : L('перерыв 5 мин', 'break 5 min');
 export const leftText = (pending = 0) => L('ещё ', '') + minLeft(remaining(pending)) + L(' мин', ' min left');
@@ -59,7 +61,7 @@ register('break', app => {
   };
   const draw = () => {
     const left = blk().breakUntil - Date.now(), done = left <= 0;
-    app.innerHTML = '<div class="brk"><div class="brk-top"><span class="logo" role="img" aria-label="Gå!">' + GA_LOGO + '</span></div>' + stripHTML() +
+    app.innerHTML = '<div class="brk"><div class="brk-top"><span class="logo" role="img" aria-label="Gå!">' + GA_LOGO + '</span></div>' + stripHTML(0, true) +
       '<p class="brk-sub">' + blockLabel(n) + L(' пройден', ' done') + '</p>' +
       '<p class="brk-lab">' + L('Перерыв после блока ', 'Break after block ') + n + (long ? L(' · большой', ' · long') : '') + '</p>' +
       (done ? '<p class="brk-time ready">' + L('Готово', 'Ready') + '</p>' : '<p class="brk-time" id="brk-time">' + fmt(left) + '</p><div class="brk-bar"><i id="brk-bar" style="width:' + Math.max(0, Math.min(100, left / total * 100)) + '%"></i></div>') +

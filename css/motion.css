@@ -19,7 +19,6 @@
 #app > :nth-child(8),.thread > :nth-child(8),.chips > :nth-child(8){animation-delay:350ms}
 #app > :nth-child(n+9),.thread > :nth-child(n+9),.chips > :nth-child(n+9){animation-delay:400ms}
 .thread{animation:none}
-.ring72 #arc{animation:ringdraw 800ms var(--ease) 150ms backwards}
 .thread::before{transform-origin:top;animation:rail 700ms var(--ease) 100ms backwards}
 .mini{animation:up 280ms var(--ease) 250ms backwards}
 /* dialog screens */

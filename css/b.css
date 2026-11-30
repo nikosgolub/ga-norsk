@@ -27,9 +27,11 @@ body{font-weight:400}
 .mini{left:var(--m);right:var(--m);box-shadow:0 0 16px -8px var(--mini-sh)}
 .mini-t{font-weight:600}
 /* Dialog header: 3-column grid, switch exactly centered */
-.dlg-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:auto;padding:var(--top-gap,max(48px,env(safe-area-inset-top))) var(--m) 0}
+.dlg-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:auto;padding:var(--top-gap,max(48px,env(safe-area-inset-top))) var(--m) 0}
 .dlg-top .hb{justify-self:start}
-.top-slot{justify-self:end;width:44px;height:44px}
+.top-slot{justify-self:end;display:flex;align-items:center;gap:6px;height:44px;color:var(--ink);white-space:nowrap}
+.top-slot .tpie{width:20px;height:20px;border-radius:50%;flex:none;background:conic-gradient(var(--ring-day) var(--a,360deg),var(--line) 0)}
+.top-slot b{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .glass-btn,.seg{background:var(--glass-ctl);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:0}
 .seg button{font-weight:600}
 .seg button[aria-selected=true]{color:var(--on-ink)}
@@ -166,17 +168,17 @@ html.has-ftr .rwrap{min-height:calc(100dvh - var(--hdr-h) - var(--ftr-h) - 96px)
 .bblock .bl b{font-weight:600}
 .bblock .bl span{color:var(--ink-2);font-weight:400;text-align:right}
 .listen .bblock{margin-top:12px}
-.bstrip{display:flex;gap:6px}
-.bstrip i{position:relative;flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
-.bstrip i:nth-child(3){margin-right:10px}
-.bstrip i.d{background:var(--ring-day)}
-.bstrip i b{position:absolute;left:0;top:0;bottom:0;background:var(--ring-day);border-radius:5px}
+.bstrip{position:relative;height:14px;border-radius:7px;background:var(--line)}
+.bstrip .f{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--ring-day)}
+.bstrip{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(1*16.6667% - 1.5px),transparent 0 calc(1*16.6667% + 1.5px),#000 0,#000 calc(2*16.6667% - 1.5px),transparent 0 calc(2*16.6667% + 1.5px),#000 0,#000 calc(3*16.6667% - 1.5px),transparent 0 calc(3*16.6667% + 1.5px),#000 0,#000 calc(4*16.6667% - 1.5px),transparent 0 calc(4*16.6667% + 1.5px),#000 0,#000 calc(5*16.6667% - 1.5px),transparent 0 calc(5*16.6667% + 1.5px),#000 0);mask-image:linear-gradient(90deg,#000 0,#000 calc(1*16.6667% - 1.5px),transparent 0 calc(1*16.6667% + 1.5px),#000 0,#000 calc(2*16.6667% - 1.5px),transparent 0 calc(2*16.6667% + 1.5px),#000 0,#000 calc(3*16.6667% - 1.5px),transparent 0 calc(3*16.6667% + 1.5px),#000 0,#000 calc(4*16.6667% - 1.5px),transparent 0 calc(4*16.6667% + 1.5px),#000 0,#000 calc(5*16.6667% - 1.5px),transparent 0 calc(5*16.6667% + 1.5px),#000 0)}
+.bstrip s{display:none;position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--gap-bg,var(--bg))}
+.bs-lab{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:600;color:var(--ink-2)}
 .tip.blk{margin-top:8px;font-weight:600;color:var(--ink)}
 .bs-t{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-top:8px}
 .bs-p{font-size:16px;color:var(--ink-2);line-height:1.4;margin:12px 0 8px}
 .brk{display:flex;flex-direction:column;min-height:calc(100dvh - 48px - 34px)}
 .brk-top{display:flex;align-items:center;min-height:44px}
-.brk .bstrip{margin-top:32px}
+.brk .bstrip-w{margin-top:32px}
 .brk-sub{font-size:14px;font-weight:600;margin-top:12px}
 .brk-lab{font-size:14px;font-weight:600;color:var(--ink-2);margin-top:32px}
 .brk-time{font-size:72px;font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;margin-top:8px}
@@ -222,11 +224,6 @@ html.has-ftr .rwrap{min-height:calc(100dvh - var(--hdr-h) - var(--ftr-h) - 96px)
 .smbar i{display:block;height:100%;border-radius:4px;min-width:0}
 
 /* Round 9: lime accent (Play/Pause + «Следить» only) and the block time ring in the dialog header */
-.top-slot{position:relative;display:grid;place-items:center;color:var(--ink)}
-.top-slot svg{position:absolute;inset:0}
-.top-slot circle{stroke:var(--ring-track)}
-.top-slot circle.rp{stroke:var(--ring-day);transition:stroke-dashoffset .6s linear}
-.top-slot b{position:relative;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 
 /* Round 9: cards = folders per dialog */
 .crow.fold{gap:16px;padding:16px 20px}
@@ -239,3 +236,10 @@ html.has-ftr .rwrap{min-height:calc(100dvh - var(--hdr-h) - var(--ftr-h) - 96px)
 .cd-t{margin-top:8px}
 div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .m-plate .m-tx b{font-size:15px;line-height:18px;white-space:normal;overflow:visible;text-overflow:clip}
+
+/* R10 §13: mini-player stands out */
+.mini{background:var(--mini-bg);box-shadow:var(--mini-ring),inset 0 1px 0 var(--mini-hl),var(--mini-drop)}
+.listen .bblock .bl{display:block;text-align:left}
+.listen .bblock .bl b::after{content:', ';font-weight:600}
+.listen .bblock .bl span{text-align:left}
+@media (max-width:380px){.dlg-top .seg button{padding:0 16px}}

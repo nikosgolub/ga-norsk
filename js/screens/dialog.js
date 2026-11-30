@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=708fb5b4fd';
-import { cover } from '../data/covers.js?v=708fb5b4fd';
-import { register, back, go } from '../core/router.js?v=708fb5b4fd';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=708fb5b4fd';
-import { state, update } from '../core/store.js?v=708fb5b4fd';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=708fb5b4fd';
-import * as P from '../core/player.js?v=708fb5b4fd';
-import { karaoke } from '../features/karaoke.js?v=708fb5b4fd';
-import { buzz, swipes } from '../core/tg.js?v=708fb5b4fd';
-import { openWordCard, closeSheet } from '../features/wordcard.js?v=708fb5b4fd';
-import { toast } from '../features/toast.js?v=708fb5b4fd';
-import { BUILD } from '../core/build.js?v=708fb5b4fd';
-import { nbTitle, ruTitle } from './path.js?v=708fb5b4fd';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=708fb5b4fd';
-import { number, fracCur, blockLen } from '../core/blocks.js?v=708fb5b4fd';
+import { DIALOGS } from '../data/dialogs.js?v=137847f58c';
+import { cover } from '../data/covers.js?v=137847f58c';
+import { register, back, go } from '../core/router.js?v=137847f58c';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=137847f58c';
+import { state, update } from '../core/store.js?v=137847f58c';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=137847f58c';
+import * as P from '../core/player.js?v=137847f58c';
+import { karaoke } from '../features/karaoke.js?v=137847f58c';
+import { buzz, swipes } from '../core/tg.js?v=137847f58c';
+import { openWordCard, closeSheet } from '../features/wordcard.js?v=137847f58c';
+import { toast } from '../features/toast.js?v=137847f58c';
+import { BUILD } from '../core/build.js?v=137847f58c';
+import { nbTitle, ruTitle } from './path.js?v=137847f58c';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=137847f58c';
+import { number, remaining, blockLen } from '../core/blocks.js?v=137847f58c';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -115,20 +115,21 @@ register('dialog', (app, { i, autoplay }) => {
     const ch = q('#chips'); if(ch) ch.onclick = () => go('chips', { i });
   }
 
-  // header time ring: minutes of the current study block
+  // header block timer (R10 §14b): 20 px pie of the remaining time + m:ss countdown, no container
   function ringTick(){
     const el = app.querySelector('#tring'); if(!el) return;
-    const fr = fracCur(P.pending()), mins = Math.floor(fr * blockLen() / 60);
-    if(!el.firstChild) el.innerHTML = '<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke-width="4"/><circle class="rp" cx="22" cy="22" r="19" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" transform="rotate(-90 22 22)"/></svg><b></b>';
-    el.querySelector('.rp').style.strokeDashoffset = String(119.4 * (1 - fr));
-    el.querySelector('b').textContent = mins;
-    el.setAttribute('role', 'img'); el.setAttribute('aria-label', L('Время блока: ', 'Block time: ') + mins + L(' из ', ' of ') + Math.round(blockLen() / 60) + L(' минут', ' minutes'));
+    const left = Math.max(0, Math.ceil(remaining(P.pending()))), fr = left / blockLen();
+    const t = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    if(!el.firstChild) el.innerHTML = '<i class="tpie"></i><b></b>';
+    el.firstChild.style.setProperty('--a', (fr * 360).toFixed(1) + 'deg');
+    if(el.lastChild.textContent !== t) el.lastChild.textContent = t;
+    el.setAttribute('role', 'timer'); el.setAttribute('aria-label', L('До конца блока: ', 'Left in the block: ') + t);
   }
   // live counters: day total, «on this dialogue», position — every second and on player events
   function tick(){
     const c = app.querySelector('#cur'), f = app.querySelector('#fill'), rem = app.querySelector('#rem'), th = app.querySelector('#thumb');
     if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration){ const pc = Math.min(100, audio.currentTime / audio.duration * 100); f.style.width = pc + '%'; if(th) th.style.left = pc + '%'; rem.textContent = '−' + mmss(audio.duration - audio.currentTime); } }
-    const lb = app.querySelector('#lbl'); if(lb){ lb.textContent = blockLabel(number()) + ' · ' + leftText(P.pending()); app.querySelector('#lbn').textContent = L('после него ', 'then ') + breakNote(); updateStrip(app, P.pending()); }
+    const lb = app.querySelector('#lbl'); if(lb){ lb.textContent = blockLabel(number()) + ' · ' + leftText(P.pending()); app.querySelector('#lbn').textContent = L('потом ', 'then ') + breakNote(); updateStrip(app, P.pending()); }
     ringTick();
     const fb = app.querySelector('#fblk'); if(fb) fb.textContent = L('Блок ', 'Block ') + number() + ' · ' + leftText(P.pending());
   }

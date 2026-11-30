@@ -1,26 +1,33 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=708fb5b4fd';
-import { cover } from '../data/covers.js?v=708fb5b4fd';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=708fb5b4fd';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=708fb5b4fd';
-import { GA_LOGO } from '../core/logo.js?v=708fb5b4fd';
-import * as P from '../core/player.js?v=708fb5b4fd';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=708fb5b4fd';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=708fb5b4fd';
-import { number } from '../core/blocks.js?v=708fb5b4fd';
-import { register, go, rerender } from '../core/router.js?v=708fb5b4fd';
-import { toggleTheme } from '../core/theme.js?v=708fb5b4fd';
-import { state, update } from '../core/store.js?v=708fb5b4fd';
-import * as cards from '../features/cards.js?v=708fb5b4fd';
+import { DIALOGS } from '../data/dialogs.js?v=137847f58c';
+import { cover } from '../data/covers.js?v=137847f58c';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=137847f58c';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=137847f58c';
+import { GA_LOGO } from '../core/logo.js?v=137847f58c';
+import * as P from '../core/player.js?v=137847f58c';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=137847f58c';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=137847f58c';
+import { number } from '../core/blocks.js?v=137847f58c';
+import { register, go, rerender } from '../core/router.js?v=137847f58c';
+import { toggleTheme } from '../core/theme.js?v=137847f58c';
+import { state, update } from '../core/store.js?v=137847f58c';
+import * as cards from '../features/cards.js?v=137847f58c';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
-const R = 31.5, C = 2 * Math.PI * R;
+// Day indicator = filled pie (R10 §15): track --line, blue sector from 12 o'clock; the 10-min tick stays at 20° (svg is rotated −90°)
+const PR = 36;
+const pieD = f => {
+  if(f <= 0) return '';
+  if(f >= 0.9999) return 'M0 36a36 36 0 1 0 72 0a36 36 0 1 0-72 0z';
+  const t = 2 * Math.PI * f;
+  return 'M36 36L72 36A36 36 0 ' + (f > 0.5 ? 1 : 0) + ' 1 ' + (36 + Math.cos(t) * PR).toFixed(2) + ' ' + (36 + Math.sin(t) * PR).toFixed(2) + 'Z';
+};
 function ring(sec){
-  const f = Math.min(1, sec / DAY_GOAL_SEC), a = 2 * Math.PI * (STREAK_MIN_SEC / DAY_GOAL_SEC);   // 10 min = 20°, svg is rotated −90°
-  const nx = 36 + Math.cos(a) * R, ny = 36 + Math.sin(a) * R, ux = Math.cos(a), uy = Math.sin(a);
-  return '<svg class="ring72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="9"/>' +
-    '<circle id="arc" style="--c:' + C + '" cx="36" cy="36" r="' + R + '" fill="none" stroke="var(--ring-day)" stroke-width="9" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '" stroke-linecap="' + (f < 0.015 ? 'butt' : 'round') + '"/>' +
-    '<line x1="' + (nx - ux * 5.5) + '" y1="' + (ny - uy * 5.5) + '" x2="' + (nx + ux * 5.5) + '" y2="' + (ny + uy * 5.5) + '" stroke="var(--ink)" stroke-width="2"/></svg>';
+  const f = Math.min(1, sec / DAY_GOAL_SEC), a = 2 * Math.PI * (STREAK_MIN_SEC / DAY_GOAL_SEC);
+  const ux = Math.cos(a), uy = Math.sin(a), nx = 36 + ux * 31, ny = 36 + uy * 31;
+  return '<svg class="ring72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="var(--line)"/>' +
+    '<path id="arc" fill="var(--ring-day)" d="' + pieD(f) + '"/>' +
+    '<line x1="' + (nx - ux * 5) + '" y1="' + (ny - uy * 5) + '" x2="' + (nx + ux * 5) + '" y2="' + (ny + uy * 5) + '" stroke="var(--ink)" stroke-width="2"/></svg>';
 }
 const remain = sec => sec < STREAK_MIN_SEC ? L('до серии ещё ', 'to the streak: ') + Math.max(1, Math.ceil((STREAK_MIN_SEC - sec) / 60)) + L(' мин', ' min')
   : sec >= DAY_GOAL_SEC ? L('цель дня выполнена', 'goal reached') : L('ещё ', 'still ') + fmtDur(DAY_GOAL_SEC - sec);
@@ -52,7 +59,7 @@ register('home', app => {
   app.innerHTML =
     noteHTML() +
     '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + fmtLive(sec) + '</b><span id="sline">' + L('из 3 ч · ', 'of 3 h · ') + remain(sec) + '</span></div></div>' +
-    '<div class="bblock"><p class="bl"><b id="bhl">' + blockLabel(number()) + '</b><span id="bleft">' + leftText(P.pending()) + L(' до перерыва', ' to the break') + '</span></p>' + stripHTML(P.pending()) + '</div>' +
+    '<div class="bblock"><p class="bl"><b id="bhl">' + blockLabel(number()) + '</b><span id="bleft">' + leftText(P.pending()) + L(' до перерыва', ' to the break') + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>';
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
@@ -61,9 +68,9 @@ register('home', app => {
   bindThread(app);
   const live = () => {
     const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);
-    const arc = app.querySelector('#arc'); if(arc){ arc.setAttribute('stroke-dashoffset', C * (1 - f)); arc.setAttribute('stroke-linecap', f < 0.015 ? 'butt' : 'round'); }
+    const arc = app.querySelector('#arc'); if(arc) arc.setAttribute('d', pieD(f));
     const n = app.querySelector('#rnow'); if(n) n.textContent = fmtLive(s);
-    const bh = app.querySelector('#bhl'); if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = leftText(P.pending()) + L(' до перерыва', ' to the break'); app.querySelector('#bstrip').outerHTML = stripHTML(P.pending()); }
+    const bh = app.querySelector('#bhl'); if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = leftText(P.pending()) + L(' до перерыва', ' to the break'); updateStrip(app, P.pending()); }
     const l = app.querySelector('#sline'); if(l) l.textContent = L('из 3 ч · ', 'of 3 h · ') + remain(s);
   };
   const iv = setInterval(live, 1000);
