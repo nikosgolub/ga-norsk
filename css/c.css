@@ -110,7 +110,6 @@
 .toast{z-index:30}
 
 .ltx .l1 span{color:var(--ink);font-size:inherit}
-.dlg.allheard .kl-back{display:none}
 .dlg.allheard .sheet-end{height:160px}
 @media (max-height:720px){
   .listen{padding-top:var(--sp-4)}

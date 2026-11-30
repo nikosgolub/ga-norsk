@@ -26,12 +26,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     if(starts[k] !== null) onSeek(Math.max(0, starts[k] - LEAD));
   });
   scroller.addEventListener('touchstart', () => { userScrollUntil = performance.now() + 3000; }, { passive: true });   // цель не движется под пальцем
-  scroller.addEventListener('scroll', () => { if(!programmatic) userScrollUntil = performance.now() + 4000; showBack(); }, { passive: true });
-  const back = document.createElement('button');
-  back.className = 'kl-back'; back.hidden = true; back.textContent = '↓';
-  back.onclick = () => { userScrollUntil = 0; center(true); };
-  scroller.parentNode.appendChild(back);
-  function showBack(){ back.hidden = !(cur >= 0 && performance.now() < userScrollUntil); }
+  scroller.addEventListener('scroll', () => { if(!programmatic) userScrollUntil = performance.now() + 4000; }, { passive: true });
 
   function center(smooth){
     const el = els[cur]; if(!el) return;
@@ -58,7 +53,6 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
         const done = i < cur;                       // прошлые реплики — залиты целиком, будущие — пустые
         el.querySelectorAll('.kw').forEach(s => { s.classList.toggle('done', done); s.classList.remove('now'); s.style.removeProperty('--p'); s.dataset.s = done ? '1' : '0'; });
       });
-      showBack();
     }
     if(cur >= 0){
       const ws = timing.l[cur].w, spans = els[cur].querySelectorAll('.kw');
@@ -73,5 +67,5 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
-  return { dispose(){ cancelAnimationFrame(raf); back.remove(); }, current: () => cur };
+  return { dispose(){ cancelAnimationFrame(raf); }, current: () => cur };
 }

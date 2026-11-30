@@ -10,6 +10,8 @@ export function tgInit(){
   }catch(e){}
   const apply = () => {
     const top = (TG.contentSafeAreaInset && TG.contentSafeAreaInset.top || 0) + (TG.safeAreaInset && TG.safeAreaInset.top || 0);
+    // inside Telegram: its controls' bottom + 8 once (insets are not added to any other minimum); outside Telegram CSS falls back to max(48px, env())
+    if(TG.initData) document.documentElement.style.setProperty('--top-gap', (top > 0 ? top + 8 : 16) + 'px');
     document.documentElement.style.setProperty('--tg-top', top + 'px');
   };
   apply();

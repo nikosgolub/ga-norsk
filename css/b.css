@@ -2,7 +2,7 @@
    no dark blocks. Loaded after c.css. Spec: design-review/2026-11-29-bevel-pass/BEVEL-PASS.md, CHIPS.md */
 :root{--m:24px}
 body{font-weight:400}
-#app{padding-left:var(--m);padding-right:var(--m);padding-top:max(48px,calc(var(--tg-top,0px) + env(safe-area-inset-top)))}
+#app{padding-left:var(--m);padding-right:var(--m);padding-top:var(--top-gap,max(48px,env(safe-area-inset-top)))}
 .h1,.pg-t,.listen .lt{font-weight:600;letter-spacing:-.03em;line-height:1.05}
 .h1,.pg-t{font-size:32px}
 .btn{font-weight:600}
@@ -27,7 +27,7 @@ body{font-weight:400}
 .mini{left:var(--m);right:var(--m);box-shadow:0 0 16px -8px var(--mini-sh)}
 .mini-t{font-weight:600}
 /* Dialog header: 3-column grid, switch exactly centered */
-.dlg-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:auto;padding:max(48px,calc(var(--tg-top,0px) + env(safe-area-inset-top))) var(--m) 0}
+.dlg-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:auto;padding:var(--top-gap,max(48px,env(safe-area-inset-top))) var(--m) 0}
 .dlg-top .hb{justify-self:start}
 .top-slot{justify-self:end;width:44px;height:44px}
 .glass-btn,.seg{background:var(--glass-ctl);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:0}
@@ -105,9 +105,21 @@ i,em{font-style:normal}
 .seg{padding:0}
 .seg button{min-height:44px;padding:0 20px;border-radius:22px}
 .listen .art{height:auto}
-.kl-back{left:var(--m);right:auto}
 .crow .lvl{gap:4px}
 .crow .lvl i{width:6px;height:6px}
 .crow .lvl i.on{background:var(--ring-day)}
 .ring72 circle:first-child,.lday circle:first-child{stroke:var(--ring-track)}
 .ring160 circle:first-child{stroke:var(--ring-track)}
+
+/* Telegram native Back: keep the grid column so the switch stays centered */
+.tg-native .dlg-top #bk{display:block;visibility:hidden}
+/* R6: end of Follow — next dialogue plate */
+.mastered{margin-top:32px}
+.m-lab{font-size:14px;font-weight:600;color:var(--ink)}
+.m-plate{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px;background:var(--bg);border-radius:24px;text-align:left}
+.m-plate img{width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none;background:var(--paper)}
+.m-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.m-tx small{font-size:12px;color:var(--ink-2)}
+.m-tx b{font-family:var(--f-no);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-pill{height:44px;padding:0 16px;border-radius:22px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600;flex:none}
+.m-pill.quiet{background:var(--surface);color:var(--ink)}

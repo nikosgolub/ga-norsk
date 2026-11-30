@@ -65,7 +65,7 @@ register('dialog', (app, { i, autoplay }) => {
           toggleHeard(d.id, k); const n = dlgState(d.id).heard.length, all = n === d.lines.length;
           const h = app.querySelector('#hc'); if(h) h.textContent = n;
           const pb = app.querySelector('#play'); if(pb) pb.classList.toggle('ghost', all);
-          const nb = app.querySelector('#mnext'); if(nb) nb.className = 'pill-btn' + (all ? '' : ' quiet');
+          const nb = app.querySelector('#mpill'); if(nb) nb.className = 'm-pill' + (all ? '' : ' quiet');
           if(all) toast(L('Все ', 'All ') + n + L(' реплик. Дальше?', ' lines. Next?'));
         },
         onWord: (w, k) => {
@@ -95,7 +95,7 @@ register('dialog', (app, { i, autoplay }) => {
         '<button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button></div>' +
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<div id="kh"></div>' +
-      (next ? '<div class="nudge"><span>' + L('Диалог освоен?', 'Dialogue mastered?') + '</span><button class="pill-btn' + (all ? '' : ' quiet') + '" id="mnext">' + L('К диалогу ', 'To dialogue ') + (i + 2) + '</button></div>' : '') +
+      (next ? '<div class="mastered"><p class="m-lab">' + L('Диалог освоен?', 'Dialogue mastered?') + '</p><button class="m-plate" id="mnext"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Диалог ', 'Dialogue ') + (i + 2) + '</small><b lang="nb">' + nbTitle(next) + '</b></span><span class="m-pill' + (all ? '' : ' quiet') + '" id="mpill">' + L('Дальше', 'Next') + '</span></button></div>' : '') +
       '<button class="link-row chips-link" id="chips">' + L('Собрать реплики по словам ›', 'Build the lines from words ›') + '</button>' +
       '<div class="sheet-end"></div></div></div>';
   }
