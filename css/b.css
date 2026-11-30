@@ -251,7 +251,7 @@ div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .listen .bblock .bl{display:block;text-align:left}
 .listen .bblock .bl b::after{content:', ';font-weight:600}
 .listen .bblock .bl span{text-align:left}
-@media (max-width:380px){.dlg-top .seg button{padding:0 16px}}
+@media (max-width:380px){.dlg-top .seg button{padding:10px 14px}}
 /* ROUND-9 §16 (variant C): «Дальше» = neutral round chevron button, whole row tappable */
 .m-go{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:#ECE9F2;color:var(--ink)}
 :root:not(.theme-light) .m-go{background:#34333D}
@@ -271,3 +271,10 @@ div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* ROUND-9 §20 (option A): the «Следить» pill in the Listen nudge row is neutral, not blue */
 .nudge .pill-btn{height:44px;padding:0 20px;border-radius:22px;font-size:15px;font-weight:700;background:#ECE9F2;color:var(--ink)}
 :root:not(.theme-light) .nudge .pill-btn{background:#34333D}
+/* ROUND-9 §21 (option A): Слушать/Следить = neutral raised pill */
+.dlg-top .seg{padding:4px;border-radius:22px;background:rgba(20,20,40,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:not(.theme-light) .dlg-top .seg{background:rgba(255,255,255,.06)}
+.dlg-top .seg button{min-height:0;padding:10px 16px;border-radius:18px;font-size:15px;line-height:20px;font-weight:600;color:#5C5868}
+:root:not(.theme-light) .dlg-top .seg button{color:#B4B0C8}
+.dlg-top .seg button[aria-selected=true]{background:#fff;color:#141414;box-shadow:0 1px 3px rgba(20,20,40,.15)}
+:root:not(.theme-light) .dlg-top .seg button[aria-selected=true]{background:#4A4A5A;color:#F4F2EE;box-shadow:none}
