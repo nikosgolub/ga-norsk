@@ -1,6 +1,6 @@
 // «Мои карточки»: список слов с интервальным повторением. Формат записи как в старом приложении: {n, r, s: уровень 0–5, d: день повтора, set?}.
-import { state, update } from '../core/store.js?v=84146d0739';
-import { base } from './lookup.js?v=84146d0739';
+import { state, update } from '../core/store.js?v=e4265fc2c3';
+import { base } from './lookup.js?v=e4265fc2c3';
 
 export const SRS_INT = [1, 3, 7, 14, 30];
 export const dnum = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);

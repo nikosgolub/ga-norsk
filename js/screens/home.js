@@ -1,15 +1,15 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=84146d0739';
-import { cover } from '../data/covers.js?v=84146d0739';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=84146d0739';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=84146d0739';
-import { GA_LOGO } from '../core/logo.js?v=84146d0739';
-import * as P from '../core/player.js?v=84146d0739';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=84146d0739';
-import { register, go, rerender } from '../core/router.js?v=84146d0739';
-import { toggleTheme } from '../core/theme.js?v=84146d0739';
-import { state, update } from '../core/store.js?v=84146d0739';
-import * as cards from '../features/cards.js?v=84146d0739';
+import { DIALOGS } from '../data/dialogs.js?v=e4265fc2c3';
+import { cover } from '../data/covers.js?v=e4265fc2c3';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=e4265fc2c3';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=e4265fc2c3';
+import { GA_LOGO } from '../core/logo.js?v=e4265fc2c3';
+import * as P from '../core/player.js?v=e4265fc2c3';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=e4265fc2c3';
+import { register, go, rerender } from '../core/router.js?v=e4265fc2c3';
+import { toggleTheme } from '../core/theme.js?v=e4265fc2c3';
+import { state, update } from '../core/store.js?v=e4265fc2c3';
+import * as cards from '../features/cards.js?v=e4265fc2c3';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const R = 31.5, C = 2 * Math.PI * R;
@@ -48,18 +48,12 @@ register('home', app => {
   const lastDone = DIALOGS.map((d, i) => dlgState(d.id).stage === 'done' ? i : -1).filter(i => i >= 0).pop();
   const nexts = [cur + 1, cur + 2].filter(k => k < DIALOGS.length);
   app.innerHTML =
-    '<div class="top home-top"><span class="logo" role="img" aria-label="Gå!">' + GA_LOGO + '</span><span class="sp"></span>' + streakHTML() + '<button class="hb round" id="th" aria-label="' + L('Тема', 'Theme') + '">◐</button></div>' +
     noteHTML() +
     '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + fmtLive(sec) + '</b><span id="sline">' + L('из 3 ч · ', 'of 3 h · ') + remain(sec) + '</span></div></div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
-    '<button class="link-row" id="all">' + L('Весь путь · ', 'Full path · ') + DIALOGS.length + ' ›</button>' +
-    '<button class="row" id="cards"><span class="tx"><b>' + L('Мои карточки', 'My Cards') + '</b><small>' + wordsN(cards.list().length) + (cards.due().length ? ' · ' + L('к повтору: ', 'due: ') + cards.due().length : '') + '</small></span><span class="mut">›</span></button>' +
-    '<button class="row" id="how"><span class="tx"><b>Как это работает</b><small>Метод Замяткина за 4 экрана</small></span><span class="mut">›</span></button>';
+    '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>';
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
-  app.querySelector('#th').onclick = () => { toggleTheme(); rerender(); };
   app.querySelector('#how').onclick = () => go('onboarding');
-  app.querySelector('#cards').onclick = () => go('cards');
-  app.querySelector('#all').onclick = () => go('path');
   app.querySelector('#go').onclick = () => go('dialog', { i: cur, autoplay: true });     // the button starts the sound right away
   bindThread(app);
   const live = () => {

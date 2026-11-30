@@ -13,6 +13,7 @@ export function tgInit(){
     // inside Telegram: its controls' bottom + 8 once (insets are not added to any other minimum); outside Telegram CSS falls back to max(48px, env())
     if(TG.initData) document.documentElement.style.setProperty('--top-gap', (top > 0 ? top + 8 : 16) + 'px');
     document.documentElement.style.setProperty('--tg-top', top + 'px');
+    document.documentElement.style.setProperty('--tg-bottom', ((TG.safeAreaInset && TG.safeAreaInset.bottom) || 0) + 'px');
   };
   apply();
   try{ TG.onEvent('safeAreaChanged', apply); TG.onEvent('contentSafeAreaChanged', apply); TG.onEvent('fullscreenChanged', apply); }catch(e){}

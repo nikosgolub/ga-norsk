@@ -1,6 +1,6 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=84146d0739';
+import { TG, hasCloud } from './tg.js?v=e4265fc2c3';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 8;

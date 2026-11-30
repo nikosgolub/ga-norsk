@@ -1,5 +1,5 @@
 // Мини-роутер: стек экранов, кнопка «Назад» Telegram, рендер в #app.
-import { TG } from './tg.js?v=84146d0739';
+import { TG } from './tg.js?v=e4265fc2c3';
 const screens = {};
 const stack = [];
 let current = null, cleanup = null, hook = null, hookCleanup = null;
@@ -13,6 +13,7 @@ export function go(name, params = {}, { replace = false } = {}){
   stack.push({ name, params });
   show();
 }
+export function goRoot(name, params = {}){ runCleanup(); stack.length = 0; stack.push({ name, params }); show(); }
 export function back(){
   if(stack.length < 2) return;
   runCleanup();

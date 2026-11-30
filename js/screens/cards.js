@@ -1,12 +1,12 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=84146d0739';
-import { L, wordsN } from '../core/i18n.js?v=84146d0739';
-import * as cards from '../features/cards.js?v=84146d0739';
-import { buzz } from '../core/tg.js?v=84146d0739';
-import { toast } from '../features/toast.js?v=84146d0739';
-import { update } from '../core/store.js?v=84146d0739';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=84146d0739';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=84146d0739';
+import { register, go, back, rerender } from '../core/router.js?v=e4265fc2c3';
+import { L, wordsN } from '../core/i18n.js?v=e4265fc2c3';
+import * as cards from '../features/cards.js?v=e4265fc2c3';
+import { buzz } from '../core/tg.js?v=e4265fc2c3';
+import { toast } from '../features/toast.js?v=e4265fc2c3';
+import { update } from '../core/store.js?v=e4265fc2c3';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=e4265fc2c3';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=e4265fc2c3';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -19,7 +19,7 @@ const bindSpk = app => app.querySelectorAll('[data-ctx]').forEach(b => { b.oncli
 register('cards', app => {
   const learn = cards.learning(), knownL = cards.knownCards(), dueN = cards.due().length;
   const shown = tab === 'known' ? knownL : learn;
-  app.innerHTML = topbar('') +
+  app.innerHTML =
     '<h1 class="h1 pg-t">' + L('Мои карточки', 'My Cards') + '</h1><p class="mut pg-s">' + wordsN(cards.list().length) + (dueN ? ' · ' + L(dueN + ' к повтору', dueN + ' due') : '') + '</p>' +
     '<div class="cseg" role="tablist"><button role="tab" data-t="learn" aria-selected="' + (tab === 'learn') + '">' + L('Изучаю · ', 'Learning · ') + learn.length + '</button><button role="tab" data-t="known" aria-selected="' + (tab === 'known') + '">' + L('Знаю · ', 'Known · ') + knownL.length + '</button></div>' +
     (tab === 'learn' && dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
@@ -31,7 +31,6 @@ register('cards', app => {
     }).join('') + '</div>' +
     (tab === 'learn' ? '<button class="addrow" id="plus">+ ' + L('Добавить слово', 'Add a word') + '</button>' +
     '<form class="add" id="addf" hidden><input id="an" lang="nb" placeholder="norsk" autocapitalize="off" maxlength="60" aria-label="norsk"><input id="ar" placeholder="' + L('перевод', 'translation') + '" maxlength="60" aria-label="' + L('перевод', 'translation') + '"><button class="btn sec" type="submit">' + L('Добавить', 'Add') + '</button></form>' : '');
-  app.querySelector('#bk').onclick = back;
   app.querySelectorAll('.cseg [data-t]').forEach(b => { b.onclick = () => { tab = b.dataset.t; rerender(); }; });
   const rev = app.querySelector('#rev'); if(rev) rev.onclick = () => go('review');
   const plus = app.querySelector('#plus'); if(plus) plus.onclick = () => { const f = app.querySelector('#addf'); f.hidden = !f.hidden; if(!f.hidden) app.querySelector('#an').focus(); };

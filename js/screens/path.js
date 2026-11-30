@@ -1,9 +1,9 @@
 // Path as a vertical thread (direction C): done = collapsed line with a check, current = ring node + expanded card, next = thumb + title.
-import { DIALOGS } from '../data/dialogs.js?v=84146d0739';
-import { cover } from '../data/covers.js?v=84146d0739';
-import { L, fmtDur } from '../core/i18n.js?v=84146d0739';
-import { dlgState, dlgTotal } from '../core/path.js?v=84146d0739';
-import { register, go, back } from '../core/router.js?v=84146d0739';
+import { DIALOGS } from '../data/dialogs.js?v=e4265fc2c3';
+import { cover } from '../data/covers.js?v=e4265fc2c3';
+import { L, fmtDur } from '../core/i18n.js?v=e4265fc2c3';
+import { dlgState, dlgTotal } from '../core/path.js?v=e4265fc2c3';
+import { register, go, back } from '../core/router.js?v=e4265fc2c3';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const nbTitle = d => esc(d.title.replace(/\s+[-–—]\s+(\d+)$/, ' · $1'));
@@ -19,8 +19,7 @@ export const bindThread = app => app.querySelectorAll('.ti[data-i]').forEach(b =
 
 register('path', app => {
   const cur = DIALOGS.findIndex(d => dlgState(d.id).stage !== 'done');
-  app.innerHTML = '<div class="top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button></div>' +
-    '<h1 class="h1 pg-t">' + L('Весь путь', 'Full path') + '</h1>' +
+  app.innerHTML = '<h1 class="h1 pg-t">' + L('Весь путь', 'Full path') + '</h1>' +
     '<div class="thread">' + DIALOGS.map((_, i) => dlgState(DIALOGS[i].id).stage === 'done' ? doneItem(i) : nextItem(i, i === cur)).join('') + '</div>';
-  app.querySelector('#bk').onclick = back; bindThread(app);
+  bindThread(app);
 });
