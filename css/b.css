@@ -287,4 +287,3 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 /* ROUND-9 §22/§23: no nudge row; the method reminder (until 3 h on the dialogue), then the big transition button */
 .listen .remind{margin-top:16px;font-size:15px;line-height:22px;font-weight:500;color:var(--ink-2)}
 .listen .remind b{font-size:16px;font-weight:700;color:var(--ink)}
-.listen .go-text{margin-top:20px;height:56px;border-radius:28px;font-size:17px;font-weight:600}

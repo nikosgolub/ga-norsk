@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=a9f8e23f0e';
-import { cover } from '../data/covers.js?v=a9f8e23f0e';
-import { register, back, go } from '../core/router.js?v=a9f8e23f0e';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=a9f8e23f0e';
-import { state, update } from '../core/store.js?v=a9f8e23f0e';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=a9f8e23f0e';
-import * as P from '../core/player.js?v=a9f8e23f0e';
-import { karaoke } from '../features/karaoke.js?v=a9f8e23f0e';
-import { buzz, swipes } from '../core/tg.js?v=a9f8e23f0e';
-import { openWordCard, closeSheet } from '../features/wordcard.js?v=a9f8e23f0e';
-import { toast } from '../features/toast.js?v=a9f8e23f0e';
-import { BUILD } from '../core/build.js?v=a9f8e23f0e';
-import { nbTitle, ruTitle } from './path.js?v=a9f8e23f0e';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=a9f8e23f0e';
-import { number, remaining, blockLen } from '../core/blocks.js?v=a9f8e23f0e';
+import { DIALOGS } from '../data/dialogs.js?v=906af62f9d';
+import { cover } from '../data/covers.js?v=906af62f9d';
+import { register, back, go } from '../core/router.js?v=906af62f9d';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=906af62f9d';
+import { state, update } from '../core/store.js?v=906af62f9d';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=906af62f9d';
+import * as P from '../core/player.js?v=906af62f9d';
+import { karaoke } from '../features/karaoke.js?v=906af62f9d';
+import { buzz, swipes } from '../core/tg.js?v=906af62f9d';
+import { openWordCard, closeSheet } from '../features/wordcard.js?v=906af62f9d';
+import { toast } from '../features/toast.js?v=906af62f9d';
+import { BUILD } from '../core/build.js?v=906af62f9d';
+import { nbTitle, ruTitle } from './path.js?v=906af62f9d';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=906af62f9d';
+import { number, remaining, blockLen } from '../core/blocks.js?v=906af62f9d';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -75,9 +75,7 @@ register('dialog', (app, { i, autoplay }) => {
     return '<div class="listen"><img class="art" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
       '<h2 class="lt" lang="nb">' + nbTitle(d) + '</h2><p class="sub">' + ruTitle(d) + '</p>' +
       '<div class="bblock"><p class="bl"><b id="lbl"></b><span id="lbn"></span></p>' + stripHTML(P.pending()) + '</div>' +
-      (total >= 3 * 3600
-        ? '<button class="btn go-text" id="toFollow">' + L('Перейти к тексту', 'Move on to the text') + '</button>'
-        : '<p class="remind"><b>' + L('Слушай, пока губы сами не начнут повторять.', 'Listen until your lips start repeating it by themselves.') + '</b> ' + L('Ты должен слышать каждое слово. Только потом переходи к тексту.', 'You must hear every word. Only then move on to the text.') + '</p>') + '</div>';
+      '<p class="remind"><b>' + L('Слушай, пока губы сами не начнут повторять.', 'Listen until your lips start repeating it by themselves.') + '</b> ' + L('Ты должен слышать каждое слово. Только потом переходи к тексту.', 'You must hear every word. Only then move on to the text.') + '</p>' + '</div>';
   }
 
   function followBody(){
@@ -112,7 +110,6 @@ register('dialog', (app, { i, autoplay }) => {
     q('#play').onclick = () => P.toggle();
     q('#rate').onclick = () => { update(s => { s.rate = (s.rate || 1) === 1 ? 0.75 : 1; }); audio.playbackRate = state.rate; q('#rate').textContent = state.rate === 1 ? '1×' : '0.75×'; };
     q('#trk').onclick = e => { if(!audio.duration) return; const r = q('#trk').getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
-    const tf = q('#toFollow'); if(tf) tf.onclick = () => { mode = 'follow'; P.setMode('follow'); setStage(d.id, 'follow'); animate = true; draw(); };
     const mn = q('#mnext'); if(mn) mn.onclick = master;
     const ch = q('#chips'); if(ch) ch.onclick = () => go('chips', { i });
   }

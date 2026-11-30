@@ -1,17 +1,17 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=a9f8e23f0e';
-import { cover } from '../data/covers.js?v=a9f8e23f0e';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=a9f8e23f0e';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=a9f8e23f0e';
-import { GA_LOGO } from '../core/logo.js?v=a9f8e23f0e';
-import * as P from '../core/player.js?v=a9f8e23f0e';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=a9f8e23f0e';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=a9f8e23f0e';
-import { number } from '../core/blocks.js?v=a9f8e23f0e';
-import { register, go, rerender } from '../core/router.js?v=a9f8e23f0e';
-import { toggleTheme } from '../core/theme.js?v=a9f8e23f0e';
-import { state, update } from '../core/store.js?v=a9f8e23f0e';
-import * as cards from '../features/cards.js?v=a9f8e23f0e';
+import { DIALOGS } from '../data/dialogs.js?v=906af62f9d';
+import { cover } from '../data/covers.js?v=906af62f9d';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=906af62f9d';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=906af62f9d';
+import { GA_LOGO } from '../core/logo.js?v=906af62f9d';
+import * as P from '../core/player.js?v=906af62f9d';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=906af62f9d';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=906af62f9d';
+import { number } from '../core/blocks.js?v=906af62f9d';
+import { register, go, rerender } from '../core/router.js?v=906af62f9d';
+import { toggleTheme } from '../core/theme.js?v=906af62f9d';
+import { state, update } from '../core/store.js?v=906af62f9d';
+import * as cards from '../features/cards.js?v=906af62f9d';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 // Day indicator = filled pie (R10 §15): track --line, blue sector from 12 o'clock; the 10-min tick stays at 20° (svg is rotated −90°)
@@ -49,7 +49,7 @@ function curCard(i){
   const verb = s.stage === 'follow' ? L('Следить', 'Follow') : s.stage === 'speak' ? L('Говорить', 'Speak') : s.stage === 'exam' ? L('Экзамен', 'Exam') : tot ? L('Продолжить', 'Continue') : L('Слушать', 'Listen');
   return '<div class="ti cur"><span class="nd ring"></span><div class="ccard"><img class="cv" src="' + cover(d.id) + '" alt="" width="309" height="193">' +
     '<div class="cbody"><p class="lab">' + L('Диалог ', 'Dialogue ') + (i + 1) + ' · ' + L(...STAGE_LABEL[s.stage]) + '</p><h2 class="ct" lang="nb">' + nbTitle(d) + '</h2>' +
-    '<p class="cap">' + (tot ? fmtDur(tot) + L(' на диалоге · ориентир 3 ч', ' on this dialogue · guide 3 h') : ruTitle(d)) + '</p>' +
+    '<p class="cap">' + (tot ? fmtDur(tot) + L(' на диалоге', ' on this dialogue') : ruTitle(d)) + '</p>' +
     '<button class="btn" id="go">' + PLAYI + verb + '</button></div></div></div>';
 }
 register('home', app => {
