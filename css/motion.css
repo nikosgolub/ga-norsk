@@ -40,7 +40,7 @@
 .dlg:not(.still) .kl:nth-child(7){animation-delay:300ms}
 .dlg:not(.still) .kl:nth-child(8){animation-delay:350ms}
 .dlg:not(.still) .sheet .nudge{animation:rise 260ms var(--ease) 380ms backwards}
-.kl-no,.kw{transition:color 200ms var(--ease)}
+.kl-no{transition:color 200ms var(--ease)}   /* not on .kw: it fought the fill at word edges */
 /* word sheet */
 .modal-bg{animation:fade 200ms var(--ease)}
 .modal-sheet{animation:up 300ms var(--ease)}

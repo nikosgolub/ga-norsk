@@ -40,8 +40,23 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     for(let i = 0; i < starts.length; i++){ if(starts[i] !== null && starts[i] - LEAD <= t) k = i; else if(starts[i] !== null) break; }
     return k;
   }
+  // Smooth clock: iOS reports audio.currentTime in coarse steps (~100–250 ms). Between reports we extrapolate by wall time × playbackRate,
+  // stay monotonic, never run ahead of the last report by more than one step, and resync on seek/rate/pause/loop wrap.
+  let lastCT = -1, baseT = 0, wallT = 0, lastEst = -1;
+  const resetClock = () => { lastCT = -1; lastEst = -1; };
+  ['seeked', 'seeking', 'ratechange', 'pause', 'play', 'ended'].forEach(e => audio.addEventListener(e, resetClock));
+  function clock(){
+    const ct = audio.currentTime, now = performance.now();
+    if(ct !== lastCT){ lastCT = ct; baseT = ct; wallT = now; }
+    if(audio.paused || audio.ended){ lastEst = ct; return ct; }
+    let est = baseT + (now - wallT) / 1000 * (audio.playbackRate || 1);
+    if(est > ct + 0.3) est = ct + 0.3;                         // cap: one coarse step at most
+    if(lastEst >= 0 && est < lastEst && lastEst - est < 0.6) est = lastEst;   // monotonic, except a seek / loop wrap
+    if(est < ct) est = ct;
+    lastEst = est; return est;
+  }
   function frame(){
-    const t = audio.currentTime;
+    const t = clock();
     const k = timing ? lineAt(t) : -1;
     if(k !== cur){
       if(els[cur]) els[cur].classList.remove('on');
@@ -60,7 +75,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
         const s = spans[j]; if(!s) break;
         const [, a, b] = ws[j];
         if(t >= b){ if(s.dataset.s !== '1'){ s.dataset.s = '1'; s.style.removeProperty('--p'); s.classList.add('done'); } }
-        else if(t >= a){ s.dataset.s = '0'; s.classList.remove('done'); s.classList.add('now'); s.style.setProperty('--p', Math.round((t - a) / Math.max(0.05, b - a) * 100) + '%'); }
+        else if(t >= a){ s.dataset.s = '0'; s.classList.remove('done'); s.classList.add('now'); s.style.setProperty('--p', Math.min(100, Math.max(0, (t - a) / Math.max(0.05, b - a) * 100)).toFixed(2) + '%'); }
         else if(s.dataset.s !== '0' || s.classList.contains('done') || s.classList.contains('now')){ s.dataset.s = '0'; s.classList.remove('done', 'now'); s.style.removeProperty('--p'); }
       }
     }
