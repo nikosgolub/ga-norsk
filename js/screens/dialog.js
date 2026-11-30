@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=e940e0df2e';
-import { cover } from '../data/covers.js?v=e940e0df2e';
-import { register, back, go } from '../core/router.js?v=e940e0df2e';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=e940e0df2e';
-import { state, update } from '../core/store.js?v=e940e0df2e';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=e940e0df2e';
-import * as P from '../core/player.js?v=e940e0df2e';
-import { karaoke } from '../features/karaoke.js?v=e940e0df2e';
-import { buzz, swipes } from '../core/tg.js?v=e940e0df2e';
-import { openWordCard, closeSheet } from '../features/wordcard.js?v=e940e0df2e';
-import { toast } from '../features/toast.js?v=e940e0df2e';
-import { BUILD } from '../core/build.js?v=e940e0df2e';
-import { nbTitle, ruTitle } from './path.js?v=e940e0df2e';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=e940e0df2e';
-import { number, remaining, blockLen } from '../core/blocks.js?v=e940e0df2e';
+import { DIALOGS } from '../data/dialogs.js?v=a9f8e23f0e';
+import { cover } from '../data/covers.js?v=a9f8e23f0e';
+import { register, back, go } from '../core/router.js?v=a9f8e23f0e';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=a9f8e23f0e';
+import { state, update } from '../core/store.js?v=a9f8e23f0e';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=a9f8e23f0e';
+import * as P from '../core/player.js?v=a9f8e23f0e';
+import { karaoke } from '../features/karaoke.js?v=a9f8e23f0e';
+import { buzz, swipes } from '../core/tg.js?v=a9f8e23f0e';
+import { openWordCard, closeSheet } from '../features/wordcard.js?v=a9f8e23f0e';
+import { toast } from '../features/toast.js?v=a9f8e23f0e';
+import { BUILD } from '../core/build.js?v=a9f8e23f0e';
+import { nbTitle, ruTitle } from './path.js?v=a9f8e23f0e';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=a9f8e23f0e';
+import { number, remaining, blockLen } from '../core/blocks.js?v=a9f8e23f0e';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -27,7 +27,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 register('dialog', (app, { i, autoplay }) => {
   const d = DIALOGS[i];
   let mode = dlgState(d.id).stage === 'listen' ? 'listen' : 'follow';   // stage = last chosen mode
-  let counted = false, showTr = false, timing = null, offline = false, kar = null, disposed = false, nudgeHidden = false, resume = false;
+  let counted = false, showTr = false, timing = null, offline = false, kar = null, disposed = false, resume = false;
   const player = P.load(i, mode);
   const audio = player.audio;
   swipes(false);
@@ -43,14 +43,14 @@ register('dialog', (app, { i, autoplay }) => {
   let animate = true;
   function draw(){
     if(kar){ kar.dispose(); kar = null; }
-    const total = dlgTotal(d.id), ready = mode === 'listen' && total >= 3 * 3600 && !nudgeHidden;
+    const total = dlgTotal(d.id);
     app.innerHTML =
       '<div class="dlg m-' + mode + (animate ? '' : ' still') + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
         '<div class="dlg-top"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
           '<div class="seg" role="tablist"><button role="tab" data-m="listen" aria-selected="' + (mode === 'listen') + '">' + L('Слушать', 'Listen') + '</button>' +
           '<button role="tab" data-m="follow" aria-selected="' + (mode === 'follow') + '">' + L('Следить', 'Follow') + '</button></div><span class="top-slot" id="tring"></span></div>' +
-        (mode === 'listen' ? listenBody(total, ready) : followBody()) +
+        (mode === 'listen' ? listenBody(total) : followBody()) +
         '<div class="dock glass" id="dock">' +
           '<button class="pill-rate" id="rate" aria-label="' + L('Скорость', 'Speed') + '">' + ((state.rate || 1) === 1 ? '1×' : '0.75×') + '</button>' +
           '<div class="dmid"><div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div><div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div></div>' +
@@ -71,11 +71,13 @@ register('dialog', (app, { i, autoplay }) => {
     tick(); animate = false;
   }
 
-  function listenBody(total, ready){
+  function listenBody(total){
     return '<div class="listen"><img class="art" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
       '<h2 class="lt" lang="nb">' + nbTitle(d) + '</h2><p class="sub">' + ruTitle(d) + '</p>' +
       '<div class="bblock"><p class="bl"><b id="lbl"></b><span id="lbn"></span></p>' + stripHTML(P.pending()) + '</div>' +
-      (ready ? '<div class="nudge"><span>' + L('Слышишь все звуки?', 'Hear every sound?') + '</span><button class="pill-btn" id="toFollow">' + L('Следить', 'Follow') + '</button></div>' : '') + '</div>';
+      (total >= 3 * 3600
+        ? '<button class="btn go-text" id="toFollow">' + L('Перейти к тексту', 'Move on to the text') + '</button>'
+        : '<p class="remind"><b>' + L('Слушай, пока губы сами не начнут повторять.', 'Listen until your lips start repeating it by themselves.') + '</b> ' + L('Ты должен слышать каждое слово. Только потом переходи к тексту.', 'You must hear every word. Only then move on to the text.') + '</p>') + '</div>';
   }
 
   function followBody(){

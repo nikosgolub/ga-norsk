@@ -183,22 +183,16 @@ html.has-ftr .rwrap{min-height:calc(100dvh - var(--hdr-h) - var(--ftr-h) - 96px)
 .bstrip s{display:none;position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--gap-bg,var(--bg))}
 .bs-lab{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:600;color:var(--ink-2)}
 .tip.blk{margin-top:8px;font-weight:600;color:var(--ink)}
-.bs-t{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-top:8px}
-.bs-p{font-size:16px;color:var(--ink-2);line-height:1.4;margin:12px 0 8px}
-.brk{display:flex;flex-direction:column;min-height:calc(100dvh - 48px - 34px)}
-.brk-top{display:flex;align-items:center;min-height:44px}
-.brk .bstrip-w{margin-top:32px}
-.brk-sub{font-size:14px;font-weight:600;margin-top:12px}
-.brk-lab{font-size:14px;font-weight:600;color:var(--ink-2);margin-top:32px}
-.brk-time{font-size:72px;font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;margin-top:8px}
-.brk-time.ready{font-size:56px}
-.brk-bar{height:6px;border-radius:3px;background:var(--line);margin-top:20px;overflow:hidden}
-.brk-bar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .5s linear}
-.brk-p{font-size:16px;color:var(--ink-2);margin-top:20px;line-height:1.4}
-.brk-next{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:24px;padding:12px;margin-top:32px}
-.brk-next img{width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none;background:var(--paper)}
-.brk-cta{margin-top:auto;position:sticky;bottom:34px}
-.brk-cta.btn{margin-top:32px}
+.bscr{display:flex;flex-direction:column;min-height:calc(100dvh - var(--top-gap,max(48px,env(safe-area-inset-top))) - 34px);padding-top:16px}
+.bscr-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:32px;background:var(--surface)}
+.bscr-h{margin-top:28px;font-size:32px;line-height:36px;font-weight:600;letter-spacing:-.03em}
+.bscr-p{margin-top:12px;font-size:16px;line-height:1.4;color:var(--ink-2)}
+.bscr-cd{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.bscr-cd .tpie{width:20px;height:20px;border-radius:50%;flex:none;background:conic-gradient(var(--ring-day) var(--a,360deg),var(--line) 0)}
+.bscr-btns{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;gap:12px}
+.bscr-main{height:56px;border-radius:28px;font-size:17px;font-weight:600}
+.bscr-sec{height:48px;border-radius:24px;background:#ECE9F2;color:var(--ink)}
+:root:not(.theme-light) .bscr-sec{background:#34333D}
 
 /* ── Statistics (AD STATS.md, R8 step 3) ── */
 .sseg{display:flex;height:48px;padding:4px;margin-top:20px;border-radius:24px;background:var(--surface)}
@@ -289,3 +283,8 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 .ob .h1,.ob-p,.ob-foot{flex:none}
 .ob-foot{margin-top:auto}
 @media (max-height:700px){.ob .h1{font-size:28px;line-height:32px}.ob-p{font-size:15px;line-height:22px}}
+@media (max-height:700px){.bscr{padding-top:8px}.bscr-img{aspect-ratio:2/1}.bscr-h{margin-top:16px;font-size:28px;line-height:32px}.bscr-p{font-size:15px;line-height:1.35}.bscr-btns{padding-top:20px}}
+/* ROUND-9 §22/§23: no nudge row; the method reminder (until 3 h on the dialogue), then the big transition button */
+.listen .remind{margin-top:16px;font-size:15px;line-height:22px;font-weight:500;color:var(--ink-2)}
+.listen .remind b{font-size:16px;font-weight:700;color:var(--ink)}
+.listen .go-text{margin-top:20px;height:56px;border-radius:28px;font-size:17px;font-weight:600}

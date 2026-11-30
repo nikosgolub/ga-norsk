@@ -1,12 +1,12 @@
 // «Собери реплику»: assemble a dialogue line from word chips (CHIPS.md). Words come from the line's timing data; no time is counted here.
-import { DIALOGS } from '../data/dialogs.js?v=e940e0df2e';
-import { register, back } from '../core/router.js?v=e940e0df2e';
-import { L } from '../core/i18n.js?v=e940e0df2e';
-import { state, update } from '../core/store.js?v=e940e0df2e';
-import { dlgState } from '../core/path.js?v=e940e0df2e';
-import { buzz } from '../core/tg.js?v=e940e0df2e';
-import { BUILD } from '../core/build.js?v=e940e0df2e';
-import { playContext, stopContext } from '../features/ctxaudio.js?v=e940e0df2e';
+import { DIALOGS } from '../data/dialogs.js?v=a9f8e23f0e';
+import { register, back } from '../core/router.js?v=a9f8e23f0e';
+import { L } from '../core/i18n.js?v=a9f8e23f0e';
+import { state, update } from '../core/store.js?v=a9f8e23f0e';
+import { dlgState } from '../core/path.js?v=a9f8e23f0e';
+import { buzz } from '../core/tg.js?v=a9f8e23f0e';
+import { BUILD } from '../core/build.js?v=a9f8e23f0e';
+import { playContext, stopContext } from '../features/ctxaudio.js?v=a9f8e23f0e';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -52,7 +52,7 @@ register('chips', (app, { i }) => {
     const left = total - ds.size - (res === 'ok' ? 0 : 1);
     const msg = res === 'ok' ? '<p class="ch-msg">' + L('Верно. Реплика засчитана, ещё ' + Math.max(0, left) + ' впереди.', 'Correct. Line counted, ' + Math.max(0, left) + ' to go.') + '</p>'
       : res === 'bad' ? '<p class="ch-msg">' + L('Не совпало. Правильно: ', 'Not quite. Correct: ') + '<b lang="nb">' + esc(tw.join(' ')) + '</b></p>'
-      : (opens <= 3 ? '<p class="tip">' + L('Нажимайте слова по порядку. Нажмите на слово в ответе, чтобы убрать его.', 'Tap the words in order. Tap a word in the answer to remove it.') + '</p>' : '');
+      : (opens <= 3 ? '<p class="tip">' + L('Нажимай слова по порядку. Нажми на слово в ответе, чтобы убрать его.', 'Tap the words in order. Tap a word in the answer to remove it.') + '</p>' : '');
     const btn = res === 'ok' ? '<button class="btn ch-cta" id="next">' + L('Дальше', 'Next') + '</button>'
       : res === 'bad' ? '<button class="btn ch-cta" id="again">' + L('Ещё раз', 'Try again') + '</button>'
       : '<button class="btn ch-cta" id="check"' + (full ? '' : ' disabled') + '>' + L('Проверить', 'Check') + '</button>';

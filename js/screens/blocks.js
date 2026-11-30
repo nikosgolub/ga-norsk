@@ -1,16 +1,12 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { DIALOGS } from '../data/dialogs.js?v=e940e0df2e';
-import { cover } from '../data/covers.js?v=e940e0df2e';
-import { L } from '../core/i18n.js?v=e940e0df2e';
-import { state, update, subscribe } from '../core/store.js?v=e940e0df2e';
-import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=e940e0df2e';
-import { currentIndex } from '../core/path.js?v=e940e0df2e';
-import { GA_LOGO } from '../core/logo.js?v=e940e0df2e';
-import { register, go, goRoot } from '../core/router.js?v=e940e0df2e';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=e940e0df2e';
-import * as P from '../core/player.js?v=e940e0df2e';
-import { nbTitle } from './path.js?v=e940e0df2e';
-import { buzz } from '../core/tg.js?v=e940e0df2e';
+import { L } from '../core/i18n.js?v=a9f8e23f0e';
+import { state, update, subscribe } from '../core/store.js?v=a9f8e23f0e';
+import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=a9f8e23f0e';
+import { currentIndex } from '../core/path.js?v=a9f8e23f0e';
+import { register, go, goRoot } from '../core/router.js?v=a9f8e23f0e';
+import * as P from '../core/player.js?v=a9f8e23f0e';
+import { confetti } from '../features/confetti.js?v=a9f8e23f0e';
+import { buzz } from '../core/tg.js?v=a9f8e23f0e';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок ', 'Block ') + n + L(' из ', ' of ') + BLOCKS_PER_DAY : L('Блок ', 'Block ') + n);
 
@@ -28,56 +24,83 @@ export function updateStrip(root, pending = 0){
 export const breakNote = () => isLongAfter(number()) ? L('большой перерыв 20 мин', 'long break 20 min') : L('перерыв 5 мин', 'break 5 min');
 export const leftText = (pending = 0) => L('ещё ', '') + minLeft(remaining(pending)) + L(' мин', ' min left');
 
-// ── end of block: sheet over the current screen ──
-let sheetOpen = false;
+// ── end of block: full-screen break / goal screens (design-review/2026-11-30-breaks/SPEC.md) ──
+const IMG = { short: 'img/b/break-5min-walk.webp', long: 'img/b/break-long-meditate.webp', goal: 'img/b/goal-day-trophy.webp' };
+const onBScreen = () => !!document.querySelector('.bscr');
+function once(key){                                    // confetti + haptic once per milestone per day (stored in state.blocks.confetti)
+  if(((blk().confetti || {})[key]) === blk().day) return false;
+  update(s => { const x = ensureBlocks(s); (x.confetti || (x.confetti = {}))[key] = x.day; });
+  return true;
+}
 export function maybeBlockEnd(){
   const b = blk();
-  if(!b.pendingEnd || b.breakUntil) return;
-  if(document.querySelector('.modal .bs-t')) return;          // already on screen (a sheet closed by the backdrop reopens next time)
-  sheetOpen = true;
-  const n = b.done, long = b.breakLong;
-  const sh = openSheet('<h2 class="bs-t">' + L('Блок ', 'Block ') + n + L(' готов', ' done') + (long ? L(' · большой перерыв', ' · long break') : '') + '</h2>' +
-    '<p class="bs-p">' + L('Вы занимались ', 'You studied ') + (long ? L('1 ч 30 мин', '1 h 30 min') : L('30 минут', '30 minutes')) + L('. Звук остановлен. Перерыв ', '. The sound is stopped. Break ') + (long ? L('20 минут', '20 minutes') : L('5 минут', '5 minutes')) + L(': встаньте, выпейте воды, посмотрите вдаль.', ': stand up, drink water, look into the distance.') + '</p>' +
-    '<button class="btn" id="bk-start">' + L('Начать перерыв', 'Start the break') + '</button><button class="btn neutral" id="bk-skip">' + L('Пропустить перерыв', 'Skip the break') + '</button>');
-  sh.querySelector('#bk-start').onclick = () => { sheetOpen = false; startBreak(); };
-  sh.querySelector('#bk-skip').onclick = () => { sheetOpen = false; update(s => { const x = ensureBlocks(s); x.pendingEnd = false; x.skips = (x.skips || 0) + 1; }); closeSheet(); buzz('tap'); };
+  if(!b.pendingEnd || b.breakUntil || onBScreen()) return;
+  P.unload();
+  if(b.done === BLOCKS_PER_DAY) goRoot('goal');                 // block 6: day goal replaces the long break
+  else if(b.breakLong) goRoot('longbreak');
+  else startBreak();                                             // short break starts at once
 }
 function startBreak(){
   const long = blk().breakLong;
   update(s => { const x = ensureBlocks(s); x.pendingEnd = false; x.breakUntil = Date.now() + breakMs(long); });
-  closeSheet(); P.unload(); goRoot('break');
+  P.unload(); goRoot('break');
 }
+const skipBreak = () => { update(s => { const x = ensureBlocks(s); x.pendingEnd = false; x.breakUntil = 0; x.skips = (x.skips || 0) + 1; }); buzz('tap'); goRoot('home'); };
+const heroHTML = (kind, h, p) => '<img class="bscr-img" src="' + IMG[kind] + '" alt="" width="400" height="298"><h1 class="bscr-h">' + h + '</h1><p class="bscr-p">' + p + '</p>';
+const PIE = '<i class="tpie" id="bpie"></i><b id="brk-time"></b>';
 
-// ── break screen ──
+// Long break offer (after block 3 = 1 h 30 min of active time)
+register('longbreak', app => {
+  app.innerHTML = '<div class="bscr" data-k="long">' + heroHTML('long', L('Пора размяться', 'Time to stretch'),
+    L('Полтора часа позади, отличная работа. Голова поработала, дай ей переключиться: прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'An hour and a half done, great work. Give your head a switch: take a walk, move around or sit in silence. Twenty minutes off the screen.')) +
+    '<div class="bscr-btns"><button class="btn bscr-main" id="go-brk">' + L('Начать перерыв', 'Start the break') + '</button><button class="btn neutral bscr-sec" id="skip-brk">' + L('Пропустить перерыв', 'Skip the break') + '</button></div></div>';
+  app.querySelector('#go-brk').onclick = startBreak;
+  app.querySelector('#skip-brk').onclick = skipBreak;
+  if(once('blk3')){ confetti(false); buzz('win'); }
+  return null;
+});
+
+// Day goal (block 6 done = 3 h)
+register('goal', app => {
+  const done = () => update(s => { const x = ensureBlocks(s); x.pendingEnd = false; });
+  app.innerHTML = '<div class="bscr" data-k="goal">' + heroHTML('goal', L('Фух, ну ты и даёшь!', 'Phew, you are amazing!'), L('3 часа языка за один день. Это очень круто. Ты молодец!', '3 hours of language in one day. That is really cool. Well done!')) +
+    '<div class="bscr-btns"><button class="btn bscr-main" id="g-ok">' + L('Готово', 'Done') + '</button><button class="btn neutral bscr-sec" id="g-more">' + L('Слушать дальше', 'Keep listening') + '</button></div></div>';
+  app.querySelector('#g-ok').onclick = () => { done(); goRoot('home'); };
+  app.querySelector('#g-more').onclick = () => { done(); goRoot('home'); setTimeout(() => go('dialog', { i: currentIndex(), autoplay: true }), 0); };
+  if(once('goal')){ confetti(true); buzz('win'); }
+  return null;
+});
+
+// ── break countdown (5 min / 20 min) ──
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 register('break', app => {
   let lock = null;
   try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { lock = l; }).catch(() => {}); }catch(e){}
-  const b = blk(), long = b.breakLong, total = breakMs(long), n = b.done, next = DIALOGS[currentIndex()];
+  const b = blk(), long = b.breakLong, total = breakMs(long), n = b.done;
   let iv = 0;
-  const finish = () => {
-    update(s => { const x = ensureBlocks(s); x.breakUntil = 0; x.pendingEnd = false; });
-    goRoot('home');
-  };
+  const finish = () => { update(s => { const x = ensureBlocks(s); x.breakUntil = 0; x.pendingEnd = false; }); };
   const draw = () => {
     const left = blk().breakUntil - Date.now(), done = left <= 0;
-    app.innerHTML = '<div class="brk"><div class="brk-top"><span class="logo" role="img" aria-label="Gå!">' + GA_LOGO + '</span></div>' + stripHTML(0, true) +
-      '<p class="brk-sub">' + blockLabel(n) + L(' пройден', ' done') + '</p>' +
-      '<p class="brk-lab">' + L('Перерыв после блока ', 'Break after block ') + n + (long ? L(' · большой', ' · long') : '') + '</p>' +
-      (done ? '<p class="brk-time ready">' + L('Готово', 'Ready') + '</p>' : '<p class="brk-time" id="brk-time">' + fmt(left) + '</p><div class="brk-bar"><i id="brk-bar" style="width:' + Math.max(0, Math.min(100, left / total * 100)) + '%"></i></div>') +
-      '<p class="brk-p">' + (done ? L('Отдохнули? Следующий блок продолжит диалог с того места, где вы остановились.', 'Rested? The next block continues the dialogue where you stopped.') : long ? L('Прогуляйтесь, поешьте, дайте глазам и ушам отдохнуть.', 'Take a walk, eat something, rest your eyes and ears.') : L('Встаньте, выпейте воды, посмотрите вдаль.', 'Stand up, drink water, look into the distance.')) + '</p>' +
-      '<div class="brk-next"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Дальше · блок ', 'Next · block ') + (n + 1) + '</small><b lang="nb">' + nbTitle(next) + '</b></span></div>' +
-      (done ? '<button class="btn brk-cta" id="brk-go">' + L('Начать блок ', 'Start block ') + (n + 1) + '</button>' : '<button class="btn neutral brk-cta" id="brk-skip">' + L('Пропустить перерыв', 'Skip the break') + '</button>') + '</div>';
+    app.innerHTML = '<div class="bscr" data-k="break">' + (done
+      ? heroHTML(long ? 'long' : 'short', L('Отдых закончился', 'Break is over'), L('Следующий блок продолжит диалог с того места, где ты остановил паузу.', 'The next block continues the dialogue where you paused.'))
+      : heroHTML(long ? 'long' : 'short', long ? L('Пора размяться', 'Time to stretch') : L('Встань на пять минут', 'Stand up for five minutes'),
+          long ? L('Прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'Take a walk, move around or sit in silence. Twenty minutes off the screen.') : L('Потянись, пройдись по комнате или просто посмотри вдаль.', 'Stretch, walk around the room or just look into the distance.')) +
+        '<div class="bscr-cd" role="timer">' + PIE + '</div>') +
+      '<div class="bscr-btns">' + (done ? '<button class="btn bscr-main" id="brk-go">' + L('Начать блок ', 'Start block ') + (n + 1) + '</button>' : '<button class="btn neutral bscr-sec" id="brk-skip">' + L('Пропустить перерыв', 'Skip the break') + '</button>') + '</div></div>';
     const go1 = app.querySelector('#brk-go'); if(go1) go1.onclick = () => { finish(); goRoot('home'); setTimeout(() => go('dialog', { i: currentIndex(), autoplay: true }), 0); };
-    const sk = app.querySelector('#brk-skip'); if(sk) sk.onclick = () => { update(s => { const x = ensureBlocks(s); x.skips = (x.skips || 0) + 1; }); finish(); };
+    const sk = app.querySelector('#brk-skip'); if(sk) sk.onclick = () => { update(s => { const x = ensureBlocks(s); x.skips = (x.skips || 0) + 1; }); finish(); buzz('tap'); goRoot('home'); };
+    tickCd();
     return done;
+  };
+  const tickCd = () => {
+    const left = blk().breakUntil - Date.now(), t = app.querySelector('#brk-time'), pie = app.querySelector('#bpie');
+    if(t) t.textContent = fmt(left);
+    if(pie) pie.style.setProperty('--a', (Math.max(0, Math.min(1, left / total)) * 360).toFixed(1) + 'deg');
   };
   let finished = draw();
   if(!finished) iv = setInterval(() => {
-    const left = blk().breakUntil - Date.now();
-    if(left <= 0){ clearInterval(iv); finished = draw(); buzz('win'); return; }
-    const t = app.querySelector('#brk-time'), bar = app.querySelector('#brk-bar');
-    if(t) t.textContent = fmt(left); if(bar) bar.style.width = (left / total * 100) + '%';
+    if(blk().breakUntil - Date.now() <= 0){ clearInterval(iv); finished = draw(); buzz('win'); return; }
+    tickCd();
   }, 500);
   return () => { clearInterval(iv); try{ if(lock) lock.release(); }catch(e){} };
 });
