@@ -17,7 +17,7 @@ function ring(sec){
   const f = Math.min(1, sec / DAY_GOAL_SEC), a = 2 * Math.PI * (STREAK_MIN_SEC / DAY_GOAL_SEC);   // 10 min = 20°, svg is rotated −90°
   const nx = 36 + Math.cos(a) * R, ny = 36 + Math.sin(a) * R, ux = Math.cos(a), uy = Math.sin(a);
   return '<svg class="ring72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="9"/>' +
-    '<circle id="arc" cx="36" cy="36" r="' + R + '" fill="none" stroke="var(--ring-day)" stroke-width="9" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '" stroke-linecap="' + (f < 0.015 ? 'butt' : 'round') + '"/>' +
+    '<circle id="arc" style="--c:' + C + '" cx="36" cy="36" r="' + R + '" fill="none" stroke="var(--ring-day)" stroke-width="9" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '" stroke-linecap="' + (f < 0.015 ? 'butt' : 'round') + '"/>' +
     '<line x1="' + (nx - ux * 5.5) + '" y1="' + (ny - uy * 5.5) + '" x2="' + (nx + ux * 5.5) + '" y2="' + (ny + uy * 5.5) + '" stroke="var(--ink)" stroke-width="2"/></svg>';
 }
 const remain = sec => sec < STREAK_MIN_SEC ? L('до серии ещё ', 'to the streak: ') + Math.max(1, Math.ceil((STREAK_MIN_SEC - sec) / 60)) + L(' мин', ' min')

@@ -1,0 +1,57 @@
+/* Motion (AD, round 4, MOTION.md): CSS only, opacity/transform (+ stroke-dashoffset for the ring). prefers-reduced-motion switches everything off (base.css). */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes ringdraw{from{stroke-dashoffset:var(--c)}}
+@keyframes rail{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{0%{opacity:.4;transform:scale(.82)}60%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes win{50%{transform:scale(1.08)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+/* screen change: staggered rise, 50 ms step, max 9 siblings (≤450 ms) */
+#app > *:not(.dlg),.thread > .ti,.chips > *{animation:rise 240ms var(--ease) backwards}
+#app > :nth-child(2),.thread > :nth-child(2),.chips > :nth-child(2){animation-delay:50ms}
+#app > :nth-child(3),.thread > :nth-child(3),.chips > :nth-child(3){animation-delay:100ms}
+#app > :nth-child(4),.thread > :nth-child(4),.chips > :nth-child(4){animation-delay:150ms}
+#app > :nth-child(5),.thread > :nth-child(5),.chips > :nth-child(5){animation-delay:200ms}
+#app > :nth-child(6),.thread > :nth-child(6),.chips > :nth-child(6){animation-delay:250ms}
+#app > :nth-child(7),.thread > :nth-child(7),.chips > :nth-child(7){animation-delay:300ms}
+#app > :nth-child(8),.thread > :nth-child(8),.chips > :nth-child(8){animation-delay:350ms}
+#app > :nth-child(n+9),.thread > :nth-child(n+9),.chips > :nth-child(n+9){animation-delay:400ms}
+.thread{animation:none}
+.ring72 #arc{animation:ringdraw 800ms var(--ease) 150ms backwards}
+.thread::before{transform-origin:top;animation:rail 700ms var(--ease) 100ms backwards}
+.mini{animation:up 280ms var(--ease) 250ms backwards}
+/* dialog screens */
+.dlg:not(.still) .dlg-top{animation:rise 240ms var(--ease) backwards}
+.dlg:not(.still) .listen > *{animation:rise 260ms var(--ease) backwards}
+.dlg:not(.still) .listen > :nth-child(2){animation-delay:50ms}
+.dlg:not(.still) .listen > :nth-child(3){animation-delay:100ms}
+.dlg:not(.still) .listen > :nth-child(4){animation-delay:150ms}
+.dlg:not(.still) .listen > .nudge{animation:rise 260ms var(--ease) 380ms backwards}
+.dlg:not(.still) .sheet{animation:rise 280ms var(--ease) 50ms backwards}
+.dlg:not(.still) .dock{animation:up 300ms var(--ease) backwards}
+.dlg:not(.still) .kl:nth-child(-n+8){animation:rise 220ms var(--ease) backwards}
+.dlg:not(.still) .kl:nth-child(2){animation-delay:50ms}
+.dlg:not(.still) .kl:nth-child(3){animation-delay:100ms}
+.dlg:not(.still) .kl:nth-child(4){animation-delay:150ms}
+.dlg:not(.still) .kl:nth-child(5){animation-delay:200ms}
+.dlg:not(.still) .kl:nth-child(6){animation-delay:250ms}
+.dlg:not(.still) .kl:nth-child(7){animation-delay:300ms}
+.dlg:not(.still) .kl:nth-child(8){animation-delay:350ms}
+.dlg:not(.still) .sheet .nudge{animation:rise 260ms var(--ease) 380ms backwards}
+.kl-no,.kw{transition:color 200ms var(--ease)}
+/* word sheet */
+.modal-bg{animation:fade 200ms var(--ease)}
+.modal-sheet{animation:up 300ms var(--ease)}
+.modal.closing .modal-bg{animation:fade 220ms var(--ease) reverse forwards}
+.modal.closing .modal-sheet{animation:up 220ms var(--ease) reverse forwards}
+.saved-row,#wc-add{animation:fade 160ms var(--ease)}
+/* chips */
+.chip.on-plate.new{animation:pop 180ms var(--ease)}
+.chip.ok{animation:win 260ms var(--ease) backwards}
+.chip.ok:nth-child(2){animation-delay:70ms}.chip.ok:nth-child(3){animation-delay:140ms}.chip.ok:nth-child(4){animation-delay:210ms}.chip.ok:nth-child(5){animation-delay:280ms}.chip.ok:nth-child(n+6){animation-delay:350ms}
+.chip.bad{animation:shake 280ms ease-in-out}
+/* press feedback */
+button,.ti,.chip{transition:transform 100ms var(--ease)}
+button:active:not([disabled]),.ti:active,.chip:active:not([disabled]){transform:scale(.97)}

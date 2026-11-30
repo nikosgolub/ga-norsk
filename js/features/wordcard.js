@@ -9,10 +9,13 @@ import { dismissToast } from './toast.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null;
-export function closeSheet(){ if(root){ root.remove(); root = null; } const f = onCloseCb; onCloseCb = null; if(f) f(); }
+export function closeSheet(){
+  if(root){ const r = root; root = null; r.classList.add('closing'); setTimeout(() => r.remove(), 220); }
+  const f = onCloseCb; onCloseCb = null; if(f) f();
+}
 export function openSheet(html){
   dismissToast();
-  if(root){ root.remove(); root = null; }
+  if(root){ const sh = root.querySelector('.modal-sheet'); sh.innerHTML = '<i class="grip2"></i>' + html; return sh; }   // same sheet: no re-slide on state change
   root = document.createElement('div');
   root.className = 'modal';
   root.innerHTML = '<div class="modal-bg"></div><div class="modal-sheet" role="dialog" aria-modal="true"><i class="grip2"></i>' + html + '</div>';
@@ -21,7 +24,7 @@ export function openSheet(html){
   sh.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
   sh.addEventListener('touchmove', e => { if(y0 !== null && e.touches[0].clientY - y0 > 60){ y0 = null; closeSheet(); } }, { passive: true });
   document.body.appendChild(root);
-  return root.querySelector('.modal-sheet');
+  return sh;
 }
 
 // word — нажатое слово как в тексте; lineText — вся реплика (контекст для словосочетаний и ИИ)

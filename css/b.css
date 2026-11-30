@@ -1,0 +1,108 @@
+/* Round 4 (Bevel pass, AD 29.11): Bevel-style spacing, radii and weights on Gå! colors. No 1px borders on chips/pills/switch/mini-player, no italic,
+   no dark blocks. Loaded after c.css. Spec: design-review/2026-11-29-bevel-pass/BEVEL-PASS.md, CHIPS.md */
+:root{--m:24px}
+body{font-weight:400}
+#app{padding-left:var(--m);padding-right:var(--m);padding-top:max(48px,calc(var(--tg-top,0px) + env(safe-area-inset-top)))}
+.h1,.pg-t,.listen .lt{font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.h1,.pg-t{font-size:32px}
+.btn{font-weight:600}
+.btn[disabled]{background:#DEDBE6;color:#85818F}
+.mut{font-weight:400}
+.streak,.hb.round,.mini,.import-note{border:0}
+.streak,.hb.round{background:var(--surface)}
+.streak{font-weight:500}.streak b{font-weight:600}
+/* Home */
+.day{margin-top:32px}
+.dtx .num{font-size:48px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.thread{margin-top:32px}
+.ti{margin-bottom:16px}
+.ccard{border-radius:28px}
+.ccard .cbody{padding:24px}
+.ccard .lab{font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink-2)}
+.ccard .ct{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.ti.nx img{border-radius:16px}
+.ti.nx .tx b{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.ti.done b{font-weight:600}
+.ccard .btn{margin-top:16px}
+.mini{left:var(--m);right:var(--m);box-shadow:0 0 16px -8px rgba(0,0,0,.25)}
+.mini-t{font-weight:600}
+/* Dialog header: 3-column grid, switch exactly centered */
+.dlg-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:auto;padding:max(48px,calc(var(--tg-top,0px) + env(safe-area-inset-top))) var(--m) 0}
+.dlg-top .hb{justify-self:start}
+.top-slot{justify-self:end;width:44px;height:44px}
+.glass-btn,.seg{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:0}
+.seg button{font-weight:600}
+.seg button[aria-selected=true]{color:#fff}
+/* Listen */
+.listen{padding:var(--m) var(--m) calc(var(--dock-h,120px) + 16px);gap:0}
+.listen .art{aspect-ratio:16/10;max-height:none;border-radius:24px;margin:0;width:100%;object-fit:cover}
+.listen .lt{font-size:32px;margin-top:24px}
+.listen .sub{font-size:16px;color:var(--ink-2);margin-top:8px}
+.listen .stat{font-size:14px;color:var(--ink-2);margin-top:12px}
+.nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border-radius:24px;min-height:60px;padding:8px 8px 8px 20px;margin-top:24px;font-size:16px;font-weight:500}
+.pill-btn{height:44px;padding:0 20px;border-radius:22px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600;flex:none}
+.pill-btn.quiet{background:var(--bg);color:var(--ink)}
+/* Follow */
+.sheet{border-radius:32px 32px 0 0;margin-top:16px}
+.sheet-in{padding:24px var(--m) 0}
+.m-follow .sheet-in{padding-bottom:0}
+.sh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.sh-row .sh-t{margin:0;font-size:14px;font-weight:400;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sh-t b{font-weight:600;color:var(--ink)}
+.tr-pill{height:36px;padding:0 16px;border-radius:18px;background:var(--bg);font-size:14px;font-weight:600;flex:none}
+.tr-pill.on{background:var(--ink);color:#fff}
+.tip{font-size:14px;color:var(--ink-2);margin-top:12px}
+#kh{margin-top:24px}
+.m-follow .sheet-end{height:140px}
+.chips-link{margin-top:8px}
+.kl-no{font-weight:700}
+/* One-row glass dock */
+.dlg > .dock{display:flex;align-items:center;gap:16px;height:120px;min-height:120px;padding:16px var(--m) 34px;border:0;border-radius:32px 32px 0 0;
+  background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+  box-shadow:0 -6px 24px -8px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.7)}
+.pill-rate{height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:rgba(20,20,20,.06);font-size:14px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.dmid{flex:1;min-width:0}
+.dmid .pl-track{margin:0}
+.dmid .tm-row{margin-top:6px}
+.play{width:64px;height:64px;flex:none}
+.play.ghost{background:var(--bg);border:0;box-shadow:none;color:var(--ink)}
+@media (max-height:720px){
+  .dlg > .dock{min-height:120px;height:120px;padding:12px var(--m) 20px}
+  .listen .lt{font-size:28px;margin-top:16px}
+}
+/* Cards, review, onboarding, sheets */
+.crow{border-radius:24px;padding:20px 24px}
+.addrow{border-radius:24px}
+.rcard,.ob-art{border-radius:28px}
+.modal-sheet{border-radius:32px 32px 0 0}
+.wcard-w{font-weight:600;letter-spacing:-.03em}
+.wcard-tr{font-weight:600}
+.add input{border:0;background:var(--surface);border-radius:16px}
+.ctx-b b,.ctx-b span{font-style:normal}
+em{font-style:normal}
+/* «Собери реплику» */
+.chips{display:flex;flex-direction:column;min-height:calc(100dvh - 48px - 34px)}
+.ch-prompt{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:24px}
+.ch-spk{font-size:14px;color:var(--ink-2)}
+.ch-q{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.15;margin-top:4px}
+.ch-snd{width:48px;height:48px;border-radius:50%;background:var(--surface);flex:none;display:grid;place-items:center;color:var(--ink)}
+.ch-plate{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:var(--surface);border-radius:28px;padding:20px;min-height:148px;margin-top:24px}
+.ch-plate.empty{flex-direction:column;justify-content:space-evenly}
+.ch-plate.empty i{display:block;width:100%;border-bottom:2px dashed var(--line);height:0}
+.chip{height:44px;padding:0 18px;border-radius:22px;background:var(--surface);font-family:var(--f-no);font-weight:700;font-size:17px;color:var(--ink)}
+.chip.on-plate{background:var(--bg)}
+.chip.used,.chip[disabled]{opacity:.28}
+.chip.ok{background:var(--ok);color:var(--on-sem);opacity:1}
+.chip.bad{background:var(--bad);color:var(--on-sem);opacity:1}
+.ch-pool{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.ch-msg{font-size:14px;color:var(--ink);margin-top:16px}
+.ch-msg b{font-family:var(--f-no);font-weight:700}
+.ch-cta{margin-top:auto;position:sticky;bottom:34px}
+.chips .tip{margin-top:16px}
+.ch-done{margin-top:48px}
+.ch-done .mut{font-size:16px;margin-top:12px}
+i,em{font-style:normal}
+.seg{padding:0}
+.seg button{min-height:44px;padding:0 20px;border-radius:22px}
+.listen .art{height:auto}
+.kl-back{left:var(--m);right:auto}

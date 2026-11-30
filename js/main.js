@@ -8,6 +8,7 @@ import './screens/home.js';
 import './screens/dialog.js';
 import './screens/cards.js';
 import './screens/onboarding.js';
+import './screens/chips.js';
 import { state } from './core/store.js';
 
 onShow(mountMini);
