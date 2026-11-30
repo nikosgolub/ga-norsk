@@ -136,7 +136,7 @@
 .mini-pp{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 #app.has-mini{padding-bottom:calc(var(--sp-8) + 80px + env(safe-area-inset-bottom))}
 .toast{position:fixed;left:var(--sp-4);right:var(--sp-4);bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;max-width:528px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-card);background:var(--ink);color:var(--bg);font-size:var(--fs-14);font-weight:500}
-.toast button{min-height:44px;padding:0 var(--sp-2);font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.toast button{min-height:44px;padding:0 var(--sp-2);font-weight:800;color:var(--accent-btn)}
 .row.p .tx b{white-space:normal;line-height:1.25}
 .row.p .tx small{white-space:normal}
 .hrs{color:var(--ink-2);font-size:var(--fs-14);font-variant-numeric:tabular-nums;flex-shrink:0}
@@ -162,7 +162,7 @@
 .ob-art img{width:100%;height:100%;object-fit:cover}
 .ob-cap{position:static;font-size:var(--fs-12);font-weight:700;color:var(--ink-2);text-align:center}
 .toast{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-.toast button{color:var(--ink)}
+.toast button{color:var(--accent-btn)}
 .saved-row{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4)}
 .saved-row .btn{flex:1}
 .streak .chk{color:var(--ok);font-weight:800}

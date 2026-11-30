@@ -18,8 +18,7 @@
   --tint:rgba(244,242,238,.06);--tint-2:rgba(244,242,238,.12);
 
   /* --- Одинаковые в обеих темах --- */
-  --accent-btn:var(--ring-audio); --lime:var(--accent-btn); --lime-ink:#141414;   /* R9: filled-button color (alias of the existing audio color #F2F29A) */
-  --accent:var(--accent-btn);       /* R9 (owner): every filled button uses --ring-audio with dark text; indigo is no longer a button color */
+  --accent-btn:#7D7AFF; --accent:var(--accent-btn); --lime:var(--accent-btn); --lime-ink:#141414;   /* R9 final (owner): every filled button is blue #7D7AFF (= listening ring) with #141414 label in both themes; pink/yellow = stage marks only */
   --on-accent:#141414;
 
 

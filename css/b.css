@@ -65,8 +65,8 @@ body{font-weight:400}
 .dmid .pl-track{margin:0}
 .dmid .tm-row{margin-top:6px}
 .play{width:76px;height:76px;flex:none}
-.play,.play.ghost{background:var(--lime);border:0;box-shadow:none;color:var(--lime-ink)}
-.nudge .pill-btn{background:var(--lime);color:var(--lime-ink)}
+.play,.play.ghost{background:var(--accent-btn);border:0;box-shadow:none;color:var(--on-accent)}
+.nudge .pill-btn{background:var(--accent-btn);color:var(--on-accent)}
 @media (max-height:720px){
   .listen .art{max-height:20dvh}
   .listen .lt{font-size:28px;margin-top:16px}

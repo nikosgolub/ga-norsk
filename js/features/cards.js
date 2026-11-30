@@ -1,11 +1,11 @@
 // «Мои карточки» (R9): слова всех диалогов добавляются сами и лежат в папке своего диалога (первое вхождение).
 // Сгенерированные слова виртуальные (js/data/dialog-words.js); в state.cards.list хранятся только изменённые: {n, s: уровень 0–5, d: день повтора, known?, hid?}
 // и собственные слова человека (с r/ctx). Повторение — только слова начатых диалогов.
-import { state, update } from '../core/store.js?v=7b82fa1397';
-import { base } from './lookup.js?v=7b82fa1397';
-import { DIALOG_WORDS } from '../data/dialog-words.js?v=7b82fa1397';
-import { DIALOGS } from '../data/dialogs.js?v=7b82fa1397';
-import { dlgState, dlgTotal } from '../core/path.js?v=7b82fa1397';
+import { state, update } from '../core/store.js?v=c1f9da6b74';
+import { base } from './lookup.js?v=c1f9da6b74';
+import { DIALOG_WORDS } from '../data/dialog-words.js?v=c1f9da6b74';
+import { DIALOGS } from '../data/dialogs.js?v=c1f9da6b74';
+import { dlgState, dlgTotal } from '../core/path.js?v=c1f9da6b74';
 
 export const SRS_INT = [1, 3, 7, 14, 30];
 export const dnum = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
