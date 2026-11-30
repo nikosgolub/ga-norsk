@@ -15,7 +15,6 @@
   --glass-line:rgba(244,242,238,.10);
   --glass-w:rgba(31,31,36,.9);
   --bar:rgba(20,20,20,.94);
-  --scrim:rgba(20,20,20,.9);   /* над размытой обложкой: плотнее стекла, чтобы тёмная тема оставалась тёмной */
   --tint:rgba(244,242,238,.06);--tint-2:rgba(244,242,238,.12);
 
   /* --- Одинаковые в обеих темах --- */
@@ -51,6 +50,10 @@
   --glass-blur:blur(20px) saturate(140%);
 
   color-scheme:dark;
+  /* round 5 (dark theme, AD DARK.md): component tokens */
+  --glass-dock:rgba(31,31,36,.62);--glass-ctl:rgba(31,31,36,.66);--pill-fill:rgba(244,242,238,.10);--play-neutral:rgba(244,242,238,.14);
+  --scrim:rgba(20,20,20,.88);--dim:rgba(0,0,0,.55);--on-ink:#141414;--mini-bg:rgba(31,31,36,.86);--mini-sh:rgba(0,0,0,.6);
+  --dis-bg:#34333D;--dis-ink:#8C8A96;--hl:rgba(255,255,255,.08);--ring-track:#3B3950;--dock-sh:rgba(0,0,0,.5);
 }
 
 /* Светлая тема: Telegram colorScheme === 'light' */
@@ -65,9 +68,11 @@
   --glass-line:rgba(20,20,20,.08);
   --glass-w:rgba(255,255,255,.94);
   --bar:rgba(244,242,238,.94);
-  --scrim:rgba(244,242,238,.88);
   --tint:rgba(20,20,20,.05);--tint-2:rgba(20,20,20,.12);
   color-scheme:light;
+  --glass-dock:rgba(255,255,255,.58);--glass-ctl:rgba(255,255,255,.62);--pill-fill:rgba(20,20,20,.06);--play-neutral:rgba(20,20,20,.10);
+  --scrim:rgba(244,242,238,.80);--dim:rgba(20,20,20,.40);--on-ink:#FFFFFF;--mini-bg:rgba(255,255,255,.9);--mini-sh:rgba(0,0,0,.25);
+  --dis-bg:#DEDBE6;--dis-ink:#85818F;--hl:rgba(255,255,255,.7);--ring-track:#DEDBE6;--dock-sh:rgba(0,0,0,.16);
 }
 
 /* Весь норвежский текст: фразы, блоки, слово в заголовке */

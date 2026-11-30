@@ -50,7 +50,7 @@
 .pg-t{margin:var(--sp-2) 0 0}
 
 /* Mini-player */
-.mini{left:var(--sp-5);right:var(--sp-5);bottom:calc(12px + env(safe-area-inset-bottom));height:64px;background:var(--glass-w);border:1px solid var(--line);border-radius:var(--r-card);padding:0 var(--sp-2);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.mini{left:var(--sp-5);right:var(--sp-5);bottom:calc(12px + env(safe-area-inset-bottom));height:64px;background:var(--mini-bg);border:1px solid var(--line);border-radius:var(--r-card);padding:0 var(--sp-2);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 .mini-t{font-size:var(--fs-16);font-weight:700}
 .mini-pp{color:var(--ink)}
 #app.has-mini{padding-bottom:calc(var(--sp-8) + 76px + env(safe-area-inset-bottom))}
@@ -59,11 +59,11 @@
 
 /* Listen / Follow (C-06…C-10) */
 .dlg-top{padding:max(56px,calc(var(--tg-top,0px) + env(safe-area-inset-top))) var(--sp-5) 0;min-height:0;height:calc(44px + max(56px,calc(var(--tg-top,0px) + env(safe-area-inset-top))))}
-.theme-light .dlg-bg::after{background:rgba(244,242,238,.8)}
+.dlg-bg::after{background:var(--scrim)}
 .glass-btn{background:var(--glass-w);border:1px solid var(--line);color:var(--ink);font-weight:700}
 .glass-btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg{background:var(--glass-w);border:1px solid var(--line)}
-.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--on-ink)}
 .listen{padding:var(--sp-8) var(--sp-5) calc(var(--dock-h,160px) + var(--sp-2));gap:var(--sp-1);max-width:none}
 .listen .art{aspect-ratio:16/10;max-height:min(221px,30dvh);border-radius:var(--r-sheet);margin:0 0 var(--sp-4);width:100%;object-fit:cover}
 .listen .lt{font-size:var(--fs-28);font-weight:800;line-height:1.1}
@@ -98,7 +98,7 @@
 .kl-ear[aria-pressed=true] i::after{left:7px;top:3px}
 
 /* Word sheet (C-09) */
-.modal-bg{background:rgba(0,0,0,.4)}
+.modal-bg{background:var(--dim)}
 .modal-sheet{background:var(--surface);padding:var(--sp-6) var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom));gap:var(--sp-2)}
 .wcard-w{font-size:var(--fs-40);font-weight:800}
 .wcard-tr{font-size:var(--fs-20);font-weight:800;color:var(--ink)}

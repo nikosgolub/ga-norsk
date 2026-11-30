@@ -6,7 +6,7 @@ body{font-weight:400}
 .h1,.pg-t,.listen .lt{font-weight:600;letter-spacing:-.03em;line-height:1.05}
 .h1,.pg-t{font-size:32px}
 .btn{font-weight:600}
-.btn[disabled]{background:#DEDBE6;color:#85818F}
+.btn[disabled]{background:var(--dis-bg);color:var(--dis-ink)}
 .mut{font-weight:400}
 .streak,.hb.round,.mini,.import-note{border:0}
 .streak,.hb.round{background:var(--surface)}
@@ -24,15 +24,15 @@ body{font-weight:400}
 .ti.nx .tx b{font-size:22px;font-weight:600;letter-spacing:-.02em}
 .ti.done b{font-weight:600}
 .ccard .btn{margin-top:16px}
-.mini{left:var(--m);right:var(--m);box-shadow:0 0 16px -8px rgba(0,0,0,.25)}
+.mini{left:var(--m);right:var(--m);box-shadow:0 0 16px -8px var(--mini-sh)}
 .mini-t{font-weight:600}
 /* Dialog header: 3-column grid, switch exactly centered */
 .dlg-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:auto;padding:max(48px,calc(var(--tg-top,0px) + env(safe-area-inset-top))) var(--m) 0}
 .dlg-top .hb{justify-self:start}
 .top-slot{justify-self:end;width:44px;height:44px}
-.glass-btn,.seg{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:0}
+.glass-btn,.seg{background:var(--glass-ctl);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:0}
 .seg button{font-weight:600}
-.seg button[aria-selected=true]{color:#fff}
+.seg button[aria-selected=true]{color:var(--on-ink)}
 /* Listen */
 .listen{padding:var(--m) var(--m) calc(var(--dock-h,120px) + 16px);gap:0}
 .listen .art{aspect-ratio:16/10;max-height:none;border-radius:24px;margin:0;width:100%;object-fit:cover}
@@ -50,7 +50,7 @@ body{font-weight:400}
 .sh-row .sh-t{margin:0;font-size:14px;font-weight:400;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sh-t b{font-weight:600;color:var(--ink)}
 .tr-pill{height:36px;padding:0 16px;border-radius:18px;background:var(--bg);font-size:14px;font-weight:600;flex:none}
-.tr-pill.on{background:var(--ink);color:#fff}
+.tr-pill.on{background:var(--ink);color:var(--on-ink)}
 .tip{font-size:14px;color:var(--ink-2);margin-top:12px}
 #kh{margin-top:24px}
 .m-follow .sheet-end{height:140px}
@@ -58,14 +58,14 @@ body{font-weight:400}
 .kl-no{font-weight:700}
 /* One-row glass dock */
 .dlg > .dock{display:flex;align-items:center;gap:16px;height:120px;min-height:120px;padding:16px var(--m) 34px;border:0;border-radius:32px 32px 0 0;
-  background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
-  box-shadow:0 -6px 24px -8px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.7)}
-.pill-rate{height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:rgba(20,20,20,.06);font-size:14px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+  background:var(--glass-dock);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+  box-shadow:0 -6px 24px -8px var(--dock-sh),inset 0 1px 0 var(--hl)}
+.pill-rate{height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:var(--pill-fill);font-size:14px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
 .dmid{flex:1;min-width:0}
 .dmid .pl-track{margin:0}
 .dmid .tm-row{margin-top:6px}
 .play{width:64px;height:64px;flex:none}
-.play.ghost{background:var(--bg);border:0;box-shadow:none;color:var(--ink)}
+.play.ghost{background:var(--play-neutral);border:0;box-shadow:none;color:var(--ink)}
 @media (max-height:720px){
   .dlg > .dock{min-height:120px;height:120px;padding:12px var(--m) 20px}
   .listen .lt{font-size:28px;margin-top:16px}
@@ -106,3 +106,8 @@ i,em{font-style:normal}
 .seg button{min-height:44px;padding:0 20px;border-radius:22px}
 .listen .art{height:auto}
 .kl-back{left:var(--m);right:auto}
+.crow .lvl{gap:4px}
+.crow .lvl i{width:6px;height:6px}
+.crow .lvl i.on{background:var(--ring-day)}
+.ring72 circle:first-child,.lday circle:first-child{stroke:var(--ring-track)}
+.ring160 circle:first-child{stroke:var(--ring-track)}
