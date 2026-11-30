@@ -55,7 +55,7 @@ register('dialog', (app, { i, autoplay }) => {
           '<div class="dmid"><div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div><div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div></div>' +
           '<button class="play' + (neutral ? ' ghost' : '') + '" id="play" aria-label="' + L('Играть', 'Play') + '">' + (audio.paused ? PLAY : PAUSE) + '</button>' +
         '</div></div>';
-    const dock = app.querySelector('#dock'); app.querySelector('.dlg').style.setProperty('--dock-h', dock.offsetHeight + 'px');
+    const dock = app.querySelector('#dock'); app.querySelector('.dlg').style.setProperty('--dock-h', (dock.offsetHeight + parseFloat(getComputedStyle(dock).bottom || 0)) + 'px');   // card height + gap under it
     bind();
     if(mode === 'follow'){
       kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing,

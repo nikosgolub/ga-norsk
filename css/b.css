@@ -34,7 +34,7 @@ body{font-weight:400}
 .seg button{font-weight:600}
 .seg button[aria-selected=true]{color:var(--on-ink)}
 /* Listen */
-.listen{padding:var(--m) var(--m) calc(var(--dock-h,120px) + 16px);gap:0}
+.listen{padding:var(--m) var(--m) calc(var(--dock-h,160px) + 16px);gap:0}
 .listen .art{aspect-ratio:16/10;max-height:none;border-radius:24px;margin:0;width:100%;object-fit:cover}
 .listen .lt{font-size:32px;margin-top:24px}
 .listen .sub{font-size:16px;color:var(--ink-2);margin-top:8px}
@@ -53,21 +53,21 @@ body{font-weight:400}
 .tr-pill.on{background:var(--ink);color:var(--on-ink)}
 .tip{font-size:14px;color:var(--ink-2);margin-top:12px}
 #kh{margin-top:24px}
-.m-follow .sheet-end{height:140px}
+.m-follow .sheet-end{height:calc(var(--dock-h,160px) + 40px)}   /* ≈200: the last line clears the floating card */
 .chips-link{margin-top:8px}
 .kl-no{font-weight:700}
 /* One-row glass dock */
-.dlg > .dock{display:flex;align-items:center;gap:16px;height:120px;min-height:120px;padding:16px var(--m) 34px;border:0;border-radius:32px 32px 0 0;
+.dlg > .dock{display:flex;align-items:center;gap:16px;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 12px);height:132px;min-height:132px;padding:20px;border:0;border-radius:36px;
   background:var(--glass-dock);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
-  box-shadow:0 -6px 24px -8px var(--dock-sh),inset 0 1px 0 var(--hl)}
-.pill-rate{height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:var(--pill-fill);font-size:14px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+  box-shadow:0 14px 36px -10px var(--dock-sh),inset 0 1px 0 var(--hl)}
+.pill-rate{height:48px;min-width:48px;padding:0 16px;border-radius:24px;background:var(--pill-fill);font-size:14px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
 .dmid{flex:1;min-width:0}
 .dmid .pl-track{margin:0}
 .dmid .tm-row{margin-top:6px}
-.play{width:64px;height:64px;flex:none}
+.play{width:76px;height:76px;flex:none}
 .play.ghost{background:var(--play-neutral);border:0;box-shadow:none;color:var(--ink)}
 @media (max-height:720px){
-  .dlg > .dock{min-height:120px;height:120px;padding:12px var(--m) 20px}
+  .listen .art{max-height:20dvh}
   .listen .lt{font-size:28px;margin-top:16px}
 }
 /* Cards, review, onboarding, sheets */
