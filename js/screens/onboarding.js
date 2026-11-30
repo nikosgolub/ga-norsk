@@ -1,7 +1,7 @@
 // Онбординг «Как это работает» — 4 экрана (тексты утверждены владельцем 28.11, пока только русский).
-import { register, back } from '../core/router.js?v=24a02b0df1';
-import { update } from '../core/store.js?v=24a02b0df1';
-import { DAY_GOAL_SEC } from '../core/path.js?v=24a02b0df1';
+import { register, back } from '../core/router.js?v=e940e0df2e';
+import { update } from '../core/store.js?v=e940e0df2e';
+import { DAY_GOAL_SEC } from '../core/path.js?v=e940e0df2e';
 
 const SLIDES = [
   { img: 'img/onboarding-3.webp', h: 'Язык учат ушами и ртом', p: 'Как с велосипедом: правила не помогают, помогает практика. Уши учатся различать звуки, речь — произносить. Это метод Николая Замяткина: сначала очень много слушать, потом очень громко проговаривать.' },
@@ -32,6 +32,7 @@ register('onboarding', app => {
     app.querySelector('#next').onclick = () => { if(last){ done(); back(); } else { i++; draw(); } };
     const sk = app.querySelector('#skip'); if(sk) sk.onclick = () => { done(); back(); };
   };
+  document.documentElement.classList.add('is-ob');
   draw();
-  return done;     // выход любым способом (в т.ч. кнопка «Назад» Telegram) считается просмотром
+  return () => { document.documentElement.classList.remove('is-ob'); done(); };     // выход любым способом (в т.ч. кнопка «Назад» Telegram) считается просмотром
 });
