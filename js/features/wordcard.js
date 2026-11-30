@@ -1,11 +1,11 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=c1f9da6b74';
-import { state } from '../core/store.js?v=c1f9da6b74';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=c1f9da6b74';
-import * as cards from './cards.js?v=c1f9da6b74';
-import { aiAsk } from './ai.js?v=c1f9da6b74';
-import { buzz } from '../core/tg.js?v=c1f9da6b74';
-import { dismissToast } from './toast.js?v=c1f9da6b74';
+import { L, } from '../core/i18n.js?v=ea12f0db4c';
+import { state } from '../core/store.js?v=ea12f0db4c';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=ea12f0db4c';
+import * as cards from './cards.js?v=ea12f0db4c';
+import { aiAsk } from './ai.js?v=ea12f0db4c';
+import { buzz } from '../core/tg.js?v=ea12f0db4c';
+import { dismissToast } from './toast.js?v=ea12f0db4c';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null;
@@ -36,7 +36,7 @@ export function openWordCard(word, lineText, onClose){
   let c = hit
     ? { n: hit.e.n, r: state.lang === 'en' ? (hit.e.en || hit.e.r) : hit.e.r, word: (base(hit.e.n).indexOf(' ') >= 0 && kind(hit.e.n) === 'o') ? hit.e.n : tok, form: hit.kind === 'form', name: !!hit.e.name }
     : { n: tok, r: '', word: tok, form: false, unknown: true };
-  let seq = 0, justAdded = false;
+  let seq = 0;
   const draw = () => {
     const have = c.r && cards.isIn(c.n), known = !!c.r && cards.isKnownWord(c.n);
     const sh = openSheet(
@@ -44,11 +44,9 @@ export function openWordCard(word, lineText, onClose){
       (c.unknown ? '<div class="wcard-base" id="wc-tr">' + L('Этого слова нет в словаре курса', 'This word is not in the course vocabulary') + '</div>'
                  : '<div class="wcard-tr" id="wc-tr">' + esc(c.r) + '</div>') +
       (c.form && c.n !== c.word ? '<div class="wcard-base">' + L('Начальная форма: ', 'Base form: ') + '<b lang="nb">' + esc(c.n) + '</b></div>' : '') +
-      (known ? '<div class="saved-row"><b>✓ ' + L('Знаю', 'Known') + '</b></div>' : have ? '<div class="saved-row"><b>✓ ' + L('В карточках', 'In My Cards') + '</b>' + (justAdded ? '<button class="link" id="wc-undo">' + L('Отменить', 'Undo') + '</button>' : '') + '</div>' : c.name ? '' : c.r ? '<button class="btn" id="wc-add">' + L('В карточки', 'Add to My Cards') + '</button><button class="btn neutral" id="wc-known">' + L('Уже знаю это слово', 'I already know this word') + '</button>'
+      (known ? '<div class="saved-row"><b>✓ ' + L('Знаю', 'Known') + '</b></div>' : have ? '<div class="saved-row"><b>✓ ' + L('В карточках', 'In My Cards') + '</b></div>' : c.name ? '' : c.r ? '<button class="btn" id="wc-known">' + L('Уже знаю это слово', 'I already know this word') + '</button>'
                        : '<button class="btn" id="wc-ai">' + L('Узнать перевод', 'Get translation') + '</button>'));
-    const a = sh.querySelector('#wc-add'); if(a) a.onclick = () => { if(cards.add(c.n, c.r, lineText)){ buzz('ok'); justAdded = true; } draw(); };
     const kw = sh.querySelector('#wc-known'); if(kw) kw.onclick = () => { cards.addKnownWord(c.n); buzz('ok'); closeSheet(); };
-    const u = sh.querySelector('#wc-undo'); if(u) u.onclick = () => { cards.removeByName(c.n); justAdded = false; draw(); };
     const q = sh.querySelector('#wc-ai'); if(q) q.onclick = () => ask(sh);
   };
   const ask = async sh => {

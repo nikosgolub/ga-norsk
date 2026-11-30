@@ -1,5 +1,5 @@
 // Вызов ИИ через Cloudflare Worker (ключ хранится на сервере). Протокол как в старом приложении: POST {prompt, json} → {text}.
-import { L } from '../core/i18n.js?v=c1f9da6b74';
+import { L } from '../core/i18n.js?v=ea12f0db4c';
 export const AI_URL = 'https://ro-ai.nikosgolub.workers.dev';
 const err = reason => L(
   { quota: 'Дневной лимит запросов к ИИ исчерпан. Попробуй завтра.', net: 'Нет связи с ИИ. Проверь интернет.', other: 'ИИ сейчас не отвечает. Попробуй позже.' }[reason] || 'ИИ сейчас не отвечает. Попробуй позже.',

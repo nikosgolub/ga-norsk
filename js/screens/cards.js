@@ -1,15 +1,15 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=c1f9da6b74';
-import { L, wordsN } from '../core/i18n.js?v=c1f9da6b74';
-import * as cards from '../features/cards.js?v=c1f9da6b74';
-import { buzz } from '../core/tg.js?v=c1f9da6b74';
-import { toast } from '../features/toast.js?v=c1f9da6b74';
-import { update } from '../core/store.js?v=c1f9da6b74';
-import { DIALOGS } from '../data/dialogs.js?v=c1f9da6b74';
-import { cover } from '../data/covers.js?v=c1f9da6b74';
-import { nbTitle } from './path.js?v=c1f9da6b74';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=c1f9da6b74';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=c1f9da6b74';
+import { register, go, back, rerender } from '../core/router.js?v=ea12f0db4c';
+import { L, wordsN } from '../core/i18n.js?v=ea12f0db4c';
+import * as cards from '../features/cards.js?v=ea12f0db4c';
+import { buzz } from '../core/tg.js?v=ea12f0db4c';
+import { toast } from '../features/toast.js?v=ea12f0db4c';
+import { update } from '../core/store.js?v=ea12f0db4c';
+import { DIALOGS } from '../data/dialogs.js?v=ea12f0db4c';
+import { cover } from '../data/covers.js?v=ea12f0db4c';
+import { nbTitle } from './path.js?v=ea12f0db4c';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=ea12f0db4c';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=ea12f0db4c';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -27,7 +27,6 @@ const meta = st => wN(st.total) + (st.due ? ' · ' + L(st.due + ' к повто�
 register('cards', app => {
   const all = cards.words().filter(w => cards.started(w.dlg)), dueN = cards.due().length;   // R9 owner decision: not-started dialogs stay hidden
   const folders = DIALOGS.map((d, i) => ({ d, i, st: cards.dialogStats(i), on: cards.started(i) })).filter(f => f.st.total);
-  const mine = all.filter(w => w.dlg === -1);
   const row = f => f.on
     ? '<button class="crow fold" data-f="' + f.i + '"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b"><b lang="nb">' + nbTitle(f.d) + '</b><span>' + meta(f.st) + '</span></span><span class="chev">' + CHEV + '</span></button>'
     : '<div class="crow fold soon" aria-disabled="true"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b"><b lang="nb">' + nbTitle(f.d) + '</b><span>' + wN(f.st.total) + ' · ' + L('откроется позже', 'opens later') + '</span></span></div>';
@@ -35,8 +34,7 @@ register('cards', app => {
   app.innerHTML =
     '<h1 class="h1 pg-t">' + L('Мои карточки', 'My Cards') + '</h1><p class="mut pg-s">' + wN(all.length) + L(' доступно', ' available') + (dueN ? ' · ' + L(dueN + ' к повтору', dueN + ' due') : '') + '</p>' +
     (dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
-    (on.length || mine.length ? '<h2 class="sh2">' + L('Изучаю', 'Learning') + '</h2><div class="clist">' + on.map(row).join('') +
-      (mine.length ? '<button class="crow fold" data-f="-1"><span class="ctx-b"><b>' + L('Мои слова', 'My words') + '</b><span>' + wN(mine.length) + '</span></span><span class="chev">' + CHEV + '</span></button>' : '') + '</div>'
+    (on.length ? '<h2 class="sh2">' + L('Изучаю', 'Learning') + '</h2><div class="clist">' + on.map(row).join('') + '</div>'
       : '<div class="empty"><img src="img/s/S-empty-words.webp" alt="" width="240" height="180"><p class="empty-t">' + L('Начни первый диалог — его слова появятся здесь сами', 'Start the first dialogue — its words will appear here') + '</p></div>') +
     (soon.length ? '<h2 class="sh2">' + L('Впереди', 'Ahead') + '</h2><div class="clist">' + soon.map(row).join('') + '</div>' : '');
   const rev = app.querySelector('#rev'); if(rev) rev.onclick = () => go('review', {});
@@ -46,12 +44,12 @@ register('cards', app => {
 
 // One dialog's words: Изучаю / Знаю switch, review of this dialog only
 register('cdlg', (app, { i }) => {
-  const d = DIALOGS[i], mineF = i < 0, st = cards.dialogStats(i), all = cards.forDialog(i);
+  const d = DIALOGS[i], st = cards.dialogStats(i), all = cards.forDialog(i);
   const learn = cards.learning(all), knownL = cards.knownCards(all), dueN = cards.due(i).length;
   const shown = tab === 'known' ? knownL : learn;
   app.innerHTML =
     '<div class="top cd-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button></div>' +
-    '<h1 class="h1 pg-t cd-t"' + (mineF ? '' : ' lang="nb"') + '>' + (mineF ? L('Мои слова', 'My words') : nbTitle(d)) + '</h1><p class="mut pg-s">' + meta(st) + '</p>' +
+    '<h1 class="h1 pg-t cd-t"' + ' lang="nb"' + '>' + nbTitle(d) + '</h1><p class="mut pg-s">' + meta(st) + '</p>' +
     '<div class="cseg" role="tablist"><button role="tab" data-t="learn" aria-selected="' + (tab === 'learn') + '">' + L('Изучаю · ', 'Learning · ') + learn.length + '</button><button role="tab" data-t="known" aria-selected="' + (tab === 'known') + '">' + L('Знаю · ', 'Known · ') + knownL.length + '</button></div>' +
     (tab === 'learn' && dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
     (shown.length ? '' : '<p class="mut" style="margin-top:var(--sp-5)">' + (tab === 'known' ? L('Здесь будут слова, которые ты уже знаешь', 'Words you already know will appear here') : L('Все слова диалога отмечены как знакомые', 'Every word of this dialogue is marked as known')) + '</p>') +

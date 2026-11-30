@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=c1f9da6b74';
-import { cover } from '../data/covers.js?v=c1f9da6b74';
-import { register, back, go } from '../core/router.js?v=c1f9da6b74';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=c1f9da6b74';
-import { state, update } from '../core/store.js?v=c1f9da6b74';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=c1f9da6b74';
-import * as P from '../core/player.js?v=c1f9da6b74';
-import { karaoke } from '../features/karaoke.js?v=c1f9da6b74';
-import { buzz, swipes } from '../core/tg.js?v=c1f9da6b74';
-import { openWordCard, closeSheet } from '../features/wordcard.js?v=c1f9da6b74';
-import { toast } from '../features/toast.js?v=c1f9da6b74';
-import { BUILD } from '../core/build.js?v=c1f9da6b74';
-import { nbTitle, ruTitle } from './path.js?v=c1f9da6b74';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=c1f9da6b74';
-import { number, fracCur, blockLen } from '../core/blocks.js?v=c1f9da6b74';
+import { DIALOGS } from '../data/dialogs.js?v=ea12f0db4c';
+import { cover } from '../data/covers.js?v=ea12f0db4c';
+import { register, back, go } from '../core/router.js?v=ea12f0db4c';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=ea12f0db4c';
+import { state, update } from '../core/store.js?v=ea12f0db4c';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=ea12f0db4c';
+import * as P from '../core/player.js?v=ea12f0db4c';
+import { karaoke } from '../features/karaoke.js?v=ea12f0db4c';
+import { buzz, swipes } from '../core/tg.js?v=ea12f0db4c';
+import { openWordCard, closeSheet } from '../features/wordcard.js?v=ea12f0db4c';
+import { toast } from '../features/toast.js?v=ea12f0db4c';
+import { BUILD } from '../core/build.js?v=ea12f0db4c';
+import { nbTitle, ruTitle } from './path.js?v=ea12f0db4c';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=ea12f0db4c';
+import { number, fracCur, blockLen } from '../core/blocks.js?v=ea12f0db4c';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
