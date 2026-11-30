@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=967e72747e';
-import { cover } from '../data/covers.js?v=967e72747e';
-import { register, back, go } from '../core/router.js?v=967e72747e';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=967e72747e';
-import { state, update } from '../core/store.js?v=967e72747e';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=967e72747e';
-import * as P from '../core/player.js?v=967e72747e';
-import { karaoke } from '../features/karaoke.js?v=967e72747e';
-import { buzz, swipes } from '../core/tg.js?v=967e72747e';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=967e72747e';
-import { toast } from '../features/toast.js?v=967e72747e';
-import { BUILD } from '../core/build.js?v=967e72747e';
-import { nbTitle, ruTitle } from './path.js?v=967e72747e';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=967e72747e';
-import { number, remaining, blockLen } from '../core/blocks.js?v=967e72747e';
+import { DIALOGS } from '../data/dialogs.js?v=de06836192';
+import { cover } from '../data/covers.js?v=de06836192';
+import { register, back, go } from '../core/router.js?v=de06836192';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=de06836192';
+import { state, update } from '../core/store.js?v=de06836192';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=de06836192';
+import * as P from '../core/player.js?v=de06836192';
+import { karaoke } from '../features/karaoke.js?v=de06836192';
+import { buzz, swipes } from '../core/tg.js?v=de06836192';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=de06836192';
+import { toast } from '../features/toast.js?v=de06836192';
+import { BUILD } from '../core/build.js?v=de06836192';
+import { nbTitle, ruTitle } from './path.js?v=de06836192';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=de06836192';
+import { number, remaining, blockLen } from '../core/blocks.js?v=de06836192';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -82,7 +82,7 @@ register('dialog', (app, { i, autoplay }) => {
   function followBody(){
     const st = dlgState(d.id);
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
-    const hint = (state.followOpens || 0) <= 3 && st.sec.f < 600 ? '<p class="tip">' + L('Нажми на слово — карточка, на строку — перемотка.', 'Tap a word for a card, a line to seek.') + '</p>' : '';
+    const hint = '';                                           // the «tap a word / a line» tip is gone (owner 30.11)
     const next = DIALOGS[i + 1];
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
       '<div class="sh-row"><p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' +

@@ -59,14 +59,14 @@ body{font-weight:400}
 .mastered .chips-link{margin-top:16px;min-height:44px;color:var(--ink);font-size:14px;font-weight:600;text-align:left}
 .kl-no{font-weight:700}
 /* One-row glass dock */
-.dlg > .dock{display:flex;align-items:center;gap:16px;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 12px);height:132px;min-height:132px;padding:20px;border:0;border-radius:36px;
+.dlg > .dock{display:flex;align-items:center;gap:16px;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 19px);height:118px;min-height:118px;padding:0 20px;border:0;border-radius:30px;
   background:var(--glass-dock);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
   box-shadow:0 14px 36px -10px var(--dock-sh),inset 0 1px 0 var(--hl)}
 .pill-rate{height:48px;min-width:48px;padding:0 16px;border-radius:24px;background:var(--pill-fill);font-size:14px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
 .dmid{flex:1;min-width:0}
 .dmid .pl-track{margin:0}
 .dmid .tm-row{margin-top:6px}
-.play{width:76px;height:76px;flex:none}
+.play{width:72px;height:72px;flex:none}
 .play,.play.ghost{background:var(--accent-btn);border:0;box-shadow:none;color:var(--on-accent)}
 .nudge .pill-btn{background:var(--accent-btn);color:var(--on-accent)}
 @media (max-height:720px){
@@ -121,7 +121,7 @@ i,em{font-style:normal}
 .tg-native .dlg-top .top-slot{grid-column:3}
 .tg-native .top:not(:has(> :not(#bk))){display:none}
 /* R6: end of Follow — next dialogue plate */
-.mastered{margin:32px calc(var(--m) * -1) 0;padding:24px var(--m) 184px;background:var(--bg);border-radius:0}   /* full-width band; 184 = player 132 + 28 + 24, the band runs behind the floating player */
+.mastered{margin:32px calc(var(--m) * -1) 0;padding:24px var(--m) 177px;background:var(--bg);border-radius:0}   /* full-width band; 177 = player 118 + 35 + 24, the band runs behind the floating player */
 .m-lab{font-size:14px;font-weight:600;color:var(--ink)}
 .m-plate{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px;background:var(--surface);border-radius:24px;text-align:left}
 
