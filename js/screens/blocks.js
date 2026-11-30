@@ -1,16 +1,16 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { DIALOGS } from '../data/dialogs.js?v=bf1b2c32c0';
-import { cover } from '../data/covers.js?v=bf1b2c32c0';
-import { L } from '../core/i18n.js?v=bf1b2c32c0';
-import { state, update, subscribe } from '../core/store.js?v=bf1b2c32c0';
-import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=bf1b2c32c0';
-import { currentIndex } from '../core/path.js?v=bf1b2c32c0';
-import { GA_LOGO } from '../core/logo.js?v=bf1b2c32c0';
-import { register, go, goRoot } from '../core/router.js?v=bf1b2c32c0';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=bf1b2c32c0';
-import * as P from '../core/player.js?v=bf1b2c32c0';
-import { nbTitle } from './path.js?v=bf1b2c32c0';
-import { buzz } from '../core/tg.js?v=bf1b2c32c0';
+import { DIALOGS } from '../data/dialogs.js?v=708fb5b4fd';
+import { cover } from '../data/covers.js?v=708fb5b4fd';
+import { L } from '../core/i18n.js?v=708fb5b4fd';
+import { state, update, subscribe } from '../core/store.js?v=708fb5b4fd';
+import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=708fb5b4fd';
+import { currentIndex } from '../core/path.js?v=708fb5b4fd';
+import { GA_LOGO } from '../core/logo.js?v=708fb5b4fd';
+import { register, go, goRoot } from '../core/router.js?v=708fb5b4fd';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=708fb5b4fd';
+import * as P from '../core/player.js?v=708fb5b4fd';
+import { nbTitle } from './path.js?v=708fb5b4fd';
+import { buzz } from '../core/tg.js?v=708fb5b4fd';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок ', 'Block ') + n + L(' из ', ' of ') + BLOCKS_PER_DAY : L('Блок ', 'Block ') + n);
 
