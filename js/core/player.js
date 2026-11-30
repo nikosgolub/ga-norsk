@@ -36,7 +36,7 @@ export function unload(){
   old.clock.dispose(); old.audio.pause(); old.audio.removeAttribute('src'); old.audio.load(); old.off();
   notify();
 }
-export function setMode(m){ if(!P || P.mode === m) return; P.clock.flush(); P.mode = m; }
+export function setMode(m){ if(!P || P.mode === m) return; P.clock.flush(); P.mode = m; notify(); }
 export const toggle = () => { if(P) P.audio.paused ? P.audio.play().catch(() => {}) : P.audio.pause(); };
 export const pending = () => (P ? P.clock.pending() : 0);
 export const liveDaySec = () => daySec() + pending();

@@ -132,3 +132,8 @@ button.crow{width:100%;text-align:left;border:0;font:inherit;color:inherit}
 .crow.kn .ctx-b b{color:var(--ink-2)}
 .btn.neutral{background:var(--bg);color:var(--ink)}
 .modal-sheet > .btn.neutral{margin-top:12px}
+
+/* mini-player: two-line text block (FIXES-R6 item 4) */
+.mini-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mini-tx small{font-size:12px;font-weight:400;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-tx .mini-t{flex:none;font-family:var(--f-no);font-size:16px;font-weight:600;line-height:1.2}
