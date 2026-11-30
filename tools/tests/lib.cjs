@@ -1,0 +1,23 @@
+// Shared helpers. Needs: static server on :8765 serving the code folder; PW = path to a playwright-core install; CHROME = Chrome binary.
+const PW = process.env.PW || '/private/tmp/claude-501/-Users-nikolajgolub-AI-Agents-Tech-Lead/acf691fa-74e6-5c95-ad67-e702817a2daa/scratchpad/pw/node_modules/playwright-core';
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const { chromium } = require(PW);
+const URL = process.env.APP_URL || 'http://localhost:8765/';
+const dk = (o = 0) => { const d = new Date(); d.setDate(d.getDate() + o); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const base = () => ({ v: 1, imported: true, onboarded: true, knownWords: [], cards: { list: [], sets: [] }, days: {}, path: {}, hours: {}, months: {} });
+const SIZES = [[393, 852], [375, 667]], SCHEMES = ['light', 'dark'];
+async function run(name, fn){
+  const b = await chromium.launch({ executablePath: CHROME, args: ['--autoplay-policy=no-user-gesture-required'] });
+  const errs = []; let bad = 0;
+  const ok = (n, c) => { if(!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
+  const page = async (state, { w = 393, h = 852, scheme = 'light', init } = {}) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, deviceScaleFactor: 2 });
+    const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
+    if(init) await p.addInitScript(init, state); else await p.addInitScript(s => { if(s && !localStorage.getItem('ga2_state')) localStorage.setItem('ga2_state', JSON.stringify(s)); }, state);
+    await p.goto(URL); return [ctx, p];
+  };
+  try{ await fn({ b, ok, page, errs }); }catch(e){ bad++; console.log('FAIL ' + name + ' threw: ' + String(e).split('\n')[0]); }
+  ok(name + ': no page errors', !errs.length); if(errs.length) console.log(errs.join('\n'));
+  await b.close(); process.exit(bad ? 1 : 0);
+}
+module.exports = { run, dk, base, SIZES, SCHEMES };

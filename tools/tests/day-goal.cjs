@@ -1,4 +1,4 @@
-const { chromium } = require('./pw/node_modules/playwright-core');
+const { chromium } = require(process.env.PW || '/private/tmp/claude-501/-Users-nikolajgolub-AI-Agents-Tech-Lead/acf691fa-74e6-5c95-ad67-e702817a2daa/scratchpad/pw/node_modules/playwright-core');
 (async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});const errs=[];let bad=0;const ok=(n,c)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
 const dk=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const mk=(sec,bl)=>({v:1,imported:true,onboarded:true,knownWords:[],cards:{list:[],sets:[]},days:{[dk()]:{l:sec,f:0,s:0}},path:{'01nor':{stage:'listen',sec:{l:sec,f:0,s:0},heard:[],rec:{}}},blocks:Object.assign({day:dk(),done:0,cur:0,breakUntil:0,breakLong:false,pendingEnd:false,skips:0},bl||{})});

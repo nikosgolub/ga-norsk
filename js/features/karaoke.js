@@ -10,7 +10,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     const m = /^([^:]{1,24}):\s*(.*)$/.exec(l.no);
     const words = timing && timing.l[k] && timing.l[k].w.length ? timing.l[k].w.map(w => w[0]) : (m ? m[2] : l.no).split(/\s+/);
     return '<div class="kl" data-k="' + k + '"><div class="kl-body">' + (m ? '<span class="kl-who s' + spk[m[1]] + '">' + esc(m[1]) + '</span>' : '') +
-      '<p class="kl-no" lang="nb">' + words.map((w, j) => '<span class="kw" data-j="' + j + '">' + esc(w) + '</span>').join(' ') + '</p>' +
+      '<p class="kl-no" lang="nb"><span class="kln">' + words.map((w, j) => '<span class="kw" data-j="' + j + '">' + esc(w) + '</span>').join(' ') + '</span></p>' +
       '<p class="kl-tr">' + esc(l.tr || '') + '</p></div>' +
       (onHeard ? '<button class="kl-ear" data-ear="' + k + '" aria-pressed="' + heard.includes(k) + '" aria-label="Слышу эту реплику целиком"><i></i></button>' : '') + '</div>';
   }).join('');
@@ -112,7 +112,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
       const ws = timing.l[cur].w; let tot = 0, got = 0;
       for(let j = 0; j < ws.length; j++){ const L2 = ws[j][0].length, [, a2, b2] = ws[j]; tot += L2; if(t >= b2) got += L2; else if(t >= a2) got += L2 * (t - a2) / Math.max(0.05, b2 - a2); }
       const kk = tot ? Math.min(100, got / tot * 100).toFixed(1) + '%' : '0%';
-      const nn = els[cur].querySelector('.kl-no'); if(nn && nn.dataset.k !== kk){ nn.dataset.k = kk; nn.style.setProperty('--k', kk); }
+      const nn = els[cur].querySelector('.kln'); if(nn && nn.dataset.k !== kk){ nn.dataset.k = kk; nn.style.setProperty('--k', kk); }
     }
     raf = requestAnimationFrame(frame);
   }

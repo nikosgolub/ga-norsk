@@ -1,5 +1,5 @@
 // Follow focus mode V2 check. Run: node fx.js (static server on :8765 serving the code folder; playwright-core installed next to it)
-const { chromium } = require('./pw/node_modules/playwright-core');
+const { chromium } = require(process.env.PW || '/private/tmp/claude-501/-Users-nikolajgolub-AI-Agents-Tech-Lead/acf691fa-74e6-5c95-ad67-e702817a2daa/scratchpad/pw/node_modules/playwright-core');
 (async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required']});const errs=[];const ok=(n,c)=>console.log((c?'PASS ':'FAIL ')+n);
 const st={v:1,imported:true,onboarded:true,knownWords:[],cards:{list:[],sets:[]},days:{},path:{'01nor':{stage:'follow',sec:{l:900,f:100,s:0},heard:[],rec:{}}}};
 for(const sc of ['light','dark'])for(const [w,h] of [[393,852],[375,667]]){const T=sc+' '+w;const ctx=await b.newContext({viewport:{width:w,height:h},colorScheme:sc,deviceScaleFactor:2});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
@@ -7,7 +7,7 @@ await p.addInitScript(s=>{if(!localStorage.getItem('ga2_state'))localStorage.set
 await p.goto('http://localhost:8765/');await p.waitForSelector('#go');await p.click('#go');await p.waitForSelector('#kh .kl');await p.waitForTimeout(300);
 ok(T+': focus is ON by default',await p.evaluate(()=>document.querySelector('#kh').classList.contains('focus')));
 await p.waitForSelector('#kh .kl.on',{state:'attached',timeout:15000});await p.waitForTimeout(1500);
-const r=await p.evaluate(()=>{const ls=[...document.querySelectorAll('#kh .kl')],cur=ls.findIndex(l=>l.classList.contains('on'));return {cur,fil:ls.map(l=>getComputedStyle(l).filter),fs:ls.map(l=>getComputedStyle(l.querySelector('.kl-no')).fontSize),tr:ls.map(l=>getComputedStyle(l.querySelector('.kl-tr')).display),k:ls[cur]&&ls[cur].querySelector('.kl-no').style.getPropertyValue('--k'),top:ls[cur]&&Math.round(ls[cur].getBoundingClientRect().top-document.querySelector('#sc').getBoundingClientRect().top)};});
+const r=await p.evaluate(()=>{const ls=[...document.querySelectorAll('#kh .kl')],cur=ls.findIndex(l=>l.classList.contains('on'));return {cur,fil:ls.map(l=>getComputedStyle(l).filter),fs:ls.map(l=>getComputedStyle(l.querySelector('.kl-no')).fontSize),tr:ls.map(l=>getComputedStyle(l.querySelector('.kl-tr')).display),k:ls[cur]&&ls[cur].querySelector('.kln').style.getPropertyValue('--k'),top:ls[cur]&&Math.round(ls[cur].getBoundingClientRect().top-document.querySelector('#sc').getBoundingClientRect().top)};});
 console.log(T,JSON.stringify({cur:r.cur,fil:r.fil.slice(0,4),fs:r.fs.slice(0,3),k:r.k,top:r.top}));
 ok(T+': V2: current sharp, all others blur(4.5px), every line 33px, no translation by itself, sweep --k set', r.cur>=0&&r.fil[r.cur]==='none'&&r.fil.filter((f,i)=>i!==r.cur).every(f=>f==='blur(4.5px)')&&r.fs.every(f=>f==='33px')&&r.tr.every(x=>x==='none')&&r.k);
 await p.screenshot({path:`fx-${sc}-${w}.png`});

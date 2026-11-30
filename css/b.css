@@ -300,7 +300,10 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 .focus .kl{margin-bottom:34px;padding:0;transition:filter .6s ease}
 .focus .kl-no{font-family:var(--f-no);font-weight:700;font-size:33px;line-height:38px;letter-spacing:-.01em;color:var(--ink-3);color:color-mix(in srgb,var(--ink) 42%,transparent);transition:color .6s ease}
 .focus .kl.fxb{filter:blur(4.5px);will-change:filter}
-.focus .kl.on .kl-no{--k:0%;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,var(--ink) var(--k),color-mix(in srgb,var(--ink) 50%,transparent) calc(var(--k) + 6%));-webkit-background-clip:text;background-clip:text;transition:none}
+/* the sweep runs on an INLINE wrapper: with box-decoration-break:slice the gradient is laid out over the lines as one continuous strip,
+   so a wrapped line fills the first row first and then the second (on the block <p> every row filled at the same time) */
+.focus .kl.on .kl-no{transition:none}
+.focus .kl.on .kln{--k:0%;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(90deg,var(--ink) var(--k),color-mix(in srgb,var(--ink) 50%,transparent) calc(var(--k) + 6%));-webkit-background-clip:text;background-clip:text;-webkit-box-decoration-break:slice;box-decoration-break:slice}
 .focus .kl.on .kw,.focus .kl.on .kw.now,.focus .kl.on .kw.done{background:none;color:inherit;-webkit-text-fill-color:transparent;transition:none}
 .focus .kl .kl-tr{display:none}
 .focus .kl.on .kl-tr{display:block;font-size:16px;line-height:22px;margin-top:10px;color:var(--ink-2)}
