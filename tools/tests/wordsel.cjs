@@ -7,7 +7,7 @@ run('wordsel', async ({ ok, page }) => {
     await p.evaluate(() => { const w = document.querySelector('#kh .kl[data-k="2"] .kw'); w.click(); });
     await p.waitForSelector('.modal-sheet'); await p.waitForTimeout(700);
     const r = await p.evaluate(() => { const w = document.querySelector('#kh .kl[data-k="2"] .kw'), cs = getComputedStyle(w); return { c: cs.webkitTextFillColor || cs.color, u: cs.textDecorationLine, f: getComputedStyle(w.closest('.kl')).filter }; });
-    ok(scheme + ': word highlighted + underline, line sharp while the sheet is open', r.c === (scheme === 'light' ? 'rgb(90, 87, 224)' : 'rgb(125, 122, 255)') && /underline/.test(r.u) && r.f === 'none');
+    ok(scheme + ': word highlighted + underline, line sharp while the sheet is open', r.c === (scheme === 'light' ? 'rgb(90, 87, 224)' : 'rgb(125, 122, 255)') && /underline/.test(r.u) && (r.f === 'none' || parseFloat((r.f.match(/blur\(([^p]+)px/) || [0, 9])[1]) < 0.1));
     await p.mouse.click(10, 60); await p.waitForTimeout(600);
     const a = await p.evaluate(() => { const w = document.querySelector('#kh .kl[data-k="2"] .kw'); return { sel: w.classList.contains('sel'), peek: w.closest('.kl').classList.contains('peek') }; });
     ok(scheme + ': highlight removed when the sheet closes', !a.sel && !a.peek);

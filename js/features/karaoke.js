@@ -37,13 +37,15 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
   applyFocus();
   // Only a real finger / wheel counts as the user's scroll. (Before, the auto-scroll's own late 'scroll' events were taken for the user:
   // auto-follow paused for 3 s after every line change and focus flashed to «all sharp» — the list lagged two lines behind.)
-  let touching = false, lastTouchEnd = 0;
+  let touching = false, lastTouchEnd = 0, autoUntil = 0;
   const userScroll = () => { userScrollUntil = performance.now() + 3000; cancelAnimationFrame(tween); };
   scroller.addEventListener('touchstart', () => { touching = true; userScroll(); }, { passive: true });
   scroller.addEventListener('touchmove', userScroll, { passive: true });
-  scroller.addEventListener('touchend', () => { touching = false; lastTouchEnd = performance.now(); userScroll(); }, { passive: true });
+  const release = () => { touching = false; lastTouchEnd = performance.now(); userScroll(); };
+  scroller.addEventListener('touchend', release, { passive: true });
+  scroller.addEventListener('touchcancel', release, { passive: true });
   scroller.addEventListener('wheel', userScroll, { passive: true });
-  scroller.addEventListener('scroll', () => { if(touching || performance.now() - lastTouchEnd < 1200) userScroll(); }, { passive: true });   // iOS momentum after the finger
+  scroller.addEventListener('scroll', () => { const now = performance.now(); if(now >= autoUntil && (touching || now - lastTouchEnd < 1200)) userScroll(); }, { passive: true });   // iOS momentum after the finger
 
   let tween = 0;
   function scrollEase(target){                              // 700 ms, ease-out close to cubic-bezier(.3,.7,.2,1)
@@ -58,6 +60,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
   }
   function center(smooth){
     const el = els[cur]; if(!el) return;
+    autoUntil = performance.now() + 900;                       // our own scroll events are never the user's
     const target = Math.max(0, el.offsetTop - scroller.clientHeight * (focus ? 0.2 : 0.3));
     if(focus && smooth && !reduced){ scrollEase(target); return; }
     scroller.scrollTo({ top: target, behavior: smooth && !reduced ? 'smooth' : 'auto' });

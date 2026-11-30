@@ -11,7 +11,7 @@ const r=await p.evaluate(()=>{const ls=[...document.querySelectorAll('#kh .kl')]
 console.log(T,JSON.stringify({cur:r.cur,fil:r.fil.slice(0,4),fs:r.fs.slice(0,3),k:r.k,top:r.top}));
 ok(T+': V2: current sharp, 4 nearest each side blur(4.5px), farther dimmed, every line 33px, no translation by itself, sweep --k set', r.cur>=0&&r.fil[r.cur]==='none'&&r.fil.every((f,i)=>{const d=Math.abs(i-r.cur);return d===0?f==='none':d<=4?f==='blur(4.5px)':f==='none';})&&r.fs.every(f=>f==='33px')&&r.tr.every(x=>x==='none')&&r.k);
 await p.screenshot({path:`fx-${sc}-${w}.png`});
-await p.evaluate(()=>{const s=document.querySelector('#sc');s.dispatchEvent(new Event('touchstart'));s.scrollTop+=30;});await p.waitForTimeout(700);
+await p.evaluate(()=>{const s=document.querySelector('#sc');s.dispatchEvent(new Event('touchstart'));s.scrollTop+=30;s.dispatchEvent(new Event('touchend'));});await p.waitForTimeout(700);
 ok(T+': manual scroll → free (all lines sharp) …',await p.evaluate(()=>document.querySelector('#kh').classList.contains('free')));
 await p.waitForTimeout(3600);ok(T+': … and focus returns after 3 s',!(await p.evaluate(()=>document.querySelector('#kh').classList.contains('free'))));
 await p.click('#tr');await p.waitForTimeout(300);ok(T+': «Перевод» on → translation only under the current line',await p.evaluate(()=>{const v=[...document.querySelectorAll('#kh .kl')].filter(l=>getComputedStyle(l.querySelector('.kl-tr')).display!=='none');return v.length===1&&v[0].classList.contains('on');}));
