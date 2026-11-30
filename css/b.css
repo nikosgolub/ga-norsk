@@ -114,8 +114,12 @@ i,em{font-style:normal}
 .ring72 circle:first-child,.lday circle:first-child{stroke:var(--ring-track)}
 .ring160 circle:first-child{stroke:var(--ring-track)}
 
-/* Telegram native Back: keep the grid column so the switch stays centered */
-.tg-native .dlg-top #bk{display:block;visibility:hidden}
+/* Telegram native Back (ROUND-9 §18): no empty left slot — switch at x=24, timer on the right */
+.tg-native .dlg-top{grid-template-columns:auto 1fr auto}
+.tg-native .dlg-top #bk{display:none}
+.tg-native .dlg-top .seg{grid-column:1;justify-self:start}
+.tg-native .dlg-top .top-slot{grid-column:3}
+.tg-native .top:not(:has(> :not(#bk))){display:none}
 /* R6: end of Follow — next dialogue plate */
 .mastered{margin:32px calc(var(--m) * -1) 0;padding:24px var(--m) 184px;background:var(--bg);border-radius:0}   /* full-width band; 184 = player 132 + 28 + 24, the band runs behind the floating player */
 .m-lab{font-size:14px;font-weight:600;color:var(--ink)}
