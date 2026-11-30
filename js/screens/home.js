@@ -1,15 +1,17 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=e4265fc2c3';
-import { cover } from '../data/covers.js?v=e4265fc2c3';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=e4265fc2c3';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=e4265fc2c3';
-import { GA_LOGO } from '../core/logo.js?v=e4265fc2c3';
-import * as P from '../core/player.js?v=e4265fc2c3';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=e4265fc2c3';
-import { register, go, rerender } from '../core/router.js?v=e4265fc2c3';
-import { toggleTheme } from '../core/theme.js?v=e4265fc2c3';
-import { state, update } from '../core/store.js?v=e4265fc2c3';
-import * as cards from '../features/cards.js?v=e4265fc2c3';
+import { DIALOGS } from '../data/dialogs.js?v=5ec9694a9f';
+import { cover } from '../data/covers.js?v=5ec9694a9f';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=5ec9694a9f';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=5ec9694a9f';
+import { GA_LOGO } from '../core/logo.js?v=5ec9694a9f';
+import * as P from '../core/player.js?v=5ec9694a9f';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=5ec9694a9f';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=5ec9694a9f';
+import { number } from '../core/blocks.js?v=5ec9694a9f';
+import { register, go, rerender } from '../core/router.js?v=5ec9694a9f';
+import { toggleTheme } from '../core/theme.js?v=5ec9694a9f';
+import { state, update } from '../core/store.js?v=5ec9694a9f';
+import * as cards from '../features/cards.js?v=5ec9694a9f';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const R = 31.5, C = 2 * Math.PI * R;
@@ -50,6 +52,7 @@ register('home', app => {
   app.innerHTML =
     noteHTML() +
     '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + fmtLive(sec) + '</b><span id="sline">' + L('из 3 ч · ', 'of 3 h · ') + remain(sec) + '</span></div></div>' +
+    '<div class="bblock"><p class="bl"><b id="bhl">' + blockLabel(number()) + '</b><span id="bleft">' + leftText(P.pending()) + L(' до перерыва', ' to the break') + '</span></p>' + stripHTML(P.pending()) + '</div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>';
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
@@ -60,6 +63,7 @@ register('home', app => {
     const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);
     const arc = app.querySelector('#arc'); if(arc){ arc.setAttribute('stroke-dashoffset', C * (1 - f)); arc.setAttribute('stroke-linecap', f < 0.015 ? 'butt' : 'round'); }
     const n = app.querySelector('#rnow'); if(n) n.textContent = fmtLive(s);
+    const bh = app.querySelector('#bhl'); if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = leftText(P.pending()) + L(' до перерыва', ' to the break'); app.querySelector('#bstrip').outerHTML = stripHTML(P.pending()); }
     const l = app.querySelector('#sline'); if(l) l.textContent = L('из 3 ч · ', 'of 3 h · ') + remain(s);
   };
   const iv = setInterval(live, 1000);

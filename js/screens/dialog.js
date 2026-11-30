@@ -1,18 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=e4265fc2c3';
-import { cover } from '../data/covers.js?v=e4265fc2c3';
-import { register, back, go } from '../core/router.js?v=e4265fc2c3';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=e4265fc2c3';
-import { state, update } from '../core/store.js?v=e4265fc2c3';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=e4265fc2c3';
-import * as P from '../core/player.js?v=e4265fc2c3';
-import { karaoke } from '../features/karaoke.js?v=e4265fc2c3';
-import { buzz, swipes } from '../core/tg.js?v=e4265fc2c3';
-import { openWordCard, closeSheet } from '../features/wordcard.js?v=e4265fc2c3';
-import { toast } from '../features/toast.js?v=e4265fc2c3';
-import { BUILD } from '../core/build.js?v=e4265fc2c3';
-import { nbTitle, ruTitle } from './path.js?v=e4265fc2c3';
+import { DIALOGS } from '../data/dialogs.js?v=5ec9694a9f';
+import { cover } from '../data/covers.js?v=5ec9694a9f';
+import { register, back, go } from '../core/router.js?v=5ec9694a9f';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=5ec9694a9f';
+import { state, update } from '../core/store.js?v=5ec9694a9f';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=5ec9694a9f';
+import * as P from '../core/player.js?v=5ec9694a9f';
+import { karaoke } from '../features/karaoke.js?v=5ec9694a9f';
+import { buzz, swipes } from '../core/tg.js?v=5ec9694a9f';
+import { openWordCard, closeSheet } from '../features/wordcard.js?v=5ec9694a9f';
+import { toast } from '../features/toast.js?v=5ec9694a9f';
+import { BUILD } from '../core/build.js?v=5ec9694a9f';
+import { nbTitle, ruTitle } from './path.js?v=5ec9694a9f';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=5ec9694a9f';
+import { number } from '../core/blocks.js?v=5ec9694a9f';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -82,7 +84,7 @@ register('dialog', (app, { i, autoplay }) => {
   function listenBody(total, ready){
     return '<div class="listen"><img class="art" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
       '<h2 class="lt" lang="nb">' + nbTitle(d) + '</h2><p class="sub">' + ruTitle(d) + '</p>' +
-      '<p class="stat" id="lstat"></p>' +
+      '<div class="bblock"><p class="bl"><b id="lbl"></b><span id="lbn"></span></p>' + stripHTML(P.pending()) + '</div>' +
       (ready ? '<div class="nudge"><span>' + L('Слышишь все звуки?', 'Hear every sound?') + '</span><button class="pill-btn" id="toFollow">' + L('Следить', 'Follow') + '</button></div>' : '') + '</div>';
   }
 
@@ -94,6 +96,7 @@ register('dialog', (app, { i, autoplay }) => {
     return '<div class="sheet"><i class="grip"></i><div class="sheet-in" id="sc">' +
       '<div class="sh-row"><p class="sh-t" lang="nb">' + nbTitle(d) + ' · <b><span id="hc">' + n + '</span> ' + L('из ', 'of ') + d.lines.length + '</b></p>' +
         '<button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button></div>' +
+      '<p class="tip blk" id="fblk"></p>' +
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<div id="kh"></div>' +
       (next ? '<div class="mastered"><p class="m-lab">' + L('Диалог освоен?', 'Dialogue mastered?') + '</p><button class="m-plate" id="mnext"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Диалог ', 'Dialogue ') + (i + 2) + '</small><b lang="nb">' + nbTitle(next) + '</b></span><span class="m-pill' + (all ? '' : ' quiet') + '" id="mpill">' + L('Дальше', 'Next') + '</span></button></div>' : '') +
@@ -126,8 +129,8 @@ register('dialog', (app, { i, autoplay }) => {
   function tick(){
     const c = app.querySelector('#cur'), f = app.querySelector('#fill'), rem = app.querySelector('#rem'), th = app.querySelector('#thumb');
     if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration){ const pc = Math.min(100, audio.currentTime / audio.duration * 100); f.style.width = pc + '%'; if(th) th.style.left = pc + '%'; rem.textContent = '−' + mmss(audio.duration - audio.currentTime); } }
-    const st = app.querySelector('#lstat');
-    if(st) st.textContent = L('Сегодня ', 'Today ') + fmtLive(P.liveDaySec()) + L(' из 3 ч · на диалоге ', ' of 3 h · on this dialogue ') + fmtLive(dlgTotal(d.id) + P.pending());
+    const lb = app.querySelector('#lbl'); if(lb){ lb.textContent = blockLabel(number()) + ' · ' + leftText(P.pending()); app.querySelector('#lbn').textContent = L('после него ', 'then ') + breakNote(); updateStrip(app, P.pending()); }
+    const fb = app.querySelector('#fblk'); if(fb) fb.textContent = L('Блок ', 'Block ') + number() + ' · ' + leftText(P.pending());
   }
   const sync = () => { const p = app.querySelector('#play'); if(p){ p.innerHTML = audio.paused ? PLAY : PAUSE; p.setAttribute('aria-label', audio.paused ? L('Играть', 'Play') : L('Пауза', 'Pause')); } tick(); };
   const off = P.subscribe(sync);

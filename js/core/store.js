@@ -1,10 +1,10 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=e4265fc2c3';
+import { TG, hasCloud } from './tg.js?v=5ec9694a9f';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 8;
-const DEFAULT = () => ({ v: 1, name: '', lang: 'ru', theme: 'auto', rate: 1, loop: 1, path: {}, days: {}, cards: { list: [], sets: [] }, imported: false, onboarded: false, knownWords: [] });
+const DEFAULT = () => ({ v: 1, name: '', lang: 'ru', theme: 'auto', rate: 1, loop: 1, path: {}, days: {}, cards: { list: [], sets: [] }, imported: false, onboarded: false, knownWords: [], blocks: null });
 
 export let state = DEFAULT();
 const listeners = new Set();

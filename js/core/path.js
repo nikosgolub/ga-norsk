@@ -1,6 +1,7 @@
 // Модель пути: этап диалога, секунды по этапам. Этапы переключает человек, не таймер.
-import { state, update } from './store.js?v=e4265fc2c3';
-import { DIALOGS } from '../data/dialogs.js?v=e4265fc2c3';
+import { state, update } from './store.js?v=5ec9694a9f';
+import { ensureBlocks } from './blocks.js?v=5ec9694a9f';
+import { DIALOGS } from '../data/dialogs.js?v=5ec9694a9f';
 
 export const STAGES = ['listen', 'follow', 'speak', 'exam', 'done'];
 export const DAY_GOAL_SEC = 3 * 3600;
@@ -22,6 +23,7 @@ export function addTime(id, kind, sec){
     p.sec[kind] = (p.sec[kind] || 0) + sec;
     const day = s.days[dstr()] || (s.days[dstr()] = { l: 0, f: 0, s: 0 });
     day[kind] = (day[kind] || 0) + sec;
+    ensureBlocks(s).cur += sec;   // study block progress (same active seconds)
     const keys = Object.keys(s.days).sort();
     while(keys.length > 60) delete s.days[keys.shift()];
   });

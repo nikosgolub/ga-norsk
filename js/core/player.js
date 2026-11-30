@@ -1,12 +1,14 @@
 // Аудио-синглтон: звук живёт вне экрана — «Назад» его не гасит, на главной и в карточках остаётся мини-плеер.
 // Остановка — только по паузе или при смене диалога (ревью 28.11, правка 2).
-import { DIALOGS } from '../data/dialogs.js?v=e4265fc2c3';
-import { cover } from '../data/covers.js?v=e4265fc2c3';
-import { L } from './i18n.js?v=e4265fc2c3';
-import { state } from './store.js?v=e4265fc2c3';
-import { trackAudio } from './clock.js?v=e4265fc2c3';
-import { daySec } from './path.js?v=e4265fc2c3';
-import { setMediaSession } from '../features/mediasession.js?v=e4265fc2c3';
+import { DIALOGS } from '../data/dialogs.js?v=5ec9694a9f';
+import { cover } from '../data/covers.js?v=5ec9694a9f';
+import { L } from './i18n.js?v=5ec9694a9f';
+import { state } from './store.js?v=5ec9694a9f';
+import { trackAudio } from './clock.js?v=5ec9694a9f';
+import { daySec } from './path.js?v=5ec9694a9f';
+import { remaining, blk, ensureBlocks, isLongAfter } from './blocks.js?v=5ec9694a9f';
+import { update } from './store.js?v=5ec9694a9f';
+import { setMediaSession } from '../features/mediasession.js?v=5ec9694a9f';
 
 let P = null;
 const subs = new Set();
@@ -27,6 +29,7 @@ export function load(i, mode){
   P.clock = trackAudio(audio, d.id, () => (P && P.mode === 'listen' ? 'l' : 'f'));
   P.off = setMediaSession(audio, { title: d.title, artist: 'Gå! · ' + L('Диалог ', 'Dialogue ') + (i + 1), cover: cover(d.id) });
   ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'error'].forEach(e => audio.addEventListener(e, notify));
+  audio.addEventListener('timeupdate', blockTick);
   notify();
   return P;
 }
@@ -40,3 +43,13 @@ export function setMode(m){ if(!P || P.mode === m) return; P.clock.flush(); P.mo
 export const toggle = () => { if(P) P.audio.paused ? P.audio.play().catch(() => {}) : P.audio.pause(); };
 export const pending = () => (P ? P.clock.pending() : 0);
 export const liveDaySec = () => daySec() + pending();
+
+// Block end is detected from the audio clock (not from a JS timer) so it works with the screen locked: fade 3 s, pause, mark pendingEnd.
+function blockTick(){
+  if(!P || P.audio.paused) return;
+  const rem = remaining(P.clock.pending());
+  if(rem > 0){ if(rem <= 3) P.audio.volume = Math.max(0, rem / 3); return; }
+  if(blk().pendingEnd) return;
+  P.clock.flush(); P.audio.pause(); P.audio.volume = 1;
+  update(s => { const b = ensureBlocks(s); b.done += 1; b.cur = 0; b.pendingEnd = true; b.breakLong = isLongAfter(b.done); });
+}
