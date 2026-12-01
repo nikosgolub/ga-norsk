@@ -11,14 +11,14 @@ run('hub', async ({ ok, page }) => {
     const [ctx, p] = await page(ST({ stage: 'follow', sec: { l: 4000, f: 0, s: 0 }, heard: [], rec: {} }), { scheme, w, h });
     await p.waitForSelector('#go'); await p.waitForTimeout(300);
     const H = await p.evaluate(() => ({ lab: document.querySelector('.ccard .lab').textContent + ' | ' + document.querySelector('.ccard .cap').textContent, btn: document.querySelector('#go').textContent }));
-    ok(T + ': Home card «Диалог 1 · Следить», «1 из 3 заданий · 1 ч 6 мин на диалоге», button «Продолжить»', N(H.lab) === 'Диалог 1 · Следить | 1 из 3 заданий · 1 ч 6 мин на диалоге' && H.btn === 'Продолжить');
+    ok(T + ': Home card «Диалог 1 · Следить», «1 из 3 заданий» (no per-dialog time, owner 1.12), button «Продолжить»', N(H.lab) === 'Диалог 1 · Следить | 1 из 3 заданий' && H.btn === 'Продолжить');
     await p.click('.ccard .ct'); await p.waitForSelector('.hub'); await p.waitForTimeout(400);   // the card body opens the hub too
     const U = await p.evaluate(() => { const ts = [...document.querySelectorAll('.hb-task')], cv = document.querySelector('.hub-cv').getBoundingClientRect();
-      return { audio: !document.querySelector('.mini'), prog: document.querySelector('.hub-prog span').textContent, bar: [...document.querySelectorAll('.hub-bar i')].map(i => i.className === 'f' ? 1 : 0).join(''),
+      return { audio: !document.querySelector('.mini'), prog: document.querySelector('.hub-prog span').textContent, spans: document.querySelectorAll('.hub-prog span').length, noH: !/\d\s*(ч|мин)/.test(document.querySelector('.hub').textContent), bar: [...document.querySelectorAll('.hub-bar i')].map(i => i.className === 'f' ? 1 : 0).join(''),
         tasks: ts.map(t => t.dataset.task + ':' + (t.querySelector('.hb-chk') ? 'done' : t.querySelector('.hub-pill') ? 'next' : 'chev') + (t.classList.contains('rec') ? '+rec' : '')),
         cv: Math.abs(cv.width / cv.height - 1.6) < 0.02 && Math.abs(cv.width - (innerWidth - 48)) < 2, h44: ts.every(t => t.getBoundingClientRect().height >= 44) && ts.slice(0, 3).every(t => Math.abs(t.getBoundingClientRect().height - ts[0].getBoundingClientRect().height) < 1), sx: document.documentElement.scrollWidth <= innerWidth,
         oneLine: [...document.querySelectorAll('.hb-tx small')].every(s => s.getBoundingClientRect().height < 24) }; });
-    ok(T + ': hub progress «1 из 3», bar 100, cover 16:10 full width', N(U.prog) === '1 из 3 обязательных заданий' && U.bar === '100' && U.cv && U.sx);
+    ok(T + ': hub progress «1 из 3» and no time, bar 100, cover 16:10 full width', N(U.prog) === '1 из 3 обязательных заданий' && U.spans === 1 && U.noH && U.bar === '100' && U.cv && U.sx);
     ok(T + ': tasks: Слушать done, Следить recommended, Говорить chevron, 2 optional (' + U.tasks.join(' ') + ')', U.tasks.join(' ') === 'listen:done follow:next+rec speak:chev words:chev chips:chev' && U.h44);
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/hub-' + scheme + '.png', fullPage: true });
     await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(600);

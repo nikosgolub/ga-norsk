@@ -1,15 +1,15 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=d91ad8f586';
-import { L, wordsN } from '../core/i18n.js?v=d91ad8f586';
-import * as cards from '../features/cards.js?v=d91ad8f586';
-import { buzz } from '../core/tg.js?v=d91ad8f586';
-import { toast } from '../features/toast.js?v=d91ad8f586';
-import { update } from '../core/store.js?v=d91ad8f586';
-import { DIALOGS } from '../data/dialogs.js?v=d91ad8f586';
-import { cover } from '../data/covers.js?v=d91ad8f586';
-import { nbTitle } from './path.js?v=d91ad8f586';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=d91ad8f586';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=d91ad8f586';
+import { register, go, back, rerender } from '../core/router.js?v=8849501f5f';
+import { L, wordsN } from '../core/i18n.js?v=8849501f5f';
+import * as cards from '../features/cards.js?v=8849501f5f';
+import { buzz } from '../core/tg.js?v=8849501f5f';
+import { toast } from '../features/toast.js?v=8849501f5f';
+import { update } from '../core/store.js?v=8849501f5f';
+import { DIALOGS } from '../data/dialogs.js?v=8849501f5f';
+import { cover } from '../data/covers.js?v=8849501f5f';
+import { nbTitle } from './path.js?v=8849501f5f';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=8849501f5f';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=8849501f5f';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts

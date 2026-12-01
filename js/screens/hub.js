@@ -1,14 +1,13 @@
-// Dialog hub (design-review/2026-12-01-hub/SPEC.md §1): cover, progress «k из 3», three mandatory tasks (the person closes each one with
+// Dialog hub (design-review/2026-12-01-hub/SPEC.md §1): cover, progress «k из 3» (no per-dialog time: owner 1.12, hours must not read as a norm), three mandatory tasks (the person closes each one with
 // «Готово» on the task screen), two optional ones. Any task opens in any order; the recommended next one is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=d91ad8f586';
-import { cover } from '../data/covers.js?v=d91ad8f586';
-import { register, go, back } from '../core/router.js?v=d91ad8f586';
-import { L, fmtDur } from '../core/i18n.js?v=d91ad8f586';
-import { tasksOf, tasksDone, nextTask, dlgTotal, TASKS } from '../core/path.js?v=d91ad8f586';
-import * as P from '../core/player.js?v=d91ad8f586';
-import * as cards from '../features/cards.js?v=d91ad8f586';
-import { buzz } from '../core/tg.js?v=d91ad8f586';
-import { nbTitle, ruTitle } from './path.js?v=d91ad8f586';
+import { DIALOGS } from '../data/dialogs.js?v=8849501f5f';
+import { cover } from '../data/covers.js?v=8849501f5f';
+import { register, go, back } from '../core/router.js?v=8849501f5f';
+import { L } from '../core/i18n.js?v=8849501f5f';
+import { tasksOf, tasksDone, nextTask, TASKS } from '../core/path.js?v=8849501f5f';
+import * as cards from '../features/cards.js?v=8849501f5f';
+import { buzz } from '../core/tg.js?v=8849501f5f';
+import { nbTitle, ruTitle } from './path.js?v=8849501f5f';
 
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {
@@ -33,7 +32,6 @@ register('hub', (app, { i }) => {
   const d = DIALOGS[i], t = tasksOf(d.id), k = tasksDone(d.id), rec = k < 3 ? nextTask(d.id) : null;
   const jc = justClosed && justClosed.i === i ? justClosed.task : null; justClosed = null;
   const nx = DIALOGS[i + 1];
-  const live = P.current() && P.current().i === i ? P.pending() : 0;
   const fresh = cards.learning(cards.forDialog(i)).length;
   const row = (key, title, hint, status, cls = '') => '<button class="hb-task' + cls + '" data-task="' + key + '"><span class="hb-ic">' + IC[key] + '</span>' +
     '<span class="hb-tx"><b>' + title + '</b><small>' + hint + '</small></span>' + status + '</button>';
@@ -41,7 +39,7 @@ register('hub', (app, { i }) => {
     '<div class="top hub-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '">' + BACK + '</button></div>' +
     '<img class="hub-cv" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
     '<h1 class="hub-t" lang="nb">' + nbTitle(d) + '</h1><p class="hub-s">' + L('Диалог ', 'Dialogue ') + (i + 1) + ' · ' + ruTitle(d) + '</p>' +
-    '<div class="hub-prog"><span>' + (k === 3 ? '<b>' + L('Диалог пройден', 'Dialogue done') + '</b>' : '<b>' + k + L(' из 3', ' of 3') + '</b>' + L(' обязательных заданий', ' required tasks')) + '</span><span>' + (dlgTotal(d.id) + live >= 60 ? fmtDur(dlgTotal(d.id) + live) : '') + '</span></div>' +
+    '<div class="hub-prog"><span>' + (k === 3 ? '<b>' + L('Диалог пройден', 'Dialogue done') + '</b>' : '<b>' + k + L(' из 3', ' of 3') + '</b>' + L(' обязательных заданий', ' required tasks')) + '</span></div>' +
     '<div class="hub-bar" role="img" aria-label="' + k + L(' из 3', ' of 3') + '">' + TASKS.map(x => '<i' + (t[x] ? ' class="f' + (x === jc ? ' pop' : '') + '"' : '') + '></i>').join('') + '</div>' +
     '<p class="hub-sec">' + L('Обязательные', 'Required') + '</p>' +
     TASKS.map(x => row(x, L(...TASK_LABEL[x]), L(...HINT[x]), t[x] ? (x === jc ? CHK.replace('hb-chk', 'hb-chk pop') : CHK) : x === rec ? '<span class="hub-pill">' + L('Дальше', 'Next') + '</span>' : CHEV, x === rec ? ' rec' : '')).join('') +
