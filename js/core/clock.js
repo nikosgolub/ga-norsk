@@ -1,7 +1,7 @@
 // Учёт активного времени по событиям <audio>, а не по тикам JS: в фоне (экран заблокирован) таймеры
 // и timeupdate замирают или идут реже, а play/pause/waiting приходят вовремя. Считаем реальное время Play.
 // Цикл (audio.loop) события паузы не даёт — время идёт. Кольцо дня = сумма по этапам (решение владельца 28.11).
-import { addTime } from './path.js?v=24eb8ff88c';
+import { addTime } from './path.js?v=41a10dfa9f';
 
 export function trackAudio(audio, id, getKind){
   let t0 = null, rest = 0, timer = null;
