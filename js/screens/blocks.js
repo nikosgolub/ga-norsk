@@ -1,14 +1,14 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=bfae990023';
-import { state, update, subscribe } from '../core/store.js?v=bfae990023';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=bfae990023';
-import { currentIndex } from '../core/path.js?v=bfae990023';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=bfae990023';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=bfae990023';
-import * as P from '../core/player.js?v=bfae990023';
-import { ringSVG, setRing } from '../core/ring.js?v=bfae990023';
-import { confetti } from '../features/confetti.js?v=bfae990023';
-import { buzz } from '../core/tg.js?v=bfae990023';
+import { L } from '../core/i18n.js?v=4d13f4303f';
+import { state, update, subscribe } from '../core/store.js?v=4d13f4303f';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=4d13f4303f';
+import { currentIndex } from '../core/path.js?v=4d13f4303f';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=4d13f4303f';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=4d13f4303f';
+import * as P from '../core/player.js?v=4d13f4303f';
+import { ringSVG, setRing } from '../core/ring.js?v=4d13f4303f';
+import { confetti } from '../features/confetti.js?v=4d13f4303f';
+import { buzz } from '../core/tg.js?v=4d13f4303f';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок\u00a0', 'Block\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Блок\u00a0', 'Block\u00a0') + n);
 
@@ -125,7 +125,8 @@ export const restHomeHTML = () => '<div class="rest">' + heroHTML('rest', L('Д�
 export function openRest(){
   popup({ k: 'rest', img: IMG.rest, title: L('На сегодня всё. Отдыхай', 'That is all for today. Rest'),
     text: L('Три часа позади. Мозгу нужно время, чтобы усвоить услышанное. Завтра продолжим.', 'Three hours done. Your brain needs time to absorb what you heard. We continue tomorrow.'),
-    primary: { label: L('Повторить карточки', 'Review cards'), on: () => { closePopup(); goRoot('cards'); go('review'); } },
+    primary: { label: L('Хорошо', 'OK'), on: () => closePopup() },   // owner 1.12: «Хорошо» closes; cards are the secondary link
+    link: { label: L('Повторить карточки', 'Review cards'), on: () => { closePopup(); goRoot('cards'); go('review'); } },
     onClose: () => closePopup() });
 }
 export const onBreak = () => !!blk().breakUntil;

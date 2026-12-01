@@ -15,13 +15,13 @@ run('daydone', async ({ ok, page }) => {
     await p.click('.tab[data-tab="path"]'); await p.waitForSelector('.ti[data-i]'); await p.click('.ti[data-i]');
     await p.waitForSelector('.hub'); await p.click('[data-task="listen"]');   // the hub opens; its task screens are guarded (hub SPEC 1.12)
     await p.waitForSelector('.pop-card[data-k="rest"]'); await p.waitForTimeout(400);
-    const r = await p.evaluate(() => ({ dlg: !!document.querySelector('.dlg'), hub: !!document.querySelector('.hub'), h: document.querySelector('.pop-h').innerText, p: document.querySelector('.pop-p').innerText, btn: document.querySelector('#pop-main').textContent }));
-    ok(scheme + ': hub task → rest popup over the hub «На сегодня всё. Отдыхай» (short copy) with «Повторить карточки», no dialog', !r.dlg && r.hub && /На сегодня всё\. Отдыхай/.test(N(r.h)) && /Завтра продолжим\.$/.test(N(r.p)) && !/Прогуляйся/.test(r.p) && r.btn === 'Повторить карточки');
+    const r = await p.evaluate(() => ({ dlg: !!document.querySelector('.dlg'), hub: !!document.querySelector('.hub'), h: document.querySelector('.pop-h').innerText, p: document.querySelector('.pop-p').innerText, btn: document.querySelector('#pop-main').textContent, link: document.querySelector('#pop-link').textContent }));
+    ok(scheme + ': hub task → rest popup over the hub «На сегодня всё. Отдыхай» (short copy) with «Хорошо» + link «Повторить карточки», no dialog', !r.dlg && r.hub && /На сегодня всё\. Отдыхай/.test(N(r.h)) && /Завтра продолжим\.$/.test(N(r.p)) && !/Прогуляйся/.test(r.p) && r.btn === 'Хорошо' && r.link === 'Повторить карточки');
     await p.click('#pop-x'); await p.waitForTimeout(400);
     ok(scheme + ': rest ✕ → closed, stays on the hub', !(await p.$('.pop')) && !!(await p.$('.hub')));
     await p.click('[data-task="listen"]'); await p.waitForSelector('.pop-card[data-k="rest"]');
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/rest-sheet-' + scheme + '.png' });
-    await p.click('#pop-main'); await p.waitForTimeout(500);
+    await p.click('#pop-link'); await p.waitForTimeout(500);
     const c = await p.evaluate(() => ({ rest: !!document.querySelector('.pop'), tab: (document.querySelector('.tab[aria-current]') || {}).dataset }));
     ok(scheme + ': «Повторить карточки» opens cards review', !c.rest && c.tab && c.tab.tab === 'cards');
     const s = await p.evaluate(() => JSON.parse(localStorage.getItem('ga2_state')).blocks);
