@@ -1,9 +1,9 @@
 // Path as a vertical thread (direction C): done = collapsed line with a check, current = ring node + expanded card, next = thumb + title.
-import { DIALOGS } from '../data/dialogs.js?v=e440846875';
-import { cover } from '../data/covers.js?v=e440846875';
-import { L } from '../core/i18n.js?v=e440846875';
-import { dlgState, currentIndex } from '../core/path.js?v=e440846875';
-import { register, go, back } from '../core/router.js?v=e440846875';
+import { DIALOGS } from '../data/dialogs.js?v=a129b6407f';
+import { cover } from '../data/covers.js?v=a129b6407f';
+import { L } from '../core/i18n.js?v=a129b6407f';
+import { dlgState, currentIndex } from '../core/path.js?v=a129b6407f';
+import { register, go, back } from '../core/router.js?v=a129b6407f';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const nbTitle = d => esc(d.title.replace(/\s+[-–—]\s+(\d+)$/, ' · $1'));
@@ -16,11 +16,12 @@ export const doneItem = i => { const d = DIALOGS[i];   // no time on done rows (
 export const nextItem = (i, current = false) => { const d = DIALOGS[i];
   return '<button class="ti nx' + (current ? ' is-cur' : '') + '" data-i="' + i + '"><span class="nd ' + (current ? 'ring' : 'hol') + '"></span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx"><b lang="nb">' + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
 // The rail ends at the centre of the last row's dot (was a bg-coloured mask that painted over «Как это работает», owner bug 1.12).
+// Both ends are measured: the rail starts at the first dot's centre (it poked out through the ring's halo, owner bug 1.12).
+const dotC = row => { const nd = row && row.querySelector(':scope > .nd'); return nd ? row.offsetTop + nd.offsetTop + nd.offsetHeight / 2 : null; };   // layout offsets: not shifted by the rows' rise animation
 function railEnd(th){
-  const last = th.lastElementChild, nd = last && last.querySelector(':scope > .nd');
-  if(!nd){ th.style.removeProperty('--rail-b'); return; }
-  const c = last.offsetTop + nd.offsetTop + nd.offsetHeight / 2;   // layout offsets: not shifted by the rows' rise animation
-  th.style.setProperty('--rail-b', Math.max(0, Math.round(th.clientHeight - c)) + 'px');
+  const a = dotC(th.firstElementChild), b = dotC(th.lastElementChild);
+  if(a === null) th.style.removeProperty('--rail-t'); else th.style.setProperty('--rail-t', Math.round(a) + 'px');
+  if(b === null) th.style.removeProperty('--rail-b'); else th.style.setProperty('--rail-b', Math.max(0, Math.round(th.clientHeight - b)) + 'px');
 }
 export const bindThread = app => {
   app.querySelectorAll('.ti[data-i]').forEach(b => { b.onclick = () => go('hub', { i: +b.dataset.i }); });

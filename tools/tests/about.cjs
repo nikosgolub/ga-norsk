@@ -11,13 +11,14 @@ run('about', async ({ ok, page }) => {
       return { v: document.querySelector('.ab-v').textContent.replace(/ /g, ' '), href: a.href, h: b.height, clear: b.bottom <= f.top, mid: Math.abs(b.left + b.width / 2 - innerWidth / 2) < 2, sx: document.documentElement.scrollWidth <= innerWidth,
         label: document.querySelector('.ab-v').getAttribute('aria-label'),
         rail: (() => { const th = document.querySelector('.thread'), nds = th.querySelectorAll('.nd'), d = nds[nds.length - 1].getBoundingClientRect();
-          return Math.abs(th.getBoundingClientRect().bottom - parseFloat(getComputedStyle(th, '::before').bottom) - (d.top + d.height / 2)); })(),
+          const f = nds[0].getBoundingClientRect(), cs = getComputedStyle(th, '::before'), t = th.getBoundingClientRect();
+          return Math.max(Math.abs(t.bottom - parseFloat(cs.bottom) - (d.top + d.height / 2)), Math.abs(t.top + parseFloat(cs.top) - (f.top + f.height / 2))); })(),
         mask: getComputedStyle(document.querySelector('.thread > :last-child'), '::before').content }; });
     ok(scheme + ' ' + w + ': version line «' + r.v + '»', /^Версия 2\.\d+ · \d{1,2} [а-я]{3}\.?( \d{4})?$/.test(r.v));
     ok(scheme + ' ' + w + ': link to the author', r.href === 'https://t.me/nikolaiholub/' || r.href === 'https://t.me/nikolaiholub');
     ok(scheme + ' ' + w + ': link 44 px tall, centered, above the footer, no side scroll', r.h >= 44 && r.mid && r.clear && r.sx);
     ok(scheme + ' ' + w + ': build id kept in the a11y label', /сборка [0-9a-f]{10}/.test(r.label));
-    ok(scheme + ' ' + w + ': path line ends at the last dot, no bg mask over «Как это работает» (owner bug 1.12)', r.rail <= 1 && (r.mask === 'none' || r.mask === 'normal'));
+    ok(scheme + ' ' + w + ': path line runs from the first dot centre to the last dot centre, no bg mask over «Как это работает» (owner bug 1.12)', r.rail <= 1 && (r.mask === 'none' || r.mask === 'normal'));
     await c.close();
   }
 });
