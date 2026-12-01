@@ -2,18 +2,22 @@
 import { TG } from './tg.js?v=1ebfba5c2a';
 const screens = {};
 const stack = [];
-let current = null, cleanup = null, hook = null, hookCleanup = null;
+let current = null, cleanup = null, hook = null, hookCleanup = null, guard = null;
+// guard(name, params) → [name, params]: lets a feature redirect a screen (after the 3 h goal «dialog» → «rest», DAY-DONE-SCREEN.md)
+export const setGuard = fn => { guard = fn; };
+const gate = (name, params) => guard ? guard(name, params) : [name, params];
 export const onShow = fn => { hook = fn; };
 function runCleanup(){ if(cleanup){ try{ cleanup(); }catch(e){} cleanup = null; } if(hookCleanup){ try{ hookCleanup(); }catch(e){} hookCleanup = null; } }
 
 export const register = (name, fn) => { screens[name] = fn; };
 export function go(name, params = {}, { replace = false } = {}){
+  [name, params] = gate(name, params);
   runCleanup();
   if(replace) stack.pop();
   stack.push({ name, params });
   show();
 }
-export function goRoot(name, params = {}){ runCleanup(); stack.length = 0; stack.push({ name, params }); show(); }
+export function goRoot(name, params = {}){ [name, params] = gate(name, params); runCleanup(); stack.length = 0; stack.push({ name, params }); show(); }
 export function back(){
   if(stack.length < 2) return;
   runCleanup();

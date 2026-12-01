@@ -6,7 +6,7 @@ import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, d
 import { GA_LOGO } from '../core/logo.js?v=1ebfba5c2a';
 import * as P from '../core/player.js?v=1ebfba5c2a';
 import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=1ebfba5c2a';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=1ebfba5c2a';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML } from './blocks.js?v=1ebfba5c2a';
 import { number, dayDone } from '../core/blocks.js?v=1ebfba5c2a';
 import { register, go, rerender } from '../core/router.js?v=1ebfba5c2a';
 import { toggleTheme } from '../core/theme.js?v=1ebfba5c2a';
@@ -52,6 +52,11 @@ function curCard(i){
     '<button class="btn" id="go">' + PLAYI + verb + '</button></div></div></div>';
 }
 register('home', app => {
+  if(dayDone()){                                   // DAY-DONE-SCREEN.md: day finished → rest view; back to normal at local midnight
+    app.innerHTML = restHomeHTML();
+    const iv = setInterval(() => { if(!dayDone()) rerender(); }, 30000);
+    return () => clearInterval(iv);
+  }
   const cur = currentIndex(), sec = P.liveDaySec();
   const lastDone = DIALOGS.map((d, i) => dlgState(d.id).stage === 'done' ? i : -1).filter(i => i >= 0).pop();
   const nexts = [cur + 1, cur + 2].filter(k => k < DIALOGS.length);
@@ -72,6 +77,6 @@ register('home', app => {
     const bh = app.querySelector('#bhl'); if(bh && dayDone()){ if(!bh.querySelector('.dchk')){ bh.innerHTML = doneLabelHTML(); app.querySelector('#bleft').textContent = doneNote(); } updateStrip(app, 0); } else if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = leftText(P.pending()) + L(' до перерыва', ' to the break'); updateStrip(app, P.pending()); }
     const l = app.querySelector('#sline'); if(l) l.textContent = remain(s);
   };
-  const iv = setInterval(live, 1000);
+  const iv = setInterval(() => { if(dayDone() && !app.querySelector('.rest')) return rerender(); live(); }, 1000);
   return () => clearInterval(iv);
 });

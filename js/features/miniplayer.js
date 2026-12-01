@@ -3,6 +3,7 @@ import { DIALOGS } from '../data/dialogs.js?v=1ebfba5c2a';
 import { cover } from '../data/covers.js?v=1ebfba5c2a';
 import { current, playing, toggle, subscribe } from '../core/player.js?v=1ebfba5c2a';
 import { go } from '../core/router.js?v=1ebfba5c2a';
+import { dayDone } from '../core/blocks.js?v=1ebfba5c2a';
 import { L } from '../core/i18n.js?v=1ebfba5c2a';
 import { nbTitle } from '../screens/path.js?v=1ebfba5c2a';
 
@@ -14,7 +15,7 @@ export function mountMini(name, app){
   if(!SCREENS.has(name)) return null;
   let el = null;
   const draw = () => {
-    const P = current();
+    const P = dayDone() ? null : current();   // DAY-DONE-SCREEN.md: no mini-player after the 3 h goal
     if(!P){ if(el){ el.remove(); el = null; app.classList.remove('has-mini'); } return; }
     const d = DIALOGS[P.i];
     if(!el){

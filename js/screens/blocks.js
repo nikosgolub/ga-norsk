@@ -1,9 +1,9 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
 import { L } from '../core/i18n.js?v=1ebfba5c2a';
 import { state, update, subscribe } from '../core/store.js?v=1ebfba5c2a';
-import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=1ebfba5c2a';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=1ebfba5c2a';
 import { currentIndex } from '../core/path.js?v=1ebfba5c2a';
-import { register, go, goRoot } from '../core/router.js?v=1ebfba5c2a';
+import { register, go, goRoot, setGuard } from '../core/router.js?v=1ebfba5c2a';
 import * as P from '../core/player.js?v=1ebfba5c2a';
 import { confetti } from '../features/confetti.js?v=1ebfba5c2a';
 import { buzz } from '../core/tg.js?v=1ebfba5c2a';
@@ -28,7 +28,7 @@ export const doneNote = () => L('на сегодня хватит', 'enough for 
 export const leftText = (pending = 0) => L('ещё\u00a0', '') + minLeft(remaining(pending)) + L('\u00a0мин', '\u00a0min left');
 
 // ── end of block: full-screen break / goal screens (design-review/2026-11-30-breaks/SPEC.md) ──
-const IMG = { short: 'img/b/break-5min-walk.webp', long: 'img/b/break-long-meditate.webp', goal: 'img/b/goal-day-trophy.webp' };
+const IMG = { rest: 'img/b/day-done-rest.webp', short: 'img/b/break-5min-walk.webp', long: 'img/b/break-long-meditate.webp', goal: 'img/b/goal-day-trophy.webp' };
 const onBScreen = () => !!document.querySelector('.bscr');
 function once(key){                                    // confetti + haptic once per milestone per day (stored in state.blocks.confetti)
   if(((blk().confetti || {})[key]) === blk().day) return false;
@@ -115,3 +115,18 @@ export function initBlocks(){
   document.addEventListener('visibilitychange', () => { if(!document.hidden) check(); });
   check();
 }
+
+// ── after the 3 h goal: rest until local midnight (DAY-DONE-SCREEN.md, owner 1.12) ──
+// Home shows restHomeHTML(); every way into a dialog (mini-player, path rows, «Продолжить») lands on the «rest» screen instead.
+const DOT = '<i class="rest-dot" aria-hidden="true"></i>';
+export const restHomeHTML = () => '<div class="rest">' + heroHTML('rest', L('День закончен.<br>Приходи\u00a0завтра', 'Day finished.<br>Come back tomorrow'),
+  L('Ты отлично поработал. Теперь отдых: мозгу нужно время, чтобы усвоить услышанное. Новый день откроется в\u00a0полночь.', 'Great work. Now rest: your brain needs time to absorb what you heard. A new day opens at\u00a0midnight.')) +
+  '<span class="rest-chip">' + DOT + L('3\u00a0ч · цель выполнена', '3\u00a0h · goal reached') + '</span></div>';
+register('rest', app => {
+  app.innerHTML = '<div class="bscr" data-k="rest">' + heroHTML('rest', L('На сегодня всё.<br>Отдыхай', 'That is all for today.<br>Rest'),
+    L('Три часа позади. Мозгу нужно время, чтобы усвоить услышанное. Прогуляйся, поспи, займись другим. Завтра продолжим.', 'Three hours done. Your brain needs time to absorb what you heard. Take a walk, sleep, do something else. We continue tomorrow.')) +
+    '<div class="bscr-btns"><button class="btn bscr-main" id="rest-cards">' + L('Повторить карточки', 'Review cards') + '</button></div></div>';
+  app.querySelector('#rest-cards').onclick = () => { goRoot('cards'); go('review'); };
+  return null;
+});
+setGuard((name, params) => name === 'dialog' && dayDone() ? ['rest', {}] : [name, params]);
