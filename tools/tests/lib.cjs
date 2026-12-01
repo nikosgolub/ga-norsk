@@ -1,5 +1,5 @@
 // Shared helpers. Needs: static server on :8765 serving the code folder; PW = path to a playwright-core install; CHROME = Chrome binary.
-const PW = process.env.PW || '/private/tmp/claude-501/-Users-nikolajgolub-AI-Agents-Tech-Lead/acf691fa-74e6-5c95-ad67-e702817a2daa/scratchpad/pw/node_modules/playwright-core';
+const PW = process.env.PW || require('path').resolve(__dirname,'../../../../../.claude/tools/node_modules/playwright-core');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const { chromium } = require(PW);
 const URL = process.env.APP_URL || 'http://localhost:8765/';

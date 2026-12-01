@@ -1,5 +1,5 @@
 // Follow focus mode V2 check. Run: node fx.js (static server on :8765 serving the code folder; playwright-core installed next to it)
-const { chromium } = require(process.env.PW || '/private/tmp/claude-501/-Users-nikolajgolub-AI-Agents-Tech-Lead/acf691fa-74e6-5c95-ad67-e702817a2daa/scratchpad/pw/node_modules/playwright-core');
+const { chromium } = require(process.env.PW || require('path').resolve(__dirname,'../../../../../.claude/tools/node_modules/playwright-core'));
 (async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--autoplay-policy=no-user-gesture-required']});const errs=[];const ok=(n,c)=>console.log((c?'PASS ':'FAIL ')+n);
 const st={v:1,imported:true,onboarded:true,knownWords:[],cards:{list:[],sets:[]},days:{},path:{'01nor':{stage:'follow',sec:{l:900,f:100,s:0},heard:[],rec:{}}}};
 for(const sc of ['light','dark'])for(const [w,h] of [[393,852],[375,667]]){const T=sc+' '+w;const ctx=await b.newContext({viewport:{width:w,height:h},colorScheme:sc,deviceScaleFactor:2});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
