@@ -693,14 +693,30 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .wem-c{width:48px;height:48px;border-radius:50%;background:var(--hub-tile);display:grid;place-items:center;font-size:26px;line-height:1;flex:none}
 .wem-c.dash{background:none;border:2px dashed var(--ring-track);color:var(--ink-2)}
 .wem-b{height:44px;padding:0 8px;font-size:14px;font-weight:600;color:var(--ink-2);flex:none}
-.wem-hd{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-6px 0 6px;color:var(--ink)}   /* AD emoji r2: picker title + way out */
-.wem-hd b{font-size:15px;line-height:20px;font-weight:600}
-.wem-hd .wem-b{margin-right:-8px}
-.wem-l{font-size:13px;line-height:18px;color:var(--ink-2);margin:0 0 8px}
-.wem-e.on{box-shadow:inset 0 0 0 2px var(--accent)}
 .wem-c.off{opacity:.4}
-.wem-pick{display:flex;flex-wrap:wrap;gap:8px}
-.wem-e{width:44px;height:44px;border-radius:14px;background:var(--hub-tile);font-size:22px;line-height:1;display:grid;place-items:center}
-.wem-other{height:44px;padding:0 16px;border-radius:22px;background:var(--hub-tile);color:var(--ink);font-size:14px;font-weight:700}
-.wem-hint{font-size:13px;line-height:18px;color:var(--ink-2);margin:8px 0 0}
-.wem-in{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}   /* 16 px: iOS does not zoom on focus */
+/* In-app emoji panel (EMOJI-SPEC UPDATE 1.12): fills the word sheet while open */
+.modal-sheet.emp-on > :not(#wem):not(.grip2){display:none}
+.emp-on #wem{margin-top:0;padding-top:0;border-top:0}
+button.wem-c{cursor:pointer}
+.emp{display:flex;flex-direction:column;min-height:0}
+.emp-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;color:var(--ink)}
+.emp-hd b{font-size:17px;line-height:22px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-hd .wem-b{font-size:15px;margin-right:-8px}
+.emp-s{display:flex;align-items:center;gap:8px;height:44px;margin-top:8px;padding:0 12px;border-radius:14px;background:var(--hub-tile);color:var(--ink-2)}
+.emp-s input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.emp-s input::placeholder{color:var(--ink-2)}
+.emp-s input::-webkit-search-cancel-button{-webkit-appearance:none}
+.emp-sc{height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;margin:12px -4px 0;padding:0 4px;-webkit-overflow-scrolling:touch}
+.emp-l{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin:12px 0 6px}
+.emp-l:first-child{margin-top:0}
+.emp-n{font-size:13px;line-height:18px;color:var(--ink-2);margin:4px 0 8px}
+.emp-g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.emp-e{height:44px;border-radius:12px;font-size:28px;line-height:1;display:grid;place-items:center;font-family:system-ui}
+.emp-e.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.emp-tabs{display:flex;margin-top:8px;padding-top:4px;border-top:1px solid var(--ring-track)}
+.emp-tabs.off{visibility:hidden;pointer-events:none}
+.emp-tabs button{flex:1;min-width:0;height:44px;display:grid;place-items:center}
+.emp-tabs span{width:36px;height:36px;border-radius:10px;font-size:20px;line-height:1;display:grid;place-items:center;filter:grayscale(1);opacity:.7}
+.theme-light .emp-tabs span{opacity:.6}
+.emp-tabs button.on span{filter:none;opacity:1;background:var(--hub-tile)}
+.wem-row:has(#wem-rm){cursor:pointer}
