@@ -1,17 +1,17 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=f56104016a';
-import { cover } from '../data/covers.js?v=f56104016a';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=f56104016a';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=f56104016a';
-import { GA_LOGO } from '../core/logo.js?v=f56104016a';
-import * as P from '../core/player.js?v=f56104016a';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=f56104016a';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=f56104016a';
-import { number } from '../core/blocks.js?v=f56104016a';
-import { register, go, rerender } from '../core/router.js?v=f56104016a';
-import { toggleTheme } from '../core/theme.js?v=f56104016a';
-import { state, update } from '../core/store.js?v=f56104016a';
-import * as cards from '../features/cards.js?v=f56104016a';
+import { DIALOGS } from '../data/dialogs.js?v=90e85df3be';
+import { cover } from '../data/covers.js?v=90e85df3be';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=90e85df3be';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=90e85df3be';
+import { GA_LOGO } from '../core/logo.js?v=90e85df3be';
+import * as P from '../core/player.js?v=90e85df3be';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=90e85df3be';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=90e85df3be';
+import { number, dayDone } from '../core/blocks.js?v=90e85df3be';
+import { register, go, rerender } from '../core/router.js?v=90e85df3be';
+import { toggleTheme } from '../core/theme.js?v=90e85df3be';
+import { state, update } from '../core/store.js?v=90e85df3be';
+import * as cards from '../features/cards.js?v=90e85df3be';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 // Day indicator = filled pie (R10 §15): track --line, blue sector from 12 o'clock; the 10-min tick stays at 20° (svg is rotated −90°)
@@ -28,7 +28,7 @@ function ring(sec){
     '<path id="arc" fill="var(--ring-day)" d="' + pieD(f) + '"/></svg>';
 }
 // Day line (owner 30.11): goal 3 h, minimum 1.5 h; the streak still counts from 10 min
-const remain = sec => sec < 90 * 60 ? L('цель 3 ч, минимум 1,5 ч', 'goal 3 h, minimum 1.5 h')
+const remain = sec => dayDone() ? L('цель дня выполнена', 'goal reached') : sec < 90 * 60 ? L('цель 3 ч, минимум 1,5 ч', 'goal 3 h, minimum 1.5 h')
   : sec >= DAY_GOAL_SEC ? L('цель дня выполнена', 'goal reached') : L('минимум есть · до цели ещё ', 'minimum done · to the goal: ') + fmtDur(DAY_GOAL_SEC - sec);
 const dayWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'дней' : k === 1 ? 'день' : k >= 2 && k <= 4 ? 'дня' : 'дней', n === 1 ? 'day' : 'days'); };
 function streakHTML(){
@@ -57,8 +57,8 @@ register('home', app => {
   const nexts = [cur + 1, cur + 2].filter(k => k < DIALOGS.length);
   app.innerHTML =
     noteHTML() +
-    '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + fmtLive(sec) + '</b><span id="sline">' + remain(sec) + '</span></div></div>' +
-    '<div class="bblock"><p class="bl"><b id="bhl">' + blockLabel(number()) + '</b><span id="bleft">' + leftText(P.pending()) + L(' до перерыва', ' to the break') + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
+    '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + (dayDone() ? L('3 ч', '3 h') : fmtLive(sec)) + '</b><span id="sline">' + remain(sec) + '</span></div></div>' +
+    '<div class="bblock"><p class="bl"><b id="bhl">' + (dayDone() ? doneLabelHTML() : blockLabel(number())) + '</b><span id="bleft">' + (dayDone() ? doneNote() : leftText(P.pending()) + L(' до перерыва', ' to the break')) + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>';
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
@@ -68,8 +68,8 @@ register('home', app => {
   const live = () => {
     const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);
     const arc = app.querySelector('#arc'); if(arc) arc.setAttribute('d', pieD(f));
-    const n = app.querySelector('#rnow'); if(n) n.textContent = fmtLive(s);
-    const bh = app.querySelector('#bhl'); if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = leftText(P.pending()) + L(' до перерыва', ' to the break'); updateStrip(app, P.pending()); }
+    const n = app.querySelector('#rnow'); if(n) n.textContent = dayDone() ? L('3 ч', '3 h') : fmtLive(s);
+    const bh = app.querySelector('#bhl'); if(bh && dayDone()){ if(!bh.querySelector('.dchk')){ bh.innerHTML = doneLabelHTML(); app.querySelector('#bleft').textContent = doneNote(); } updateStrip(app, 0); } else if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = leftText(P.pending()) + L(' до перерыва', ' to the break'); updateStrip(app, P.pending()); }
     const l = app.querySelector('#sline'); if(l) l.textContent = remain(s);
   };
   const iv = setInterval(live, 1000);

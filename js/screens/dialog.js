@@ -1,20 +1,20 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=f56104016a';
-import { cover } from '../data/covers.js?v=f56104016a';
-import { register, back, go } from '../core/router.js?v=f56104016a';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=f56104016a';
-import { state, update } from '../core/store.js?v=f56104016a';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=f56104016a';
-import * as P from '../core/player.js?v=f56104016a';
-import { karaoke } from '../features/karaoke.js?v=f56104016a';
-import { buzz, swipes } from '../core/tg.js?v=f56104016a';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=f56104016a';
-import { toast } from '../features/toast.js?v=f56104016a';
-import { BUILD } from '../core/build.js?v=f56104016a';
-import { nbTitle, ruTitle } from './path.js?v=f56104016a';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote } from './blocks.js?v=f56104016a';
-import { number, remaining, blockLen } from '../core/blocks.js?v=f56104016a';
+import { DIALOGS } from '../data/dialogs.js?v=90e85df3be';
+import { cover } from '../data/covers.js?v=90e85df3be';
+import { register, back, go } from '../core/router.js?v=90e85df3be';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=90e85df3be';
+import { state, update } from '../core/store.js?v=90e85df3be';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=90e85df3be';
+import * as P from '../core/player.js?v=90e85df3be';
+import { karaoke } from '../features/karaoke.js?v=90e85df3be';
+import { buzz, swipes } from '../core/tg.js?v=90e85df3be';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=90e85df3be';
+import { toast } from '../features/toast.js?v=90e85df3be';
+import { BUILD } from '../core/build.js?v=90e85df3be';
+import { nbTitle, ruTitle } from './path.js?v=90e85df3be';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=90e85df3be';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=90e85df3be';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -125,6 +125,7 @@ register('dialog', (app, { i, autoplay }) => {
   // header block timer (R10 §14b): 20 px pie of the remaining time + m:ss countdown, no container
   function ringTick(){
     const el = app.querySelector('#tring'); if(!el) return;
+    if(dayDone()){ el.hidden = true; return; }                  // no block countdown after the day goal
     const left = Math.max(0, Math.ceil(remaining(P.pending()))), fr = left / blockLen();
     const t = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
     if(!el.firstChild) el.innerHTML = '<i class="tpie"></i><b></b>';
@@ -136,9 +137,9 @@ register('dialog', (app, { i, autoplay }) => {
   function tick(){
     const c = app.querySelector('#cur'), rem = app.querySelector('#rem');
     if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration) rem.textContent = '−' + mmss(audio.duration - audio.currentTime); }
-    const lb = app.querySelector('#lbl'); if(lb){ lb.textContent = blockLabel(number()) + ' · ' + leftText(P.pending()); app.querySelector('#lbn').textContent = L('потом ', 'then ') + breakNote(); updateStrip(app, P.pending()); }
+    const lb = app.querySelector('#lbl'); if(lb){ if(dayDone()){ if(!lb.querySelector('.dchk')){ lb.innerHTML = doneLabelHTML(); app.querySelector('#lbn').textContent = doneNote(); } } else { lb.textContent = blockLabel(number()) + ' · ' + leftText(P.pending()); app.querySelector('#lbn').textContent = L('потом ', 'then ') + breakNote(); } updateStrip(app, P.pending()); }
     ringTick();
-    const fb = app.querySelector('#fblk'); if(fb) fb.textContent = L('Блок ', 'Block ') + number() + ' · ' + leftText(P.pending());
+    const fb = app.querySelector('#fblk'); if(fb) fb.textContent = dayDone() ? L('Все 6 блоков · на сегодня хватит', 'All 6 blocks · enough for today') : L('Блок ', 'Block ') + number() + ' · ' + leftText(P.pending());
   }
   const sync = () => { const p = app.querySelector('#play'); if(p){ p.innerHTML = audio.paused ? PLAY : PAUSE; p.setAttribute('aria-label', audio.paused ? L('Играть', 'Play') : L('Пауза', 'Pause')); } tick(); };
   const off = P.subscribe(sync);

@@ -1,14 +1,14 @@
 // Аудио-синглтон: звук живёт вне экрана — «Назад» его не гасит, на главной и в карточках остаётся мини-плеер.
 // Остановка — только по паузе или при смене диалога (ревью 28.11, правка 2).
-import { DIALOGS } from '../data/dialogs.js?v=f56104016a';
-import { cover } from '../data/covers.js?v=f56104016a';
-import { L } from './i18n.js?v=f56104016a';
-import { state } from './store.js?v=f56104016a';
-import { trackAudio } from './clock.js?v=f56104016a';
-import { daySec } from './path.js?v=f56104016a';
-import { remaining, blk, ensureBlocks, isLongAfter } from './blocks.js?v=f56104016a';
-import { update } from './store.js?v=f56104016a';
-import { setMediaSession } from '../features/mediasession.js?v=f56104016a';
+import { DIALOGS } from '../data/dialogs.js?v=90e85df3be';
+import { cover } from '../data/covers.js?v=90e85df3be';
+import { L } from './i18n.js?v=90e85df3be';
+import { state } from './store.js?v=90e85df3be';
+import { trackAudio } from './clock.js?v=90e85df3be';
+import { daySec } from './path.js?v=90e85df3be';
+import { remaining, blk, ensureBlocks, isLongAfter, BLOCKS_PER_DAY } from './blocks.js?v=90e85df3be';
+import { update } from './store.js?v=90e85df3be';
+import { setMediaSession } from '../features/mediasession.js?v=90e85df3be';
 
 let P = null;
 const subs = new Set();
@@ -46,7 +46,7 @@ export const liveDaySec = () => daySec() + pending();
 
 // Block end is detected from the audio clock (not from a JS timer) so it works with the screen locked: fade 3 s, pause, mark pendingEnd.
 function blockTick(){
-  if(!P || P.audio.paused) return;
+  if(!P || P.audio.paused || blk().done >= BLOCKS_PER_DAY) return;
   const rem = remaining(P.clock.pending());
   if(rem > 0){ if(rem <= 3) P.audio.volume = Math.max(0, rem / 3); return; }
   if(blk().pendingEnd) return;

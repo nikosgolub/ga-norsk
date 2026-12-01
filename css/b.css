@@ -343,3 +343,6 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 #kh:not(.focus) .kl-no{font-family:var(--f-no);font-weight:700;font-size:33px;line-height:38px;letter-spacing:-.01em}
 #kh:not(.focus) .kl-tr{font-size:16px;line-height:22px;margin-top:10px}
 .focus .kl-no,.focus .kl.on .kl-no{transition:none!important}
+/* DAY-DONE.md (A): blue check before «Все 6 блоков» */
+.dchk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7D7AFF;vertical-align:-4px;margin-right:8px}
+.listen .bblock .bl b:has(.dchk)::after{content:', '}

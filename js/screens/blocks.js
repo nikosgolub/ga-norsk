@@ -1,18 +1,18 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { L } from '../core/i18n.js?v=f56104016a';
-import { state, update, subscribe } from '../core/store.js?v=f56104016a';
-import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=f56104016a';
-import { currentIndex } from '../core/path.js?v=f56104016a';
-import { register, go, goRoot } from '../core/router.js?v=f56104016a';
-import * as P from '../core/player.js?v=f56104016a';
-import { confetti } from '../features/confetti.js?v=f56104016a';
-import { buzz } from '../core/tg.js?v=f56104016a';
+import { L } from '../core/i18n.js?v=90e85df3be';
+import { state, update, subscribe } from '../core/store.js?v=90e85df3be';
+import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=90e85df3be';
+import { currentIndex } from '../core/path.js?v=90e85df3be';
+import { register, go, goRoot } from '../core/router.js?v=90e85df3be';
+import * as P from '../core/player.js?v=90e85df3be';
+import { confetti } from '../features/confetti.js?v=90e85df3be';
+import { buzz } from '../core/tg.js?v=90e85df3be';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок ', 'Block ') + n + L(' из ', ' of ') + BLOCKS_PER_DAY : L('Блок ', 'Block ') + n);
 
 // Six segments, an extra gap between the cycles 1–3 and 4–6; done = accent ring color, current partly filled.
 // One continuous 3 h bar with 5 thin gaps (BLOCKS.md update 30.11, variant C). labels = «0 · 1 ч 30 · 3 ч» row under it (Home, break screens).
-const stripPct = (pending = 0) => Math.min(100, (blk().done * blockLen() + blk().cur + pending) / (BLOCKS_PER_DAY * blockLen()) * 100);
+const stripPct = (pending = 0) => blk().done >= BLOCKS_PER_DAY ? 100 : Math.min(100, (blk().done * blockLen() + blk().cur + pending) / (BLOCKS_PER_DAY * blockLen()) * 100);
 export function stripHTML(pending = 0, labels = false){
   return '<div class="bstrip-w" id="bstrip"><div class="bstrip" role="img" aria-label="' + blockLabel(number()) + '"><i class="f" style="width:' + stripPct(pending).toFixed(2) + '%"></i>' +
     [1, 2, 3, 4, 5].map(k => '<s style="left:' + (k / BLOCKS_PER_DAY * 100).toFixed(3) + '%"></s>').join('') + '</div>' +
@@ -22,6 +22,9 @@ export function updateStrip(root, pending = 0){
   const f = root.querySelector('#bstrip .f'); if(f) f.style.width = stripPct(pending).toFixed(2) + '%';
 }
 export const breakNote = () => isLongAfter(number()) ? L('большой перерыв 20 мин', 'long break 20 min') : L('перерыв 5 мин', 'break 5 min');
+const CHECK = '<span class="dchk" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>';
+export const doneLabelHTML = () => CHECK + L('Все 6 блоков', 'All 6 blocks');
+export const doneNote = () => L('на сегодня хватит', 'enough for today');
 export const leftText = (pending = 0) => L('ещё ', '') + minLeft(remaining(pending)) + L(' мин', ' min left');
 
 // ── end of block: full-screen break / goal screens (design-review/2026-11-30-breaks/SPEC.md) ──
