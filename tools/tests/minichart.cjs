@@ -13,7 +13,7 @@ run('minichart', async ({ ok, page }) => {
     await p.click('.tab[data-tab=stats]'); await p.waitForSelector('.sgoal'); await p.waitForTimeout(400);
     const c = await p.evaluate(() => { const g = document.querySelector('.sgoal').getBoundingClientRect(), s = document.querySelector('.sgoal span').getBoundingClientRect(), card = document.querySelector('.schart').getBoundingClientRect(), bars = [...document.querySelectorAll('.sbar i')].map(i => i.getBoundingClientRect().top); return { above: Math.round(g.top - s.top), left: Math.round(s.left - card.left), cardTopToLine: Math.round(g.top - card.top), bar3h: Math.round(bars[5] - g.top), barOver: Math.round(bars[4] - card.top) }; });
     console.log(scheme, JSON.stringify(c));
-    ok(scheme + ': goal label left (≈20 from card), ~28–30 above the line; 3 h bar touches the line; over-goal bar stays inside the card', c.left >= 18 && c.left <= 22 && c.above >= 26 && c.above <= 32 && Math.abs(c.bar3h) <= 3 && c.barOver >= 10);
+    ok(scheme + ': goal label left (≈20 from card), ~28–30 above the line; 3 h bar touches the line; over-goal bar stays inside the card', c.left >= 18 && c.left <= 22 && c.above >= 26 && c.above <= 32 && Math.abs(c.bar3h) <= 3 && c.barOver >= 16);
     await p.locator('.schart').screenshot({ path: '/tmp/chart-' + scheme + '.png' });
     await ctx.close();
   }
