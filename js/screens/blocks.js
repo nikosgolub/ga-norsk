@@ -61,7 +61,7 @@ const SKIP = () => ({ label: L('Пропустить перерыв', 'Skip the 
 // Long break offer (after block 3 = 1 h 30 min of active time). Close = start the break collapsed to the bar.
 function openLongOffer(){
   popup({ k: 'long', img: IMG.long, title: L('Пора размяться', 'Time to stretch'),
-    text: L('Полтора часа позади, отличная работа. Голова поработала, дай ей переключиться: прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'An hour and a half done, great work. Give your head a switch: take a walk, move around or sit in silence. Twenty minutes off the screen.'),
+    text: L('Полтора часа позади. Прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'An hour and a half done. Take a walk, move around or sit in silence. Twenty minutes off the screen.'),
     primary: { label: L('Начать перерыв', 'Start the break'), on: () => startBreak() }, link: SKIP(),
     onClose: () => { startBreak(false); buzz('tap'); closePopup(); settle(); } });
   if(once('blk3')) buzz('win');                               // confetti only at the 3 h goal
