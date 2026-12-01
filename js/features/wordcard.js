@@ -1,11 +1,11 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=2281f88166';
-import { state } from '../core/store.js?v=2281f88166';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=2281f88166';
-import * as cards from './cards.js?v=2281f88166';
-import { aiAsk } from './ai.js?v=2281f88166';
-import { buzz } from '../core/tg.js?v=2281f88166';
-import { dismissToast } from './toast.js?v=2281f88166';
+import { L, } from '../core/i18n.js?v=7f4c41f525';
+import { state } from '../core/store.js?v=7f4c41f525';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=7f4c41f525';
+import * as cards from './cards.js?v=7f4c41f525';
+import { aiAsk } from './ai.js?v=7f4c41f525';
+import { buzz } from '../core/tg.js?v=7f4c41f525';
+import { dismissToast } from './toast.js?v=7f4c41f525';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;

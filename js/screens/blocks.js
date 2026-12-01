@@ -1,13 +1,13 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { L } from '../core/i18n.js?v=2281f88166';
-import { state, update, subscribe } from '../core/store.js?v=2281f88166';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=2281f88166';
-import { currentIndex } from '../core/path.js?v=2281f88166';
-import { register, go, goRoot, setGuard } from '../core/router.js?v=2281f88166';
-import * as P from '../core/player.js?v=2281f88166';
-import { ringSVG, setRing } from '../core/ring.js?v=2281f88166';
-import { confetti } from '../features/confetti.js?v=2281f88166';
-import { buzz } from '../core/tg.js?v=2281f88166';
+import { L } from '../core/i18n.js?v=7f4c41f525';
+import { state, update, subscribe } from '../core/store.js?v=7f4c41f525';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=7f4c41f525';
+import { currentIndex } from '../core/path.js?v=7f4c41f525';
+import { register, go, goRoot, setGuard } from '../core/router.js?v=7f4c41f525';
+import * as P from '../core/player.js?v=7f4c41f525';
+import { ringSVG, setRing } from '../core/ring.js?v=7f4c41f525';
+import { confetti } from '../features/confetti.js?v=7f4c41f525';
+import { buzz } from '../core/tg.js?v=7f4c41f525';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок\u00a0', 'Block\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Блок\u00a0', 'Block\u00a0') + n);
 

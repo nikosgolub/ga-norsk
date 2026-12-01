@@ -1,19 +1,19 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=2281f88166';
-import { cover } from '../data/covers.js?v=2281f88166';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=2281f88166';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, tasksDone, nextTask } from '../core/path.js?v=2281f88166';
-import { TASK_LABEL } from './hub.js?v=2281f88166';
-import { ringSVG, setRing } from '../core/ring.js?v=2281f88166';
-import { GA_LOGO } from '../core/logo.js?v=2281f88166';
-import * as P from '../core/player.js?v=2281f88166';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle } from './path.js?v=2281f88166';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=2281f88166';
-import { number, dayDone } from '../core/blocks.js?v=2281f88166';
-import { register, go, rerender } from '../core/router.js?v=2281f88166';
-import { toggleTheme } from '../core/theme.js?v=2281f88166';
-import { state, update } from '../core/store.js?v=2281f88166';
-import * as cards from '../features/cards.js?v=2281f88166';
+import { DIALOGS } from '../data/dialogs.js?v=7f4c41f525';
+import { cover } from '../data/covers.js?v=7f4c41f525';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=7f4c41f525';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, tasksDone, nextTask } from '../core/path.js?v=7f4c41f525';
+import { TASK_LABEL } from './hub.js?v=7f4c41f525';
+import { ringSVG, setRing } from '../core/ring.js?v=7f4c41f525';
+import { GA_LOGO } from '../core/logo.js?v=7f4c41f525';
+import * as P from '../core/player.js?v=7f4c41f525';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle } from './path.js?v=7f4c41f525';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=7f4c41f525';
+import { number, dayDone } from '../core/blocks.js?v=7f4c41f525';
+import { register, go, rerender } from '../core/router.js?v=7f4c41f525';
+import { toggleTheme } from '../core/theme.js?v=7f4c41f525';
+import { state, update } from '../core/store.js?v=7f4c41f525';
+import * as cards from '../features/cards.js?v=7f4c41f525';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');

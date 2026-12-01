@@ -1,12 +1,12 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=2281f88166';
-import { state } from '../core/store.js?v=2281f88166';
-import { L } from '../core/i18n.js?v=2281f88166';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=2281f88166';
-import { blk, BLOCKS_PER_DAY } from '../core/blocks.js?v=2281f88166';
-import { DIALOGS } from '../data/dialogs.js?v=2281f88166';
-import { nbTitle } from './path.js?v=2281f88166';
-import { rerender } from '../core/router.js?v=2281f88166';
+import { register } from '../core/router.js?v=7f4c41f525';
+import { state } from '../core/store.js?v=7f4c41f525';
+import { L } from '../core/i18n.js?v=7f4c41f525';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=7f4c41f525';
+import { blk, BLOCKS_PER_DAY } from '../core/blocks.js?v=7f4c41f525';
+import { DIALOGS } from '../data/dialogs.js?v=7f4c41f525';
+import { nbTitle } from './path.js?v=7f4c41f525';
+import { rerender } from '../core/router.js?v=7f4c41f525';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];

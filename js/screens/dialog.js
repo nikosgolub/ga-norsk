@@ -2,23 +2,23 @@
 // «Говорить» (karaoke, translation off; «После диктора» pauses after each line for the person to repeat). No mode switch: the hub picks the task;
 // «Готово» at the bottom closes the task (after 30 s of activity in this visit) and returns to the hub.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=2281f88166';
-import { cover } from '../data/covers.js?v=2281f88166';
-import { register, back, go, prev } from '../core/router.js?v=2281f88166';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=2281f88166';
-import { state, update } from '../core/store.js?v=2281f88166';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, dlgTotal, addTime, tasksOf, nextTask, setTask } from '../core/path.js?v=2281f88166';
-import * as P from '../core/player.js?v=2281f88166';
-import { karaoke } from '../features/karaoke.js?v=2281f88166';
-import { buzz, swipes } from '../core/tg.js?v=2281f88166';
-import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=2281f88166';
-import { toast } from '../features/toast.js?v=2281f88166';
-import { BUILD } from '../core/build.js?v=2281f88166';
-import { nbTitle, ruTitle } from './path.js?v=2281f88166';
-import { markClosed, TASK_LABEL } from './hub.js?v=2281f88166';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=2281f88166';
-import { ringSVG, setRing } from '../core/ring.js?v=2281f88166';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=2281f88166';
+import { DIALOGS } from '../data/dialogs.js?v=7f4c41f525';
+import { cover } from '../data/covers.js?v=7f4c41f525';
+import { register, back, go, prev } from '../core/router.js?v=7f4c41f525';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=7f4c41f525';
+import { state, update } from '../core/store.js?v=7f4c41f525';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, dlgTotal, addTime, tasksOf, nextTask, setTask } from '../core/path.js?v=7f4c41f525';
+import * as P from '../core/player.js?v=7f4c41f525';
+import { karaoke } from '../features/karaoke.js?v=7f4c41f525';
+import { buzz, swipes } from '../core/tg.js?v=7f4c41f525';
+import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=7f4c41f525';
+import { toast } from '../features/toast.js?v=7f4c41f525';
+import { BUILD } from '../core/build.js?v=7f4c41f525';
+import { nbTitle, ruTitle } from './path.js?v=7f4c41f525';
+import { markClosed, TASK_LABEL } from './hub.js?v=7f4c41f525';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=7f4c41f525';
+import { ringSVG, setRing } from '../core/ring.js?v=7f4c41f525';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=7f4c41f525';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
