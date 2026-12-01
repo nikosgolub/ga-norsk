@@ -1,6 +1,6 @@
 // Task screens (hub SPEC 1.12, built on three-modes): header = Back + info row «Блок N из 6» with the ring (no switch);
 // Слушать = square cover, title, translation, no text lines / bar; Говорить = text view, translation off, «Вместе / После диктора»;
-// «После диктора» pauses after a line with «Твоя очередь» + 28 ring, tap skips; the wait counts as «Говорить» time; mini-player says «Говорить».
+// «После диктора» pauses after a line with «Повтори вслух» + 28 ring, tap skips; the wait counts as «Говорить» time; mini-player says «Говорить».
 const { run, dk, base, SIZES, SCHEMES, toTask } = require('./lib.cjs');
 const N = s => String(s).replace(/ /g, ' ');
 run('modes', async ({ ok, page }) => {
@@ -17,14 +17,14 @@ run('modes', async ({ ok, page }) => {
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/listen-' + scheme + '.png' });
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(800);
     const S = await p.evaluate(() => ({ tr: document.querySelector('#kh').classList.contains('tr-on'), sw: [...document.querySelectorAll('.seg-s button')].map(b => b.textContent + ':' + b.getAttribute('aria-checked')) }));
-    ok(T + ': Говорить: text view, translation off, «Вместе» on by default', !S.tr && N(S.sw.join('|')) === 'Вместе:true|После диктора:false');
+    ok(T + ': Говорить: text view, translation off, «Вместе» on by default', !S.tr && N(S.sw.join('|')) === 'Вместе:true|После диктора:false|По ролям:false');
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/speak-' + scheme + '.png' });
     await p.click('.seg-s [data-s="after"]'); await p.waitForTimeout(200);
     if(scheme === 'light' && w === 393){
       await p.evaluate(() => { const a = document.querySelector('#play'); if(a.getAttribute('aria-label') === 'Играть') a.click(); });
       await p.waitForSelector('#turn', { timeout: 20000 });
       const t1 = await p.evaluate(() => ({ look: document.querySelector('#play').getAttribute('aria-label'), txt: document.querySelector('#turn .turn-t').textContent, go: document.querySelector('#turn .turn-go').textContent, inLine: !!document.querySelector('#kh .kl.on #turn'), r: document.querySelector('#turn .rg').getBoundingClientRect().width, h: document.querySelector('#turn').getBoundingClientRect().height }));
-      ok('после диктора: «Твоя очередь: повтори вслух» + «Дальше ›» under the current line, 28 ring, 44 row, player keeps «Пауза»', t1.look === 'Пауза' && t1.txt === 'Твоя очередь: повтори вслух' && N(t1.go) === 'Дальше ›' && t1.inLine && t1.r === 28 && t1.h >= 44);
+      ok('после диктора: «Повтори вслух» + «Дальше ›» under the current line, 28 ring, 44 row, player keeps «Пауза»', t1.look === 'Пауза' && t1.txt === 'Повтори вслух' && N(t1.go) === 'Дальше ›' && t1.inLine && t1.r === 28 && t1.h >= 44);
       await p.click('#play'); await p.waitForTimeout(2500);
       const fr = await p.evaluate(() => ({ look: document.querySelector('#play').getAttribute('aria-label'), turn: !!document.querySelector('#turn') }));
       ok('после диктора: Pause freezes the countdown (turn stays, Play shown)', fr.look === 'Играть' && fr.turn);

@@ -2,23 +2,23 @@
 // «Говорить» (karaoke, translation off; «После диктора» pauses after each line for the person to repeat). No mode switch: the hub picks the task;
 // «Готово» at the bottom closes the task (after 30 s of activity in this visit) and returns to the hub.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=a526d074f6';
-import { cover } from '../data/covers.js?v=a526d074f6';
-import { register, back, go, prev } from '../core/router.js?v=a526d074f6';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=a526d074f6';
-import { state, update } from '../core/store.js?v=a526d074f6';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, dlgTotal, addTime, tasksOf, nextTask, setTask } from '../core/path.js?v=a526d074f6';
-import * as P from '../core/player.js?v=a526d074f6';
-import { karaoke } from '../features/karaoke.js?v=a526d074f6';
-import { buzz, swipes } from '../core/tg.js?v=a526d074f6';
-import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=a526d074f6';
-import { toast } from '../features/toast.js?v=a526d074f6';
-import { BUILD } from '../core/build.js?v=a526d074f6';
-import { nbTitle, ruTitle } from './path.js?v=a526d074f6';
-import { markClosed, TASK_LABEL } from './hub.js?v=a526d074f6';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=a526d074f6';
-import { ringSVG, setRing } from '../core/ring.js?v=a526d074f6';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=a526d074f6';
+import { DIALOGS } from '../data/dialogs.js?v=d91ad8f586';
+import { cover } from '../data/covers.js?v=d91ad8f586';
+import { register, back, go, prev } from '../core/router.js?v=d91ad8f586';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=d91ad8f586';
+import { state, update } from '../core/store.js?v=d91ad8f586';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, dlgTotal, addTime, tasksOf, nextTask, setTask } from '../core/path.js?v=d91ad8f586';
+import * as P from '../core/player.js?v=d91ad8f586';
+import { karaoke } from '../features/karaoke.js?v=d91ad8f586';
+import { buzz, swipes } from '../core/tg.js?v=d91ad8f586';
+import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=d91ad8f586';
+import { toast } from '../features/toast.js?v=d91ad8f586';
+import { BUILD } from '../core/build.js?v=d91ad8f586';
+import { nbTitle, ruTitle } from './path.js?v=d91ad8f586';
+import { markClosed, TASK_LABEL } from './hub.js?v=d91ad8f586';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=d91ad8f586';
+import { ringSVG, setRing } from '../core/ring.js?v=d91ad8f586';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=d91ad8f586';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -78,6 +78,9 @@ register('dialog', (app, { i, task, autoplay }) => {
           openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(el) el.classList.remove('sel'); if(line) line.classList.remove('peek'); if(resume && !disposed) audio.play().catch(() => {}); resume = false; if(holdTurn) thawTurn(); }, line);
         } });
       app.querySelector('#kh').classList.toggle('tr-on', showTr);
+      markRoles();
+      const sc = app.querySelector('#sc'), sh = app.querySelector('.sheet');   // hairline at the top of the text once it is scrolled (AD hub step 2)
+      if(sc && sh){ const hl = () => sh.classList.toggle('scrolled', sc.scrollTop > 2); sc.addEventListener('scroll', hl, { passive: true }); hl(); }
       swipes(false);
     }
     tick(); animate = false;
@@ -95,7 +98,8 @@ register('dialog', (app, { i, task, autoplay }) => {
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
     const hint = '';                                           // the «tap a word / a line» tip is gone (owner 30.11)
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
-      (mode === 'speak' ? '<div class="seg seg-s" role="radiogroup" aria-label="' + L('Как говорить', 'How to speak') + '"><button role="radio" data-s="along" aria-checked="' + (speakMode() === 'along') + '">' + L('Вместе', 'Together') + '</button><button role="radio" data-s="after" aria-checked="' + (speakMode() === 'after') + '">' + L('После диктора', 'After the speaker') + '</button></div>' : '') +   // AD edit 3: in the body, so the header is identical in all three modes
+      (mode === 'speak' ? '<div class="seg seg-s" role="radiogroup" aria-label="' + L('Как говорить', 'How to speak') + '"><button role="radio" data-s="along" aria-checked="' + (speakMode() === 'along') + '">' + L('Вместе', 'Together') + '</button><button role="radio" data-s="after" aria-checked="' + (speakMode() === 'after') + '">' + L('После диктора', 'After the speaker') + '</button><button role="radio" data-s="roles" aria-checked="' + (speakMode() === 'roles') + '">' + L('По ролям', 'Roles') + '</button></div>' +
+        (speakMode() === 'roles' ? '<div class="roles" role="radiogroup" aria-label="' + L('Ты говоришь за', 'You speak for') + '"><span class="roles-l">' + L('Ты говоришь за:', 'You speak for:') + '</span>' + SPK.map((n, x) => '<button class="role s' + Math.min(x + 1, 3) + '" role="radio" data-r="' + esc(n) + '" aria-checked="' + (n === role()) + '"><i class="role-dot" aria-hidden="true"></i>' + esc(n) + '</button>').join('') + '</div>' : '') : '') +   // AD edit 3: in the body, so the header is identical in all three modes
       '<div class="sh-row"><p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' +
         '<div class="sh-act"><button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button><button class="more-btn" id="more" aria-label="' + L('Ещё', 'More') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>' +
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
@@ -116,9 +120,16 @@ register('dialog', (app, { i, task, autoplay }) => {
     const q = s => app.querySelector(s);
     q('#bk').onclick = back;
     q('#done').onclick = finish;
+    app.querySelectorAll('.roles .role').forEach(b => { b.onclick = () => {
+      if(b.dataset.r === role()) return;
+      update(s => { (s.speakRole || (s.speakRole = {}))[d.id] = b.dataset.r; }); endTurn(!!turn); buzz('select');   // switching role during a turn plays on
+      app.querySelectorAll('.roles .role').forEach(x => x.setAttribute('aria-checked', x.dataset.r === role())); markRoles();
+    }; });
     app.querySelectorAll('.seg-s button').forEach(b => { b.onclick = () => {
       if(b.dataset.s === speakMode()) return;
+      const was = speakMode();
       update(s => { s.speakMode = b.dataset.s; }); endTurn(false); buzz('tap');
+      if(was === 'roles' || speakMode() === 'roles'){ draw(); return; }      // the role row appears / disappears
       app.querySelectorAll('.seg-s button').forEach(x => x.setAttribute('aria-checked', x.dataset.s === speakMode()));
     }; });
     const mb = q('#more'); if(mb) mb.onclick = () => {
@@ -185,18 +196,28 @@ register('dialog', (app, { i, task, autoplay }) => {
   bRaf = requestAnimationFrame(barFrame);
   audio.addEventListener('error', () => toast(L('Звук не загрузился. Проверь сеть.', 'Audio failed to load. Check your connection.')), { once: true });
 
-  // «Говорить · После диктора»: after each line the audio pauses for the line's duration (1.5–8 s) — «Твоя очередь: повтори вслух»
+  // «Говорить · После диктора»: after each line the audio pauses for the line's duration (1.5–8 s) — «Повтори вслух»
   // with a draining 28 ring; at 0 (or on a tap / Play) the next line starts. The wait counts as active «Говорить» time.
-  const speakMode = () => state.speakMode === 'after' ? 'after' : 'along';
+  const speakMode = () => state.speakMode === 'after' || state.speakMode === 'roles' ? state.speakMode : 'along';
+  // «По ролям» (hub SPEC §2): the person speaks for one role; the other speaker's lines play on (sharp, 55 % ink), a turn follows each own line
+  const who = k => { for(let x = k; x >= 0; x--){ const m = /^([^:]{1,24}):/.exec(d.lines[x].no); if(m) return m[1]; } return ''; };   // a line without a name continues the last named speaker
+  const SPK = d.lines.map((_, k) => who(k)).filter((n, k, a) => n && a.indexOf(n) === k);
+  const role = () => { const r = state.speakRole && state.speakRole[d.id]; return SPK.includes(r) ? r : SPK[0]; };   // default: the first speaker
+  const rolesOn = () => mode === 'speak' && speakMode() === 'roles' && SPK.length > 1;
+  function markRoles(){
+    const kh = app.querySelector('#kh'); if(!kh) return;
+    kh.classList.toggle('roles-on', rolesOn());
+    kh.querySelectorAll('.kl[data-k]').forEach(el => el.classList.toggle('oth', rolesOn() && who(+el.dataset.k) !== role()));
+  }
   let turn = null, pausedFor = -1, sRaf = 0, carry = 0, replayK = -1, selfSeek = false;   // replayK: «Ещё раз» — only that line may open the next turn
   const lineSpan = k => { const w = timing && timing.l[k] && timing.l[k].w; return w && w.length ? [w[0][1], w[w.length - 1][2]] : null; };
   const onSeeking = () => { pausedFor = -1; if(selfSeek) selfSeek = false; else replayK = -1; if(turn) endTurn(true); };   // a tap on another line cancels the turn and plays from there; a loop wrap re-arms
   audio.addEventListener('seeking', onSeeking);
   function speakFrame(){
     if(disposed) return;
-    if(mode === 'speak' && speakMode() === 'after' && kar && !turn && !audio.paused){
+    if(mode === 'speak' && (speakMode() === 'after' || rolesOn()) && kar && !turn && !audio.paused){
       const t = audio.currentTime;                             // the line that just ended (the next one may already be «current» — lines start 0.12 s early)
-      for(let k = d.lines.length - 1; k >= 0; k--){ const sp = lineSpan(k); if(sp && t >= sp[1] - 0.04 && t < sp[1] + 0.8){ if(k !== pausedFor && (replayK < 0 || k === replayK)) startTurn(k, sp); break; } }
+      for(let k = d.lines.length - 1; k >= 0; k--){ const sp = lineSpan(k); if(sp && t >= sp[1] - 0.04 && t < sp[1] + 0.8){ if(k !== pausedFor && (replayK < 0 || k === replayK) && (!rolesOn() || who(k) === role())) startTurn(k, sp); break; } }
     }
     if(turn && turn.run !== null){
       const left = turn.until - performance.now(), r = app.querySelector('#turn .rg');
@@ -211,7 +232,7 @@ register('dialog', (app, { i, task, autoplay }) => {
     const now = performance.now();
     turn = { k, len, run: now, until: now + len, left: len, acc: 0 };
     const body = app.querySelector('#kh .kl[data-k="' + k + '"] .kl-body');
-    if(body) body.insertAdjacentHTML('beforeend', '<div class="turn" id="turn">' + ringSVG(28, 4, 1) + '<span class="turn-t">' + L('Твоя очередь: повтори вслух', 'Your turn: say it aloud') + '</span>' +
+    if(body) body.insertAdjacentHTML('beforeend', '<div class="turn" id="turn">' + ringSVG(28, 4, 1) + '<span class="turn-t">' + L('Повтори вслух', 'Say it aloud') + '</span>' +
       '<button class="turn-again" id="again">' + L('↺\u00a0Ещё раз', '↺\u00a0Again') + '</button><button class="turn-go" id="tgo">' + L('Дальше\u00a0›', 'Next\u00a0›') + '</button></div>');
     const tb = app.querySelector('#turn'); if(tb) tb.onclick = e => { e.stopPropagation(); buzz('tap'); endTurn(true); };   // a tap anywhere on the row (or «Дальше») skips the wait
     const ag = app.querySelector('#again'); if(ag) ag.onclick = e => { e.stopPropagation(); buzz('tap'); const ln = turn.k; endTurn(false); const sp2 = lineSpan(ln); if(sp2){ replayK = ln; selfSeek = true; audio.currentTime = Math.max(0, sp2[0] - 0.05); audio.play().catch(() => {}); } };   // replay the line; the turn comes back at its end

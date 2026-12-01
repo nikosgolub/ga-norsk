@@ -23,7 +23,7 @@ run('hub', async ({ ok, page }) => {
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/hub-' + scheme + '.png', fullPage: true });
     await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(600);
     const S = await p.evaluate(() => ({ seg3: !!document.querySelector('.seg3'), info: document.querySelector('#binfo').textContent, sw: [...document.querySelectorAll('.seg-s button')].map(b => b.textContent).join('|'), done: document.querySelector('#done').hidden, plate: !!document.querySelector('#mnext, #chips') }));
-    ok(T + ': Говорить opened from the hub: no top switch, info «Говорить · Блок 1 из 6», «Вместе | После диктора», no «Диалог освоен» plate, «Готово» hidden at first', !S.seg3 && N(S.info) === 'Говорить · Блок 1 из 6' && S.sw === 'Вместе|После диктора' && S.done && !S.plate);
+    ok(T + ': Говорить opened from the hub: no top switch, info «Говорить · Блок 1 из 6», «Вместе | После диктора | По ролям», no «Диалог освоен» plate, «Готово» hidden at first', !S.seg3 && N(S.info) === 'Говорить · Блок 1 из 6' && N(S.sw) === 'Вместе|После диктора|По ролям' && S.done && !S.plate);
     if(scheme === 'light' && w === 393){
       await p.evaluate(() => { const a = document.querySelector('#play'); if(a.getAttribute('aria-label') === 'Играть') a.click(); });
       await p.waitForSelector('#done:not([hidden])', { timeout: 40000 });

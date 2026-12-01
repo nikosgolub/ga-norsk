@@ -61,7 +61,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
   function center(smooth){
     const el = els[cur]; if(!el) return;
     autoUntil = performance.now() + 900;                       // our own scroll events are never the user's
-    const target = Math.max(0, el.offsetTop - scroller.clientHeight * (focus ? 0.2 : 0.3));
+    const target = el === els[0] ? 0 : Math.max(0, el.offsetTop - scroller.clientHeight * (focus ? 0.2 : 0.3));   // the first line = the very top: controls above it are never sliced (AD hub step 2)
     if(focus && smooth && !reduced){ scrollEase(target); return; }
     scroller.scrollTo({ top: target, behavior: smooth && !reduced ? 'smooth' : 'auto' });
   }

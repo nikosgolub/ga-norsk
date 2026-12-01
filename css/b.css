@@ -473,7 +473,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .hint1{margin-top:20px;font-size:14px;line-height:20px;font-weight:500;color:var(--ink-3)}   /* AD edit 7 */
 /* Говорить · После диктора: «Твоя очередь» row under the current line */
 .turn{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:44px;width:100%;font-size:14px;font-weight:600;color:var(--ink-2);text-align:left}
-.turn-t{flex:1}
+.turn-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .turn-go{color:#7D7AFF;white-space:nowrap}
 .theme-light .turn-go{color:#5A57E0}
 .turn .rg{width:28px;height:28px}
@@ -526,3 +526,18 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .hb-task[data-task="listen"],.hb-task[data-task="follow"],.hb-task[data-task="speak"]{min-height:81px}   /* = a card whose hint wraps to 2 lines (76 asked; 2-line card measures 81) */
 .hb-tx small{text-wrap:balance}
 .ccard{cursor:pointer}
+/* «По ролям» (hub SPEC §2): role chips in speaker colors, the unselected one at 50 %; every line sharp, the other speaker's at 55 % ink */
+.seg-s button{white-space:nowrap}
+.roles{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 16px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.roles .role{position:relative;height:34px;min-height:34px;margin:0;padding:0 16px;border-radius:17px;font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:6px;background:var(--hub-tile);color:var(--ink-2);transition:background-color .15s,color .15s}
+.roles .role::after{content:'';position:absolute;inset:-5px 0}          /* 44 hit area */
+.role-dot{width:8px;height:8px;border-radius:50%;background:var(--sc)}
+.theme-light .role-dot{box-shadow:inset 0 0 0 1px rgba(20,20,20,.12)}
+.roles .role.s1{--sc:var(--ring-words)}.roles .role.s2{--sc:var(--ring-audio)}.roles .role.s3{--sc:#B4B0C8}
+.roles .role[aria-checked=true]{background:var(--sc);color:#141414}
+.roles .role[aria-checked=true] .role-dot{display:none}
+/* hairline at the top of the text once it scrolls under the header (AD hub step 2 must 2) */
+.sheet::before{content:'';position:absolute;left:0;right:0;top:0;height:.5px;background:var(--line);opacity:0;z-index:3;transition:opacity .2s;pointer-events:none}
+.sheet.scrolled::before{opacity:1}
+#kh.roles-on .kl{filter:none!important}
+#kh.roles-on .kl.oth .kl-no{opacity:.55}

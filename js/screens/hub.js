@@ -1,14 +1,14 @@
 // Dialog hub (design-review/2026-12-01-hub/SPEC.md §1): cover, progress «k из 3», three mandatory tasks (the person closes each one with
 // «Готово» on the task screen), two optional ones. Any task opens in any order; the recommended next one is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=a526d074f6';
-import { cover } from '../data/covers.js?v=a526d074f6';
-import { register, go, back } from '../core/router.js?v=a526d074f6';
-import { L, fmtDur } from '../core/i18n.js?v=a526d074f6';
-import { tasksOf, tasksDone, nextTask, dlgTotal, TASKS } from '../core/path.js?v=a526d074f6';
-import * as P from '../core/player.js?v=a526d074f6';
-import * as cards from '../features/cards.js?v=a526d074f6';
-import { buzz } from '../core/tg.js?v=a526d074f6';
-import { nbTitle, ruTitle } from './path.js?v=a526d074f6';
+import { DIALOGS } from '../data/dialogs.js?v=d91ad8f586';
+import { cover } from '../data/covers.js?v=d91ad8f586';
+import { register, go, back } from '../core/router.js?v=d91ad8f586';
+import { L, fmtDur } from '../core/i18n.js?v=d91ad8f586';
+import { tasksOf, tasksDone, nextTask, dlgTotal, TASKS } from '../core/path.js?v=d91ad8f586';
+import * as P from '../core/player.js?v=d91ad8f586';
+import * as cards from '../features/cards.js?v=d91ad8f586';
+import { buzz } from '../core/tg.js?v=d91ad8f586';
+import { nbTitle, ruTitle } from './path.js?v=d91ad8f586';
 
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {

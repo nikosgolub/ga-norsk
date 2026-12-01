@@ -29,6 +29,7 @@ export function buzz(kind){
     if(H){
       if(kind === 'win') H.notificationOccurred('success');
       else if(kind === 'err') H.notificationOccurred('error');
+      else if(kind === 'select') H.selectionChanged();
       else H.impactOccurred('light');
     } else if(navigator.vibrate){ navigator.vibrate(kind === 'win' ? [50, 50, 50] : 12); }
   }catch(e){}
