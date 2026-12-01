@@ -1,7 +1,7 @@
 // Модель пути: этап диалога, секунды по этапам. Этапы переключает человек, не таймер.
-import { state, update } from './store.js?v=5615d9b2b5';
-import { ensureBlocks } from './blocks.js?v=5615d9b2b5';
-import { DIALOGS } from '../data/dialogs.js?v=5615d9b2b5';
+import { state, update } from './store.js?v=e74f2c4b58';
+import { ensureBlocks } from './blocks.js?v=e74f2c4b58';
+import { DIALOGS } from '../data/dialogs.js?v=e74f2c4b58';
 
 export const STAGES = ['listen', 'follow', 'speak', 'exam', 'done'];
 export const DAY_GOAL_SEC = 3 * 3600;
@@ -10,10 +10,13 @@ export const dstr = (off = 0) => { const d = new Date(); d.setDate(d.getDate() +
 export const dlgState = id => state.path[id] || { stage: 'listen', sec: { l: 0, f: 0, s: 0 }, heard: [], rec: {} };
 export const daySec = (d = dstr()) => { const r = state.days[d]; return r ? (r.l || 0) + (r.f || 0) + (r.s || 0) : 0; };
 
-// Текущий диалог: первый, не доведённый до «done»; иначе последний.
+// Текущий диалог: первый, не доведённый до «done»; дальше по пути, если человек уже занимался более поздним диалогом (EXAM-SPEC §0:
+// без экзамена диалог не закрывается, а Home ведёт туда, где человек занимался последним). Иначе последний.
 export function currentIndex(){
   const i = DIALOGS.findIndex(d => dlgState(d.id).stage !== 'done');
-  return i < 0 ? DIALOGS.length - 1 : i;
+  if(i < 0) return DIALOGS.length - 1;
+  let r = -1, at = 0; DIALOGS.forEach((d, k) => { const a = dlgState(d.id).at || 0; if(a > at){ at = a; r = k; } });
+  return r > i && dlgState(DIALOGS[r].id).stage !== 'done' ? r : i;
 }
 // Добавить секунды активного времени (кольцо считает только Play: слушать/следить/говорить).
 export function addTime(id, kind, sec){
@@ -78,7 +81,14 @@ export function setStage(id, stage){
 export const TASKS = ['listen', 'follow', 'speak'];
 export const tasksOf = id => Object.assign({ listen: false, follow: false, speak: false }, dlgState(id).tasks || tasksFromStage(dlgState(id).stage));
 export const tasksDone = id => { const t = tasksOf(id); return TASKS.filter(k => t[k]).length; };
-export const nextTask = id => { const t = tasksOf(id); return TASKS.find(k => !t[k]) || 'listen'; };   // recommended: first not done, in order
+export const nextTask = id => { const t = tasksOf(id); return TASKS.find(k => !t[k]) || 'listen'; };   // (old hub, kept for the cloud merge only)
+// EXAM-SPEC §0 (owner 1.12, option Б): tasks have no done state. The hub recommends the task after the one used last
+// (Слушать → Следить → Говорить → Слушать); first visit = Слушать. path[id].last = last task opened, path[id].at = when.
+export const lastTask = id => dlgState(id).last || null;
+export const recTask = id => { const l = lastTask(id); return l ? TASKS[(TASKS.indexOf(l) + 1) % 3] : 'listen'; };
+export function setLast(id, task){
+  update(s => { const p = s.path[id] || (s.path[id] = { stage: 'listen', sec: { l: 0, f: 0, s: 0 }, heard: [], rec: {} }); p.last = task; p.at = Date.now(); });
+}
 export function tasksFromStage(stage){                      // one-time migration of the old stage (store.migrate)
   const i = ['listen', 'follow', 'speak', 'exam', 'done'].indexOf(stage);
   return { listen: i >= 1, follow: i >= 2, speak: i >= 3 };

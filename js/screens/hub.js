@@ -1,13 +1,13 @@
-// Dialog hub (design-review/2026-12-01-hub/SPEC.md §1): cover, progress «k из 3» (no per-dialog time: owner 1.12, hours must not read as a norm), three mandatory tasks (the person closes each one with
-// «Готово» on the task screen), two optional ones. Any task opens in any order; the recommended next one is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=5615d9b2b5';
-import { cover } from '../data/covers.js?v=5615d9b2b5';
-import { register, go, back } from '../core/router.js?v=5615d9b2b5';
-import { L } from '../core/i18n.js?v=5615d9b2b5';
-import { tasksOf, tasksDone, nextTask, TASKS } from '../core/path.js?v=5615d9b2b5';
-import * as cards from '../features/cards.js?v=5615d9b2b5';
-import { buzz } from '../core/tg.js?v=5615d9b2b5';
-import { nbTitle, ruTitle } from './path.js?v=5615d9b2b5';
+// Dialog hub (design-review/2026-12-01-hub/SPEC.md §1, EXAM-SPEC §0 — owner 1.12 option Б): cover, exam status line (no «k из 3», no bar, no per-dialog
+// time), three practice tasks without a done state, two optional ones. Any task opens in any order; the one after the task used last is outlined with «Дальше».
+import { DIALOGS } from '../data/dialogs.js?v=e74f2c4b58';
+import { cover } from '../data/covers.js?v=e74f2c4b58';
+import { register, go, back } from '../core/router.js?v=e74f2c4b58';
+import { L } from '../core/i18n.js?v=e74f2c4b58';
+import { recTask, dlgState, TASKS } from '../core/path.js?v=e74f2c4b58';
+import * as cards from '../features/cards.js?v=e74f2c4b58';
+import { buzz } from '../core/tg.js?v=e74f2c4b58';
+import { nbTitle, ruTitle } from './path.js?v=e74f2c4b58';
 
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {
@@ -20,17 +20,13 @@ const IC = {
 const BACK = '<svg width="24" height="24" ' + SV + '><path d="m15 18-6-6 6-6"/></svg>';
 const CHK = '<span class="hb-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 const CHEV = '<span class="hb-chev" aria-hidden="true"><svg width="20" height="20" ' + SV + '><path d="m9 6 6 6-6 6"/></svg></span>';
-// «Готово» on a task screen sets this; the hub animates that task's check and bar segment once (AD hub step 1, edit 3)
-let justClosed = null;
-export const markClosed = (i, task) => { justClosed = { i, task }; };
 export const TASK_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'] };
-const HINT = { listen: ['Пока губы не повторяют сами', 'Until your lips repeat it by themselves'], follow: ['Читай текст, слыша каждое слово', 'Read the text, hearing every word'], speak: ['Повторяй вслух за диктором', 'Repeat aloud after the speaker'] };
+const HINT = { listen: ['Пока губы сами не начнут повторять', 'Until your lips repeat it by themselves'], follow: ['Читай текст, слыша каждое слово', 'Read the text, hearing every word'], speak: ['Повторяй вслух за диктором', 'Repeat aloud after the speaker'] };
 
 const newWords = n => { const k = n % 10, h = n % 100; return n + (h >= 11 && h <= 14 ? ' новых слов' : k === 1 ? ' новое слово' : k >= 2 && k <= 4 ? ' новых слова' : ' новых слов'); };
 
 register('hub', (app, { i }) => {
-  const d = DIALOGS[i], t = tasksOf(d.id), k = tasksDone(d.id), rec = k < 3 ? nextTask(d.id) : null;
-  const jc = justClosed && justClosed.i === i ? justClosed.task : null; justClosed = null;
+  const d = DIALOGS[i], passed = dlgState(d.id).stage === 'done', rec = recTask(d.id);
   const nx = DIALOGS[i + 1];
   const fresh = cards.learning(cards.forDialog(i)).length;
   const row = (key, title, hint, status, cls = '') => '<button class="hb-task' + cls + '" data-task="' + key + '"><span class="hb-ic">' + IC[key] + '</span>' +
@@ -39,11 +35,10 @@ register('hub', (app, { i }) => {
     '<div class="top hub-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '">' + BACK + '</button></div>' +
     '<img class="hub-cv" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
     '<h1 class="hub-t" lang="nb">' + nbTitle(d) + '</h1><p class="hub-s">' + L('Диалог ', 'Dialogue ') + (i + 1) + ' · ' + ruTitle(d) + '</p>' +
-    '<div class="hub-prog"><span>' + (k === 3 ? '<b>' + L('Диалог пройден', 'Dialogue done') + '</b>' : '<b>' + k + L(' из 3', ' of 3') + '</b>' + L(' обязательных заданий', ' required tasks')) + '</span></div>' +
-    '<div class="hub-bar" role="img" aria-label="' + k + L(' из 3', ' of 3') + '">' + TASKS.map(x => '<i' + (t[x] ? ' class="f' + (x === jc ? ' pop' : '') + '"' : '') + '></i>').join('') + '</div>' +
-    '<p class="hub-sec">' + L('Обязательные', 'Required') + '</p>' +
-    TASKS.map(x => row(x, L(...TASK_LABEL[x]), L(...HINT[x]), t[x] ? (x === jc ? CHK.replace('hb-chk', 'hb-chk pop') : CHK) : x === rec ? '<span class="hub-pill">' + L('Дальше', 'Next') + '</span>' : CHEV, x === rec ? ' rec' : '')).join('') +
-    (k === 3 && nx ? '<button class="hub-next" id="hnext">' + L('Диалог ', 'Dialogue ') + (i + 2) + '\u00a0›</button>' : '') +
+    (passed ? '<p class="hub-ex ok">' + CHK + L('Диалог пройден', 'Dialogue done') + '</p>' : '') +   // «Экзамен не сдан» comes back with the exam card (AD no-done review)
+    '<p class="hub-sec">' + L('Занятия', 'Practice') + '</p>' +
+    TASKS.map(x => row(x, L(...TASK_LABEL[x]), L(...HINT[x]), x === rec ? '<span class="hub-pill">' + L('Дальше', 'Next') + '</span>' : CHEV, x === rec ? ' rec' : '')).join('') +
+    (passed && nx ? '<button class="hub-next" id="hnext">' + L('Диалог ', 'Dialogue ') + (i + 2) + '\u00a0›</button>' : '') +
     '<p class="hub-sec">' + L('Дополнительно', 'Extra') + '</p>' +
     row('words', L('Слова диалога', 'Dialogue words'), fresh ? L(newWords(fresh) + ' в\u00a0карточки', fresh + (fresh === 1 ? ' new word' : ' new words') + ' for the cards') : L('Все слова отмечены как знакомые', 'All words are marked as known'), CHEV) +
     row('chips', L('Собери реплику', 'Build a line'), L('Предложения из новых слов', 'Sentences from the new words'), CHEV) +

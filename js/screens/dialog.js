@@ -1,24 +1,24 @@
 // Task screen of a dialog (design-review/2026-12-01-hub/SPEC.md §2), opened from the hub: «Слушать» (cover, no text), «Следить» (karaoke),
 // «Говорить» (karaoke, translation off; «После диктора» pauses after each line for the person to repeat). No mode switch: the hub picks the task;
-// «Готово» at the bottom closes the task (after 30 s of activity in this visit) and returns to the hub.
+// No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=5615d9b2b5';
-import { cover } from '../data/covers.js?v=5615d9b2b5';
-import { register, back, go, prev } from '../core/router.js?v=5615d9b2b5';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=5615d9b2b5';
-import { state, update } from '../core/store.js?v=5615d9b2b5';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, dlgTotal, addTime, tasksOf, nextTask, setTask } from '../core/path.js?v=5615d9b2b5';
-import * as P from '../core/player.js?v=5615d9b2b5';
-import { karaoke } from '../features/karaoke.js?v=5615d9b2b5';
-import { buzz, swipes } from '../core/tg.js?v=5615d9b2b5';
-import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=5615d9b2b5';
-import { toast } from '../features/toast.js?v=5615d9b2b5';
-import { BUILD } from '../core/build.js?v=5615d9b2b5';
-import { nbTitle, ruTitle } from './path.js?v=5615d9b2b5';
-import { markClosed, TASK_LABEL } from './hub.js?v=5615d9b2b5';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=5615d9b2b5';
-import { ringSVG, setRing } from '../core/ring.js?v=5615d9b2b5';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=5615d9b2b5';
+import { DIALOGS } from '../data/dialogs.js?v=e74f2c4b58';
+import { cover } from '../data/covers.js?v=e74f2c4b58';
+import { register, back, go } from '../core/router.js?v=e74f2c4b58';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=e74f2c4b58';
+import { state, update } from '../core/store.js?v=e74f2c4b58';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=e74f2c4b58';
+import * as P from '../core/player.js?v=e74f2c4b58';
+import { karaoke } from '../features/karaoke.js?v=e74f2c4b58';
+import { buzz, swipes } from '../core/tg.js?v=e74f2c4b58';
+import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=e74f2c4b58';
+import { toast } from '../features/toast.js?v=e74f2c4b58';
+import { BUILD } from '../core/build.js?v=e74f2c4b58';
+import { nbTitle, ruTitle } from './path.js?v=e74f2c4b58';
+import { TASK_LABEL } from './hub.js?v=e74f2c4b58';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=e74f2c4b58';
+import { ringSVG, setRing } from '../core/ring.js?v=e74f2c4b58';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=e74f2c4b58';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -30,8 +30,8 @@ const ICON = {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 register('dialog', (app, { i, task, autoplay }) => {
   const d = DIALOGS[i];
-  const mode = ['listen', 'follow', 'speak'].includes(task) ? task : nextTask(d.id);
-  let visit = 0;                                                   // active seconds in this visit → «Готово» after 30 s
+  const mode = ['listen', 'follow', 'speak'].includes(task) ? task : recTask(d.id);
+  setLast(d.id, mode);                                             // the hub recommends the task after this one; Home shows it
   let counted = false, showTr = false, timing = null, offline = false, kar = null, disposed = false, resume = false;
   const player = P.load(i, mode);
   const audio = player.audio;
@@ -58,7 +58,6 @@ register('dialog', (app, { i, task, autoplay }) => {
           '<div class="dinfo"><p class="dinfo-l" id="binfo"></p><span class="top-slot" id="tring"></span></div>' +
         '</div>' +
         (mode === 'listen' ? listenBody(total) : followBody()) +
-        '<button class="done-btn" id="done"' + (doneShown() ? '' : ' hidden') + '>' + L('Готово', 'Done') + '</button>' +
         '<div class="dock glass" id="dock">' +
           '<button class="pill-rate" id="rate" aria-label="' + L('Скорость', 'Speed') + '">' + ((state.rate || 1) === 1 ? '1×' : '0.75×') + '</button>' +
           '<div class="dmid"><div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div><div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div></div>' +
@@ -108,18 +107,9 @@ register('dialog', (app, { i, task, autoplay }) => {
       '</div></div>';
   }
 
-  const doneShown = () => visit >= 30 || !!tasksOf(d.id)[mode];
-  function finish(){                                               // «Готово»: the task is closed, back to the hub
-    endTurn(false); audio.pause(); buzz('win');
-    const closed = setTask(d.id, mode); markClosed(i, mode);
-    if(closed) P.unload();   // no toast: the hub itself says «Диалог пройден» (AD R2-1)
-    const pv = prev();
-    if(pv && pv.name === 'hub' && pv.params.i === i) back(); else go('hub', { i }, { replace: true });
-  }
   function bind(){
     const q = s => app.querySelector(s);
     q('#bk').onclick = back;
-    q('#done').onclick = finish;
     app.querySelectorAll('.roles .role').forEach(b => { b.onclick = () => {
       if(b.dataset.r === role()) return;
       update(s => { (s.speakRole || (s.speakRole = {}))[d.id] = b.dataset.r; }); endTurn(!!turn); buzz('select');   // switching role during a turn plays on
@@ -165,7 +155,6 @@ register('dialog', (app, { i, task, autoplay }) => {
   const sync = () => { const p = app.querySelector('#play'), on = !audio.paused || !!(turn && turn.run !== null); if(p){ p.innerHTML = on ? PAUSE : PLAY; p.setAttribute('aria-label', on ? L('Пауза', 'Pause') : L('Играть', 'Play')); } tick(); };   // the turn counts as «playing»
   const off = P.subscribe(sync);
   const iv = setInterval(() => {
-    if(!audio.paused || (turn && turn.run !== null)){ visit++; if(visit === 30){ const b = app.querySelector('#done'); if(b) b.hidden = false; } }
     tick();
   }, 1000);
   // Progress bar: driven every frame (timeupdate fires ~4×/s and iOS reports currentTime in coarse steps → the bar moved in jerks).
