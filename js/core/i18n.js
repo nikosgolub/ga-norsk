@@ -1,10 +1,10 @@
-import { state } from './store.js?v=f053d7c168';
+import { state } from './store.js?v=99cb7f04b7';
 // RU — основной, EN — вторая локаль (остальные языки позже). L('русский','english').
 export const L = (ru, en) => (state.lang === 'en' ? en : ru);
 export const tx = (o, k) => (state.lang === 'en' && o[k + 'En']) || o[k + 'Ru'] || o[k];
 export const fmtDur = sec => {            // «1 ч 12 мин» (м:сс — только в плеере)
   const m = Math.floor(sec / 60), h = Math.floor(m / 60);
-  return h ? h + L(' ч ', ' h ') + (m % 60) + L(' мин', ' min') : m + L(' мин', ' min');
+  return h ? h + L('\u00a0ч\u00a0', '\u00a0h\u00a0') + (m % 60) + L('\u00a0мин', '\u00a0min') : m + L('\u00a0мин', '\u00a0min');   // never split «5 ч 12 / мин»
 };
 
 export const fmtLive = sec => (sec < 60 ? Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0') : fmtDur(sec));   // «0:42» до первой минуты
