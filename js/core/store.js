@@ -1,6 +1,6 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=4d5f032a87';
+import { TG, hasCloud } from './tg.js?v=de94e022a5';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 40;       // Telegram allows 1024 keys per bot user; 40 × 3.8 KB is plenty even with all 662 words graded
@@ -94,6 +94,8 @@ function mergeStates(a, b){                       // a, b: whole states; returns
     if(w.known) n.known = true; if(w.hid) n.hid = true;
   }
   m.knownWords = Array.from(new Set([].concat(a.knownWords || [], b.knownWords || [])));
+  const wl = m.wordsLog = Object.assign({}, a.wordsLog);   // learned-word snapshots: max per day
+  for(const d in b.wordsLog || {}) wl[d] = mx(wl[d], b.wordsLog[d]);
   return m;
 }
 function cloudRead(){

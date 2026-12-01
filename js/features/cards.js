@@ -1,11 +1,11 @@
 // «Мои карточки» (R9): слова всех диалогов добавляются сами и лежат в папке своего диалога (первое вхождение).
 // Сгенерированные слова виртуальные (js/data/dialog-words.js); в state.cards.list хранятся только изменённые: {n, s: уровень 0–5, d: день повтора, known?, hid?}
 // и собственные слова человека (с r/ctx). Повторение — только слова начатых диалогов.
-import { state, update } from '../core/store.js?v=4d5f032a87';
-import { base } from './lookup.js?v=4d5f032a87';
-import { DIALOG_WORDS } from '../data/dialog-words.js?v=4d5f032a87';
-import { DIALOGS } from '../data/dialogs.js?v=4d5f032a87';
-import { dlgState, dlgTotal } from '../core/path.js?v=4d5f032a87';
+import { state, update } from '../core/store.js?v=de94e022a5';
+import { base } from './lookup.js?v=de94e022a5';
+import { DIALOG_WORDS } from '../data/dialog-words.js?v=de94e022a5';
+import { DIALOGS } from '../data/dialogs.js?v=de94e022a5';
+import { dlgState, dlgTotal, examOf } from '../core/path.js?v=de94e022a5';
 
 export const SRS_INT = [1, 3, 7, 14, 30];
 export const dnum = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
@@ -55,3 +55,30 @@ export function grade(w, ok){
   });
 }
 export const nextDue = () => { const t = dnum(), ds = list().map(w => w.d).filter(d => d !== undefined && d > t); return ds.length ? Math.min(...ds) - t : 0; };
+
+// Learned words (WORD-COUNT SPEC 1.12, no CEFR levels): unique lemma keys from dialogs whose exam is passed (hidden cards still count)
+// plus words marked «Знаю» (generated cards with known, state.knownWords). Returns { n, exam, known } — known = only via «Знаю».
+export function learned(){
+  const passed = new Set(DIALOGS.map((d, i) => examOf(d.id).passed || dlgState(d.id).stage === 'done' ? i : -1).filter(i => i >= 0));
+  const ex = new Set(), kn = new Set();
+  gen().forEach(g => { if(passed.has(g.dlg)) ex.add(g.key); });
+  list().forEach(o => { if(o.known && !o.hid) kn.add(key(o.n)); });
+  (state.knownWords || []).forEach(x => kn.add(key(x)));
+  let only = 0; kn.forEach(k => { if(!ex.has(k)) only++; });
+  return { n: ex.size + only, exam: ex.size, known: only };
+}
+// Daily snapshot for «За эту неделю»: state.wordsLog[dnum] = count, last 14 days; written only when the value changes.
+export function logWords(){
+  const n = learned().n, t = dnum(), lg = state.wordsLog || {};
+  if(lg[t] === n) return;
+  update(s => { const w = s.wordsLog = s.wordsLog || {}; w[t] = n; for(const d in w) if(+d < t - 13) delete w[d]; });
+}
+export function weekDelta(){
+  const lg = state.wordsLog || {}, t = dnum(), days = Object.keys(lg).map(Number).sort((a, b) => a - b);
+  if(!days.length) return 0;
+  const old = days.filter(d => d <= t - 7), ref = old.length ? old[old.length - 1] : days[0];
+  return Math.max(0, learned().n - lg[ref]);
+}
+let wantTab = null;   // «Мои слова» in the word sheet opens the Cards folders on «Знаю»
+export const setWantTab = t => { wantTab = t; };
+export const takeWantTab = () => { const t = wantTab; wantTab = null; return t; };

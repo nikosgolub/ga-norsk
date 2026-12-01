@@ -1,16 +1,16 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=4d5f032a87';
-import { L, wordsN } from '../core/i18n.js?v=4d5f032a87';
-import * as cards from '../features/cards.js?v=4d5f032a87';
-import { buzz } from '../core/tg.js?v=4d5f032a87';
-import { toast } from '../features/toast.js?v=4d5f032a87';
-import { update } from '../core/store.js?v=4d5f032a87';
-import { DIALOGS } from '../data/dialogs.js?v=4d5f032a87';
-import { cover } from '../data/covers.js?v=4d5f032a87';
-import { nbTitle } from './path.js?v=4d5f032a87';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=4d5f032a87';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=4d5f032a87';
-import { emKey, emojiOf } from '../features/emoji.js?v=4d5f032a87';
+import { register, go, back, rerender } from '../core/router.js?v=de94e022a5';
+import { L, wordsN } from '../core/i18n.js?v=de94e022a5';
+import * as cards from '../features/cards.js?v=de94e022a5';
+import { buzz } from '../core/tg.js?v=de94e022a5';
+import { toast } from '../features/toast.js?v=de94e022a5';
+import { update } from '../core/store.js?v=de94e022a5';
+import { DIALOGS } from '../data/dialogs.js?v=de94e022a5';
+import { cover } from '../data/covers.js?v=de94e022a5';
+import { nbTitle } from './path.js?v=de94e022a5';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=de94e022a5';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=de94e022a5';
+import { emKey, emojiOf } from '../features/emoji.js?v=de94e022a5';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -46,6 +46,7 @@ register('cards', app => {
 // One dialog's words: Изучаю / Знаю switch, review of this dialog only
 register('cdlg', (app, { i }) => {
   const d = DIALOGS[i], st = cards.dialogStats(i), all = cards.forDialog(i);
+  const want = cards.takeWantTab(); if(want) tab = want;
   const learn = cards.learning(all), knownL = cards.knownCards(all), dueN = cards.due(i).length;
   const shown = tab === 'known' ? knownL : learn;
   app.innerHTML =
