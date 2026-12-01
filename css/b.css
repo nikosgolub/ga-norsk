@@ -449,3 +449,5 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 /* AD thread review 1.12: light-theme thread gray visible on the page */
 .theme-light .thread::before,.theme-light .ti .nd::before{background:#CFCBDB}
 .theme-light .ti .nd.ok::before,.theme-light .ti .nd.ring::before{background:#7D7AFF}
+/* AD 1.12: white-background covers lose their edge on the light page — 1 px inner outline on list covers/thumbs (light theme only) */
+.theme-light .ti.nx img,.theme-light .crow img,.theme-light .mini img,.theme-light .m-plate img,.theme-light .ccard .cv{outline:1px solid rgba(20,20,40,.08);outline-offset:-1px}
