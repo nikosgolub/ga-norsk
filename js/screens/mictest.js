@@ -1,10 +1,10 @@
 // Exam probe (owner 1.12): can the Telegram webview record the microphone, and how well does the recognizer hear
 // Norwegian? Opened only by the link t.me/ganorsk_app?startapp=mic (or ?mic in the URL). Not part of the course yet.
-import { DIALOGS } from '../data/dialogs.js?v=c8914f1348';
-import { register, back } from '../core/router.js?v=c8914f1348';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=c8914f1348';
-import { micSupport, openMic, record, transcribe } from '../exam/rec.js?v=c8914f1348';
-import { score, stripSpeaker } from '../exam/score.js?v=c8914f1348';
+import { DIALOGS } from '../data/dialogs.js?v=b651dde0fe';
+import { register, back } from '../core/router.js?v=b651dde0fe';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=b651dde0fe';
+import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=b651dde0fe';
+import { score, stripSpeaker } from '../exam/score.js?v=b651dde0fe';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LINES = DIALOGS.slice(0, 3).flatMap(d => d.lines.map(l => ({ no: stripSpeaker(l.no), ru: stripSpeaker(l.ru) })));
@@ -22,6 +22,8 @@ register('mictest', app => {
     '<button class="mt-rec" id="rec">Записать</button>' +
     '<div class="mt-res" id="res" aria-live="polite"></div>' +
     '<div class="mt-row"><button class="mt-sec" id="again" hidden>Послушать себя</button><button class="mt-sec" id="nx">Другая фраза ›</button></div>' +
+    '<h2 class="mt-h2">Встроенное распознавание</h2><p class="mt-p">То же самое, но распознаёт сам телефон (Apple), без нашего сервера. Скажи ту же фразу.</p>' +
+    '<button class="mt-sec" id="apple">Сказать для телефона</button><div class="mt-res" id="ares" aria-live="polite"></div>' +
     '<h2 class="mt-h2">Долгая запись</h2><p class="mt-p">Минута без касаний, как при сдаче диалога целиком. Положи телефон и говори что угодно — проверим, не погаснет ли экран и не оборвётся ли запись.</p>' +
     '<button class="mt-sec" id="long">Записать минуту</button><div class="mt-res" id="lres" aria-live="polite"></div>' +
     '<p class="mt-diag" id="diag"></p></div>';
@@ -33,6 +35,28 @@ register('mictest', app => {
   $('#bk').onclick = back;
   $('#nx').onclick = () => { if(busy) return; k = (k + 1) % LINES.length; buzz('tap'); show(); };
   $('#again').onclick = () => { if(lastUrl) new Audio(lastUrl).play().catch(() => {}); };
+  // built-in recognizer (Apple on iOS) for comparison: nb-NO, best of 5 alternatives by score
+  const ab = $('#apple'), ares = $('#ares');
+  ab.onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ ares.innerHTML = '<p class="mt-bad">Встроенного распознавания нет.</p>'; return; }
+    if(busy) return; busy = true; closeMic(); ares.innerHTML = '';
+    const r = new SR(); r.lang = 'nb-NO'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+    const t0 = performance.now(); let got = false;
+    ab.textContent = 'Слушаю…';
+    r.onresult = e => {
+      got = true; const alts = [...e.results[0]].map(a => a.transcript);
+      const best = alts.map(t => ({ t, s: score(LINES[k].no, t) })).sort((a, b) => b.s.pct - a.s.pct)[0], ok = best.s.pct >= PASS;
+      buzz(ok ? 'win' : 'tap');
+      ares.innerHTML = '<p class="mt-k">' + (ok ? 'Засчитано' : 'Не засчитано') + ' · ' + best.s.hit + ' из ' + best.s.total + ' слов</p>' +
+        '<p class="mt-w" lang="nb">' + best.s.tokens.map(x => '<span class="' + (x.ok === false ? 'miss' : 'hit') + '">' + esc(x.t) + '</span>').join(' ') + '</p>' +
+        '<p class="mt-heard">Телефон услышал: <span lang="nb">' + alts.map(t => '«' + esc(t) + '»').join(', ') + '</span></p>' +
+        '<p class="mt-diag">ответ ' + ((performance.now() - t0) / 1000).toFixed(1) + ' с от нажатия</p>';
+    };
+    r.onerror = e => { ares.innerHTML = '<p class="mt-bad">Ошибка встроенного распознавания: ' + esc(e.error || e) + '</p>'; };
+    r.onend = () => { busy = false; ab.textContent = 'Сказать для телефона'; if(!got && !ares.innerHTML) ares.innerHTML = '<p class="mt-bad">Телефон ничего не распознал.</p>'; };
+    try{ r.start(); }catch(e){ busy = false; ab.textContent = 'Сказать для телефона'; ares.innerHTML = '<p class="mt-bad">Не запустилось: ' + esc(e.message || e) + '</p>'; }
+  };
   // long take: does the mic survive 60 s hands-off (iPhone auto-lock)? recorded seconds vs wall-clock seconds
   const lb = $('#long'), lres = $('#lres');
   lb.onclick = async () => {
