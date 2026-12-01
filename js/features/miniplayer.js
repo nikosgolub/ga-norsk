@@ -1,15 +1,16 @@
 // Мини-плеер на главной и в карточках: звук не гаснет при выходе из диалога.
 import { DIALOGS } from '../data/dialogs.js?v=36c8cb1356';
 import { cover } from '../data/covers.js?v=36c8cb1356';
-import { current, playing, toggle, subscribe } from '../core/player.js?v=36c8cb1356';
+import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=36c8cb1356';
 import { go } from '../core/router.js?v=36c8cb1356';
 import { state } from '../core/store.js?v=36c8cb1356';
-import { dayDone } from '../core/blocks.js?v=36c8cb1356';
+import { dayDone, remaining, blockLen } from '../core/blocks.js?v=36c8cb1356';
 import { L } from '../core/i18n.js?v=36c8cb1356';
 import { nbTitle } from '../screens/path.js?v=36c8cb1356';
 
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+const RR = 24.25, RC = 2 * Math.PI * RR;   // ring 52, stroke 3.5
 const SCREENS = new Set(['home', 'cards', 'path', 'stats']);
 
 export function mountMini(name, app){
@@ -23,10 +24,20 @@ export function mountMini(name, app){
       el = document.createElement('div'); el.className = 'mini glass'; document.body.appendChild(el); app.classList.add('has-mini');
       el.onclick = e => { if(e.target.closest('.mini-pp')) toggle(); else go('dialog', { i: P.i }); };
     }
-    el.innerHTML = '<img src="' + cover(d.id) + '" alt="" width="40" height="40"><span class="mini-tx"><small>' + L('Диалог ', 'Dialogue ') + (P.i + 1) + ' · ' + (P.mode === 'follow' ? L('Следить', 'Follow') : L('Слушать', 'Listen')) + '</small><b class="mini-t" lang="nb">' + nbTitle(d) + '</b></span>' +
-      '<button class="mini-pp" aria-label="' + (playing() ? L('Пауза', 'Pause') : L('Играть', 'Play')) + '">' + (playing() ? PAUSE : PLAY) + '</button>';
+    // MINI-PLAY UPDATE 1.12 (B): title on top, caption under it; time left of the block + Play/Pause inside a draining ring
+    el.innerHTML = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t" lang="nb">' + nbTitle(d) + '</b><small>' + L('Диалог ', 'Dialogue ') + (P.i + 1) + ' · ' + (P.mode === 'follow' ? L('Следить', 'Follow') : L('Слушать', 'Listen')) + '</small></span>' +
+      '<span class="mini-left num"></span><span class="mini-ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="trk" cx="26" cy="26" r="' + RR + '"/><circle class="arc" cx="26" cy="26" r="' + RR + '" stroke-dasharray="' + RC.toFixed(2) + '"/></svg>' +
+      '<button class="mini-pp" aria-label="' + (playing() ? L('Пауза', 'Pause') : L('Играть', 'Play')) + '">' + (playing() ? PAUSE : PLAY) + '</button></span>';
+    tick();
   };
+  const tick = () => {
+    if(!el) return;
+    const left = remaining(pending()), s = Math.max(0, Math.round(left)), t = el.querySelector('.mini-left'), a = el.querySelector('.arc');
+    if(t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    if(a) a.setAttribute('stroke-dashoffset', (RC * (1 - Math.min(1, left / blockLen()))).toFixed(2));
+  };
+  const iv = setInterval(tick, 1000);
   draw();
   const off = subscribe(() => { const P = current(); if(!!P !== !!el || el) draw(); });
-  return () => { off(); if(el) el.remove(); app.classList.remove('has-mini'); };
+  return () => { off(); clearInterval(iv); if(el) el.remove(); app.classList.remove('has-mini'); };
 }

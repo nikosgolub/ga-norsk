@@ -7,6 +7,10 @@ run('minichart', async ({ ok, page }) => {
     await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('#dock'); await p.waitForTimeout(500); await p.click('#bk'); await p.waitForSelector('.mini'); await p.waitForTimeout(800);
     const m = await p.evaluate(() => { const b = document.querySelector('.mini-pp'), r = b.getBoundingClientRect(), cs = getComputedStyle(b); return { w: Math.round(r.width), h: Math.round(r.height), bg: cs.backgroundColor }; });
     ok(scheme + ': mini Play/Pause is a 44 round neutral button', m.w === 44 && m.h === 44 && m.bg === (scheme === 'light' ? 'rgb(236, 233, 242)' : 'rgb(74, 74, 90)'));
+    const g = await p.evaluate(() => { const m = document.querySelector('.mini'), tx = m.querySelector('.mini-tx'), t = tx.children[0], c = tx.children[1], ring = m.querySelector('.mini-ring').getBoundingClientRect(), pp = m.querySelector('.mini-pp').getBoundingClientRect(), off = parseFloat(m.querySelector('.arc').getAttribute('stroke-dashoffset'));
+      return { h: Math.round(m.getBoundingClientRect().height), order: t.classList.contains('mini-t') && c.tagName === 'SMALL', left: m.querySelector('.mini-left').textContent, ring: Math.round(ring.width), inside: Math.abs((ring.left + ring.width / 2) - (pp.left + pp.width / 2)) < 1, off, ell: getComputedStyle(t).textOverflow, sx: document.documentElement.scrollWidth <= innerWidth }; });
+    ok(scheme + ': mini B: height 68, title over caption, time left m:ss, Play inside a 52 ring that has drained a bit', g.h === 68 && g.order && /^\d{1,2}:\d\d$/.test(g.left) && g.ring === 52 && g.inside && g.off >= 0 && g.ell === 'ellipsis' && g.sx);
+    if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/mini-' + scheme + '.png' });
     const lbl0 = await p.evaluate(() => document.querySelector('.mini-pp').getAttribute('aria-label'));
     await p.click('.mini-pp'); await p.waitForTimeout(400);
     ok(scheme + ': tap toggles playback and stays on Home', await p.evaluate(l => document.querySelector('.mini-pp').getAttribute('aria-label') !== l && !document.querySelector('.dlg'), lbl0));

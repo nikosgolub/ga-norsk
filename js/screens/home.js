@@ -3,6 +3,7 @@ import { DIALOGS } from '../data/dialogs.js?v=36c8cb1356';
 import { cover } from '../data/covers.js?v=36c8cb1356';
 import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=36c8cb1356';
 import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=36c8cb1356';
+import { ringSVG, setRing } from '../core/ring.js?v=36c8cb1356';
 import { GA_LOGO } from '../core/logo.js?v=36c8cb1356';
 import * as P from '../core/player.js?v=36c8cb1356';
 import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=36c8cb1356';
@@ -14,19 +15,8 @@ import { state, update } from '../core/store.js?v=36c8cb1356';
 import * as cards from '../features/cards.js?v=36c8cb1356';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
-// Day indicator = filled pie (R10 §15): track --line, blue sector from 12 o'clock; the 10-min tick stays at 20° (svg is rotated −90°)
-const PR = 36;
-const pieD = f => {
-  if(f <= 0) return '';
-  if(f >= 0.9999) return 'M0 36a36 36 0 1 0 72 0a36 36 0 1 0-72 0z';
-  const t = 2 * Math.PI * f;
-  return 'M36 36L72 36A36 36 0 ' + (f > 0.5 ? 1 : 0) + ' 1 ' + (36 + Math.cos(t) * PR).toFixed(2) + ' ' + (36 + Math.sin(t) * PR).toFixed(2) + 'Z';
-};
-function ring(sec){
-  const f = Math.min(1, sec / DAY_GOAL_SEC);
-  return '<svg class="ring72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="var(--line)"/>' +
-    '<path id="arc" fill="var(--ring-day)" d="' + pieD(f) + '"/></svg>';
-}
+// Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
+const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
 // Day line (owner 30.11): goal 3 h, minimum 1.5 h; the streak still counts from 10 min
 const remain = sec => dayDone() ? L('цель дня выполнена', 'goal reached') : sec < 90 * 60 ? L('цель 3 ч, минимум 1,5 ч', 'goal 3 h, minimum 1.5 h')
   : sec >= DAY_GOAL_SEC ? L('цель дня выполнена', 'goal reached') : L('минимум есть · до цели ещё ', 'minimum done · to the goal: ') + fmtDur(DAY_GOAL_SEC - sec);
@@ -74,7 +64,7 @@ register('home', app => {
   bindThread(app);
   const live = () => {
     const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);
-    const arc = app.querySelector('#arc'); if(arc) arc.setAttribute('d', pieD(f));
+    setRing(app.querySelector('#dring'), dayDone() ? 1 : f);
     const n = app.querySelector('#rnow'); if(n) n.textContent = dayDone() ? L('3 ч', '3 h') : fmtLive(s);
     const bh = app.querySelector('#bhl'); if(bh && dayDone()){ if(!bh.querySelector('.dchk')){ bh.innerHTML = doneLabelHTML(); app.querySelector('#bleft').textContent = doneNote(); } updateStrip(app, 0); } else if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = onBreak() ? L('после перерыва', 'after the break') : leftText(P.pending()) + L(' до перерыва', ' to the break'); updateStrip(app, P.pending()); }
     const l = app.querySelector('#sline'); if(l) l.textContent = remain(s);

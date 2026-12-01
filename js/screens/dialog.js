@@ -14,6 +14,7 @@ import { toast } from '../features/toast.js?v=36c8cb1356';
 import { BUILD } from '../core/build.js?v=36c8cb1356';
 import { nbTitle, ruTitle } from './path.js?v=36c8cb1356';
 import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=36c8cb1356';
+import { ringSVG, setRing } from '../core/ring.js?v=36c8cb1356';
 import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=36c8cb1356';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -129,8 +130,8 @@ register('dialog', (app, { i, autoplay }) => {
     if(dayDone()){ el.hidden = true; return; }                  // no block countdown after the day goal
     const left = Math.max(0, Math.ceil(remaining(P.pending()))), fr = left / blockLen();
     const t = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-    if(!el.firstChild) el.innerHTML = '<i class="tpie"></i><b></b>';
-    el.firstChild.style.setProperty('--a', (fr * 360).toFixed(1) + 'deg');
+    if(!el.firstChild) el.innerHTML = ringSVG(24, 4, fr) + '<b></b>';
+    setRing(el.firstChild, fr);
     if(el.lastChild.textContent !== t) el.lastChild.textContent = t;
     el.setAttribute('role', 'timer'); el.setAttribute('aria-label', L('До конца блока: ', 'Left in the block: ') + t);
   }

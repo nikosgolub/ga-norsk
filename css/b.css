@@ -389,3 +389,29 @@ p,.bscr-p,.ob-p,.mut,.remind,.scmp,.sub,.tip,.cap,.empty-t{text-wrap:pretty}
 html.has-ftr.has-bbar #app{padding-bottom:calc(var(--ftr-h) + 12px + 64px + 24px)}
 @media (prefers-reduced-motion:reduce){.bscr.folding{transition:none}}
 .bscr-cd,.bbar-c{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+/* MINI-PLAY UPDATE 1.12 (B): height 68, thumb 44 r10, title over caption, time left + Play inside a 52 ring draining with the block */
+.mini:not(.bbar){height:68px}
+.mini:not(.bbar) img{width:44px;height:44px;border-radius:10px}
+.mini:not(.bbar) .mini-tx .mini-t{font-size:15px;font-weight:700;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini:not(.bbar) .mini-tx small{margin-top:2px}
+.mini-left{font-size:13px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;margin-right:2px;flex:none;text-align:right}
+.mini-ring{position:relative;width:52px;height:52px;flex:none;display:grid;place-items:center}
+.mini-ring > svg{position:absolute;inset:0;width:52px;height:52px;transform:rotate(-90deg);pointer-events:none}
+.mini-ring > svg circle{fill:none;stroke-width:3.5}
+.mini-ring .trk{stroke:#3B3950}
+.theme-light .mini-ring .trk{stroke:#DEDBE6}
+.mini-ring .arc{stroke:#7D7AFF;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.mini-ring .mini-pp svg{width:20px;height:20px}
+html.has-ftr #app.has-mini{padding-bottom:calc(var(--ftr-h) + 12px + 68px + 24px)}
+/* RINGS.md (owner 1.12): every timer is a ring — track #3B3950 / light #DEDBE6, arc #7D7AFF round caps from 12 o'clock clockwise, no fill */
+.rg{flex:none;transform:rotate(-90deg);overflow:visible}
+.rg circle{fill:none}
+.rg .trk{stroke:#3B3950}
+.theme-light .rg .trk{stroke:#DEDBE6}
+.rg .arc{stroke:#7D7AFF;stroke-linecap:round}
+.day{gap:18px}
+.day .rg{width:72px;height:72px}
+.top-slot{gap:10px}
+.top-slot b,.bscr-cd{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.bscr-cd{gap:10px}
+.bbar-c{gap:10px}

@@ -5,6 +5,7 @@ import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCu
 import { currentIndex } from '../core/path.js?v=36c8cb1356';
 import { register, go, goRoot, setGuard } from '../core/router.js?v=36c8cb1356';
 import * as P from '../core/player.js?v=36c8cb1356';
+import { ringSVG, setRing } from '../core/ring.js?v=36c8cb1356';
 import { confetti } from '../features/confetti.js?v=36c8cb1356';
 import { buzz } from '../core/tg.js?v=36c8cb1356';
 
@@ -50,7 +51,7 @@ function startBreak(){
 }
 const skipBreak = () => { update(s => { const x = ensureBlocks(s); x.pendingEnd = false; x.breakUntil = 0; x.breakMin = false; x.skips = (x.skips || 0) + 1; }); buzz('tap'); goRoot('home'); };
 const heroHTML = (kind, h, p) => '<img class="bscr-img" src="' + IMG[kind] + '" alt="" width="400" height="298"><h1 class="bscr-h">' + h + '</h1><p class="bscr-p">' + p + '</p>';
-const PIE = '<i class="tpie" id="bpie"></i><b id="brk-time"></b>';
+const PIE = () => ringSVG(24, 4, 1, 'id="bpie"') + '<b id="brk-time"></b>';
 const FOLD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
 // Long break offer (after block 3 = 1 h 30 min of active time)
@@ -86,7 +87,7 @@ register('break', app => {
   const finish = () => { update(s => { const x = ensureBlocks(s); x.breakUntil = 0; x.pendingEnd = false; x.breakMin = false; }); };
   const draw = () => {
     const left = blk().breakUntil - Date.now(), done = left <= 0;
-    app.innerHTML = '<div class="bscr" data-k="break">' + (done ? '' : '<div class="bscr-top"><button class="bfold" id="brk-fold" aria-label="' + L('Свернуть', 'Collapse') + '">' + FOLD + '</button><div class="bscr-cd" role="timer">' + PIE + '</div></div>') + (done
+    app.innerHTML = '<div class="bscr" data-k="break">' + (done ? '' : '<div class="bscr-top"><button class="bfold" id="brk-fold" aria-label="' + L('Свернуть', 'Collapse') + '">' + FOLD + '</button><div class="bscr-cd" role="timer">' + PIE() + '</div></div>') + (done
       ? heroHTML(long ? 'long' : 'short', L('Отдых закончился', 'Break is over'), L('Следующий блок продолжит диалог с того места, где ты остановил паузу.', 'The next block continues the dialogue where you paused.'))
       : heroHTML(long ? 'long' : 'short', long ? L('Пора размяться', 'Time to stretch') : L('Встань на пять минут', 'Stand up for five minutes'),
           long ? L('Прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'Take a walk, move around or sit in silence. Twenty minutes off the screen.') : L('Потянись, пройдись по комнате или просто посмотри вдаль.', 'Stretch, walk around the room or just look into the distance.')) +
@@ -104,7 +105,7 @@ register('break', app => {
   const tickCd = () => {
     const left = blk().breakUntil - Date.now(), t = app.querySelector('#brk-time'), pie = app.querySelector('#bpie');
     if(t) t.textContent = fmt(left);
-    if(pie) pie.style.setProperty('--a', (Math.max(0, Math.min(1, left / total)) * 360).toFixed(1) + 'deg');
+    setRing(pie, left / total);
   };
   let finished = draw();
   if(!finished) iv = setInterval(() => {
@@ -152,7 +153,7 @@ export function mountBreakBar(name){
     if(end && buzzedFor !== b.breakUntil){ buzzedFor = b.breakUntil; buzz('win'); }
     el.innerHTML = '<img src="' + IMG[b.breakLong ? 'long' : 'short'] + '" alt="" width="40" height="40"><span class="mini-tx"><b>' + (end ? L('Перерыв закончился', 'Break is over') : L('Перерыв', 'Break')) + '</b><small>' +
       (end ? L('Начать блок\u00a0', 'Start block\u00a0') + (b.done + 1) : L('Звук вернётся после перерыва', 'Sound returns after the break')) + '</small></span>' +
-      (end ? '' : '<span class="bbar-c"><i class="tpie" style="--a:' + (Math.max(0, Math.min(1, left / breakMs(b.breakLong))) * 360).toFixed(1) + 'deg"></i><b>' + fmt(left) + '</b></span>');
+      (end ? '' : '<span class="bbar-c">' + ringSVG(24, 4, left / breakMs(b.breakLong)) + '<b>' + fmt(left) + '</b></span>');
   };
   draw(); const iv = setInterval(draw, 1000);
   return () => { clearInterval(iv); el.remove(); html.classList.remove('has-bbar'); };
