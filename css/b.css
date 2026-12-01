@@ -677,3 +677,25 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .ex-cf-s{font-size:15px;line-height:21px;color:var(--ink-2);margin:4px 0 16px}
 .ex-cf-r{display:flex;justify-content:center;align-items:center;gap:8px}
 @media (prefers-reduced-motion:reduce){.ex-mic.live i{transform:none!important;animation:none!important}.ex-mic.wait{transition:none}}
+/* Own emoji per word «Свой значок» (EMOJI-SPEC.md, ref artifact M34kcTZgVfvexJx2pMa9Xw) */
+.kem{display:inline-block;font-size:.62em;line-height:1;vertical-align:.18em;margin-left:.12em;font-weight:400;font-style:normal;-webkit-text-fill-color:initial;color:initial;background:none;text-decoration:none}
+.cem,.ctx-b b .cem{font-size:20px;line-height:1;margin-left:6px;font-weight:400;vertical-align:middle;color:initial}
+.rcard .rq{position:relative}
+.rem{position:absolute;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);font-size:56px;line-height:1;font-weight:400;font-family:system-ui}   /* card front: 16 px above the word, the word keeps its place */
+.kp{display:inline-block}
+.kw:has(.kem),.kwn{white-space:nowrap}   /* an emoji is a line-break opportunity after letters: keep word + emoji + punctuation together (spec §3) */   /* punctuation after an emoji: outside the selected word's underline (AD emoji r1, edit 1) */
+#kh .kw.sel .kp{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+.wem{margin-top:14px;padding-top:14px;border-top:1px solid var(--ring-track)}
+.wem-row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left;color:var(--ink)}
+.wem-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.wem-tx b{font-size:15px;line-height:20px;font-weight:600}
+.wem-tx small{font-size:13px;line-height:18px;color:var(--ink-2)}
+.wem-c{width:48px;height:48px;border-radius:50%;background:var(--hub-tile);display:grid;place-items:center;font-size:26px;line-height:1;flex:none}
+.wem-c.dash{background:none;border:2px dashed var(--ring-track);color:var(--ink-2)}
+.wem-b{height:44px;padding:0 8px;font-size:14px;font-weight:600;color:var(--ink-2);flex:none}
+.wem-l{font-size:13px;line-height:18px;color:var(--ink-2);margin:0 0 8px}
+.wem-pick{display:flex;flex-wrap:wrap;gap:8px}
+.wem-e{width:44px;height:44px;border-radius:14px;background:var(--hub-tile);font-size:22px;line-height:1;display:grid;place-items:center}
+.wem-other{height:44px;padding:0 16px;border-radius:22px;background:var(--hub-tile);color:var(--ink);font-size:14px;font-weight:700}
+.wem-hint{font-size:13px;line-height:18px;color:var(--ink-2);margin:8px 0 0}
+.wem-in{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}   /* 16 px: iOS does not zoom on focus */

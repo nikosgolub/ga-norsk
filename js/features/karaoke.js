@@ -1,4 +1,5 @@
 // Караоке: подсветка по реальным меткам слов (audio/NNnor.json), requestAnimationFrame от audio.currentTime.
+import { decorate } from './emoji.js?v=7e34041f3f';
 // Механика Apple Music: текущая реплика в фокусе, слово заливается по ходу, автопрокрутка с паузой при ручной прокрутке.
 const LEAD = 0.12;   // реплика становится текущей чуть раньше первого слова
 
@@ -14,6 +15,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
       '<p class="kl-tr">' + esc(l.tr || '') + '</p></div>' +
       (onHeard ? '<button class="kl-ear" data-ear="' + k + '" aria-pressed="' + heard.includes(k) + '" aria-label="Слышу эту реплику целиком"><i></i></button>' : '') + '</div>';
   }).join('');
+  decorate(host);                                                 // own emoji after the words (EMOJI-SPEC §3)
   const els = Array.from(host.querySelectorAll('.kl'));
   const reduced = (() => { try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
   host.classList.toggle('focus', !!focus);
@@ -25,7 +27,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     const w = e.target.closest('.kw'), line = e.target.closest('.kl');
     if(!line) return;
     const k = +line.dataset.k;
-    if(w && onWord){ onWord(w.textContent, k, w); return; }
+    if(w && onWord){ onWord(w.dataset.t !== undefined ? w.dataset.t : w.textContent, k, w); return; }
     if(starts[k] !== null) onSeek(Math.max(0, starts[k] - LEAD));
   });
   // Focus mode (FOCUS.md V2): every non-current line gets the same soft blur (class), the current line is sharp with a smooth gradient sweep
