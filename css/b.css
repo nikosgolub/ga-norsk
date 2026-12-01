@@ -429,3 +429,16 @@ html.has-ftr .mini::after{content:'';position:absolute;left:calc(-1 * var(--m,24
 html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--ftr-h) + 12px + 92px)}
 .dlg-top .seg button{padding:10px 14px}
 @media (max-width:385px){.dlg-top .seg button{padding:10px 10px;font-size:14px}}
+/* COURSE-THREAD.md (owner 1.12): solid dots instead of rings on the course thread; 2 px line, blue through done, gray below the current */
+.thread::before{background:#3B3950}
+.theme-light .thread::before{background:#DEDBE6}
+.ti .nd,.ti .nd.ok,.ti .nd.ring,.ti .nd.hol{border:0;background:none;z-index:1}
+.ti .nd svg{display:none}
+.ti .nd::before{content:'';position:absolute;left:6px;top:6px;width:12px;height:12px;border-radius:50%;background:#3B3950}
+.theme-light .ti .nd::before{background:#DEDBE6}
+.ti .nd.ok::before{background:#7D7AFF}
+.ti .nd.ring::before{left:2px;top:2px;width:20px;height:20px;background:#7D7AFF;box-shadow:0 0 0 5px rgba(125,122,255,.22)}
+.ti.done::after{content:'';position:absolute;left:11px;top:12px;width:2px;height:calc(100% + 16px);background:#7D7AFF}
+.ti.done + .ti.cur::after{content:'';position:absolute;left:11px;top:0;width:2px;height:26px;background:#7D7AFF}
+.ti.done + .ti.nx::after{content:'';position:absolute;left:11px;top:0;width:2px;height:50%;background:#7D7AFF}
+.thread > .ti.nx:last-child::before{content:'';position:absolute;left:10px;top:calc(50% + 7px);bottom:-40px;width:4px;background:var(--bg)}
