@@ -74,7 +74,7 @@ register('dialog', (app, { i, task, autoplay }) => {
           resume = !audio.paused; if(resume) audio.pause();                  // the word sheet pauses the audio while open
           if(kar) kar.stopScroll();
           const line = el && el.closest('.kl'); if(el) el.classList.add('sel'); if(line) line.classList.add('peek');   // WORD-SELECT.md (B): word highlighted, its line sharp while the sheet is open
-          openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(el) el.classList.remove('sel'); if(line) line.classList.remove('peek'); if(resume && !disposed) audio.play().catch(() => {}); resume = false; if(holdTurn) thawTurn(); }, line);
+          openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(el) el.classList.remove('sel'); if(line) line.classList.remove('peek'); if(resume && !disposed) audio.play().catch(() => {}); resume = false; if(holdTurn) thawTurn(); }, line, { id: d.id, line: k });
         } });
       app.querySelector('#kh').classList.toggle('tr-on', showTr);
       markRoles();

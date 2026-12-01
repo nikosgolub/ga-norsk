@@ -565,3 +565,42 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .mt-ln .miss{color:#E0565B;text-decoration:underline;text-underline-offset:3px}
 .mt-txt{margin:12px 0 0;padding:16px 20px;border-radius:20px;background:var(--hub-tile)}
 .mt-txt p{font-size:18px;line-height:26px;font-weight:600;margin:0 0 8px}
+/* «Почему так» in the word sheet (SPEC §3, GRAMMAR-FORMAT.md, AD step 3 review) */
+.wc-body{display:flex;flex-direction:column;gap:var(--sp-2);flex:0 0 auto}
+.modal-sheet.wc-why .wc-body{display:block;overflow-y:auto;overscroll-behavior:contain}
+.modal-sheet.wc-why .wc-body>*+*{margin-top:var(--sp-2)}
+.wc-seg{display:flex;position:relative;width:100%;margin:14px 0 16px}
+.wc-seg::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:15px;background:#fff;box-shadow:0 1px 3px rgba(20,20,40,.15);transition:transform 200ms cubic-bezier(.2,.8,.2,1)}
+:root:not(.theme-light) .wc-seg::before{background:#4A4A5A;box-shadow:none}
+.wc-seg[data-on="why"]::before{transform:translateX(100%)}
+.wc-seg button{position:relative;flex:1 1 0;justify-content:center;text-align:center;font-size:14px;padding:0 8px}
+.wc-seg button::after{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.wc-seg button[aria-checked=true],:root:not(.theme-light) .wc-seg button[aria-checked=true]{background:none;box-shadow:none}
+.wc-seg button[aria-checked=true]{color:#141414}
+:root:not(.theme-light) .wc-seg button[aria-checked=true]{color:#F4F2EE}
+@media (prefers-reduced-motion:reduce){.wc-seg::before{transition:none}}
+.wc-body .wg{animation:wgIn 150ms ease-out}
+@keyframes wgIn{from{opacity:0}}
+.wg-span{font-size:17px;line-height:24px;font-weight:700;margin:0 0 10px}
+.wg-chip{display:inline-block;background:#F2F29A;color:#141414;font-size:13px;font-weight:700;line-height:20px;border-radius:14px;padding:3px 12px;margin:0 0 12px}
+.wg-why{font-size:16px;line-height:24px;margin:0 0 16px;text-wrap:pretty}
+.wg-wait{color:var(--ink-2)}
+.wg-ex{background:rgba(20,20,40,.06);border-radius:16px;padding:12px 16px;margin:0 0 14px}
+:root:not(.theme-light) .wg-ex{background:rgba(255,255,255,.07)}
+.wg-ex b{display:block;font-size:16px;line-height:23px;font-weight:600}
+.wg-ex span{display:block;font-size:15px;line-height:22px;color:var(--ink-2);text-wrap:pretty}
+.wg-src{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;line-height:18px;color:var(--ink-2)}
+.wg-flag{position:relative;display:inline-block;font-size:12px;line-height:18px;font-weight:600;color:var(--ink-2);padding:0;min-height:0;background:none;text-decoration:underline;text-underline-offset:3px}
+.wg-flag::after{content:'';position:absolute;top:-13px;bottom:-13px;left:-8px;right:-8px;min-width:64px}
+.wg-flag.done{text-decoration:none}
+.wg-flag.done::after{content:none}
+.btn.wg-ai{display:flex;margin:0 auto;width:auto;min-height:44px;padding:0 20px;font-size:16px;font-weight:600}
+.wg-sk i{display:block;height:14px;border-radius:7px;margin:0 0 10px;background:rgba(20,20,40,.08);animation:skP 1.2s ease-in-out infinite alternate}
+:root:not(.theme-light) .wg-sk i{background:rgba(255,255,255,.08)}
+.wg-sk .sk-chip{width:120px;height:28px;border-radius:14px;margin-bottom:14px}
+.wg-sk .sk-short{width:60%}
+.wg-sk .sk-ex{height:68px;border-radius:16px;margin-top:16px}
+@keyframes skP{to{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.wg-sk i{animation:none}}
+.wg-slow{font-size:13px;line-height:18px;color:var(--ink-2);margin:4px 0 0}
+#kh .kw.sel-span{text-decoration-thickness:2px}
