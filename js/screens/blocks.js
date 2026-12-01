@@ -120,7 +120,7 @@ export function initBlocks(){
 // Home shows restHomeHTML(); every way into a dialog (mini-player, path rows, «Продолжить») lands on the «rest» screen instead.
 const DOT = '<i class="rest-dot" aria-hidden="true"></i>';
 export const restHomeHTML = () => '<div class="rest">' + heroHTML('rest', L('День закончен.<br>Приходи\u00a0завтра', 'Day finished.<br>Come back tomorrow'),
-  L('Ты отлично поработал. Теперь отдых: мозгу нужно время, чтобы усвоить услышанное. Новый день откроется в\u00a0полночь.', 'Great work. Now rest: your brain needs time to absorb what you heard. A new day opens at\u00a0midnight.')) +
+  L('Отличная работа. Теперь отдых: мозгу нужно время, чтобы усвоить услышанное. Новый день откроется в\u00a0полночь.', 'Great work. Now rest: your brain needs time to absorb what you heard. A new day opens at\u00a0midnight.')) +
   '<span class="rest-chip">' + DOT + L('3\u00a0ч · цель выполнена', '3\u00a0h · goal reached') + '</span></div>';
 register('rest', app => {
   app.innerHTML = '<div class="bscr" data-k="rest">' + heroHTML('rest', L('На сегодня всё.<br>Отдыхай', 'That is all for today.<br>Rest'),
