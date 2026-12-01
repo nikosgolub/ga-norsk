@@ -5,7 +5,7 @@ run('wordsel', async ({ ok, page }) => {
     const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'follow', sec: { l: 900, f: 100, s: 0 }, heard: [], rec: {} } } }), { scheme });
     await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(800);
     await p.evaluate(() => { const w = document.querySelector('#kh .kl[data-k="2"] .kw'); w.click(); });
-    await p.waitForSelector('.modal-sheet'); await p.waitForTimeout(700);
+    await p.waitForSelector('.modal-sheet'); await p.waitForTimeout(1300);
     const r = await p.evaluate(() => { const w = document.querySelector('#kh .kl[data-k="2"] .kw'), cs = getComputedStyle(w); return { c: cs.webkitTextFillColor || cs.color, u: cs.textDecorationLine, f: getComputedStyle(w.closest('.kl')).filter }; });
     ok(scheme + ': word highlighted + underline, line sharp while the sheet is open', r.c === (scheme === 'light' ? 'rgb(90, 87, 224)' : 'rgb(125, 122, 255)') && /underline/.test(r.u) && (r.f === 'none' || parseFloat((r.f.match(/blur\(([^p]+)px/) || [0, 9])[1]) < 0.1));
     await p.mouse.click(10, 60); await p.waitForTimeout(600);

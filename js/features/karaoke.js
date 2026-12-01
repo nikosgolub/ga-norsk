@@ -31,7 +31,7 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
   // Focus mode (FOCUS.md V2): every non-current line gets the same soft blur (class), the current line is sharp with a smooth gradient sweep
   function applyFocus(){
     if(!focus) return;
-    // blur only the 4 nearest lines each side (on screen); farther lines are just dimmed — dozens of blurred layers froze iPhones
+    // every non-current line looks the same (blur 4.5, ink 42 %); 'far' only marks lines off-screen. No will-change: forced GPU layers froze iPhones
     els.forEach((el, i) => { const d = cur < 0 ? 99 : Math.abs(i - cur); el.classList.toggle('fxb', d > 0 && d <= 4); el.classList.toggle('fxf', d > 4); });
   }
   applyFocus();
