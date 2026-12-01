@@ -14,6 +14,7 @@ export function closeSheet(){
   if(root){ const r = root; root = null; r.classList.add('closing'); setTimeout(() => r.remove(), 220); }
   const f = onCloseCb; onCloseCb = null; if(f) f();
 }
+export const onSheetClose = f => { onCloseCb = f; };   // generic sheets (e.g. the «…» menu) can react to closing
 export function openSheet(html){
   dismissToast();
   if(root){ const sh = root.querySelector('.modal-sheet'); sh.innerHTML = '<i class="grip2"></i>' + html; return sh; }   // same sheet: no re-slide on state change
