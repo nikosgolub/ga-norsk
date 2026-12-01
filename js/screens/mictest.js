@@ -1,10 +1,10 @@
 // Exam probe (owner 1.12): can the Telegram webview record the microphone, and how well does the recognizer hear
 // Norwegian? Opened only by the link t.me/ganorsk_app?startapp=mic (or ?mic in the URL). Not part of the course yet.
-import { DIALOGS } from '../data/dialogs.js?v=b43188dd24';
-import { register, back } from '../core/router.js?v=b43188dd24';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=b43188dd24';
-import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=b43188dd24';
-import { score, scoreLines, stripSpeaker } from '../exam/score.js?v=b43188dd24';
+import { DIALOGS } from '../data/dialogs.js?v=5615d9b2b5';
+import { register, back } from '../core/router.js?v=5615d9b2b5';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=5615d9b2b5';
+import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=5615d9b2b5';
+import { score, scoreLines, stripSpeaker } from '../exam/score.js?v=5615d9b2b5';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LINES = DIALOGS.slice(0, 3).flatMap(d => d.lines.map(l => ({ no: stripSpeaker(l.no), ru: stripSpeaker(l.ru) })));
@@ -24,8 +24,8 @@ register('mictest', app => {
     '<div class="mt-row"><button class="mt-sec" id="again" hidden>Послушать себя</button><button class="mt-sec" id="nx">Другая фраза ›</button></div>' +
     '<h2 class="mt-h2">Встроенное распознавание</h2><p class="mt-p">То же самое, но распознаёт сам телефон (Apple), без нашего сервера. Скажи ту же фразу.</p>' +
     '<button class="mt-sec" id="apple">Сказать для телефона</button><div class="mt-res" id="ares" aria-live="polite"></div>' +
-    '<h2 class="mt-h2">Сдать диалог 1 целиком</h2><p class="mt-p">Проговори весь диалог «Vekkerklokka ringte ikke» за обоих, без остановок — по памяти или читая текст. Распознаёт телефон. Закончишь — нажми «Готово».</p>' +
-    '<div class="mt-row"><button class="mt-sec" id="whole">Начать</button><button class="mt-sec" id="wtx">Показать текст</button></div><div class="mt-txt" id="wtext" lang="nb" hidden></div>' +
+    '<h2 class="mt-h2">Сдать диалог целиком</h2><p class="mt-p" id="wdesc"></p><p class="mt-p">Проговори его за обоих, без остановок — по памяти или читая текст. Распознаёт телефон. Закончишь — нажми «Готово».</p>' +
+    '<div class="mt-row"><button class="mt-sec" id="whole">Начать</button><button class="mt-sec" id="wtx">Показать текст</button><button class="mt-sec" id="wnx">Длинный диалог ›</button></div><div class="mt-txt" id="wtext" lang="nb" hidden></div>' +
     '<div class="mt-res" id="wres" aria-live="polite"></div>' +
     '<h2 class="mt-h2">Долгая запись</h2><p class="mt-p">Минута без касаний, как при сдаче диалога целиком. Положи телефон и говори что угодно — проверим, не погаснет ли экран и не оборвётся ли запись.</p>' +
     '<button class="mt-sec" id="long">Записать минуту</button><div class="mt-res" id="lres" aria-live="polite"></div>' +
@@ -61,9 +61,12 @@ register('mictest', app => {
     try{ r.start(); }catch(e){ busy = false; ab.textContent = 'Сказать для телефона'; ares.innerHTML = '<p class="mt-bad">Не запустилось: ' + esc(e.message || e) + '</p>'; }
   };
   // whole dialog 1 through the built-in recognizer: continuous, restarted whenever iOS ends a session (~1 min cap)
-  const wb = $('#whole'), wres = $('#wres'), D1 = DIALOGS[0].lines.map(l => l.no);
+  const wb = $('#whole'), wres = $('#wres'), WD = [0, 29, 23]; let wi = 0, D1 = [];   // dialog 1, then the two longest (30: ~240 words, 24: ~215) for takes over a minute
   let wrec = null;
-  const wt = $('#wtext'); wt.innerHTML = D1.map(l => '<p>' + esc(l) + '</p>').join('');
+  const wt = $('#wtext');
+  const wset = () => { const d = DIALOGS[WD[wi]]; D1 = d.lines.map(l => l.no); $('#wdesc').innerHTML = 'Диалог ' + (WD[wi] + 1) + ' · <span lang="nb">' + esc(d.title) + '</span> · ' + D1.length + ' реплик'; wt.innerHTML = D1.map(l => '<p>' + esc(l) + '</p>').join(''); wres.innerHTML = ''; };
+  wset();
+  $('#wnx').onclick = () => { if(busy) return; wi = (wi + 1) % WD.length; $('#wnx').textContent = wi === WD.length - 1 ? 'Диалог 1 ›' : 'Длинный диалог ›'; wset(); };
   $('#wtx').onclick = () => { wt.hidden = !wt.hidden; $('#wtx').textContent = wt.hidden ? 'Показать текст' : 'Скрыть текст'; };
   wb.onclick = () => {
     if(wrec){ wrec.stopAll(); return; }
