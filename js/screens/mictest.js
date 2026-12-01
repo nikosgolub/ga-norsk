@@ -1,10 +1,10 @@
 // Exam probe (owner 1.12): can the Telegram webview record the microphone, and how well does the recognizer hear
 // Norwegian? Opened only by the link t.me/ganorsk_app?startapp=mic (or ?mic in the URL). Not part of the course yet.
-import { DIALOGS } from '../data/dialogs.js?v=e38f7bf7ed';
-import { register, back } from '../core/router.js?v=e38f7bf7ed';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=e38f7bf7ed';
-import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=e38f7bf7ed';
-import { score, scoreLines, stripSpeaker } from '../exam/score.js?v=e38f7bf7ed';
+import { DIALOGS } from '../data/dialogs.js?v=b43188dd24';
+import { register, back } from '../core/router.js?v=b43188dd24';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=b43188dd24';
+import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=b43188dd24';
+import { score, scoreLines, stripSpeaker } from '../exam/score.js?v=b43188dd24';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LINES = DIALOGS.slice(0, 3).flatMap(d => d.lines.map(l => ({ no: stripSpeaker(l.no), ru: stripSpeaker(l.ru) })));
@@ -24,8 +24,9 @@ register('mictest', app => {
     '<div class="mt-row"><button class="mt-sec" id="again" hidden>Послушать себя</button><button class="mt-sec" id="nx">Другая фраза ›</button></div>' +
     '<h2 class="mt-h2">Встроенное распознавание</h2><p class="mt-p">То же самое, но распознаёт сам телефон (Apple), без нашего сервера. Скажи ту же фразу.</p>' +
     '<button class="mt-sec" id="apple">Сказать для телефона</button><div class="mt-res" id="ares" aria-live="polite"></div>' +
-    '<h2 class="mt-h2">Сдать диалог 1 целиком</h2><p class="mt-p">Проговори весь диалог «Vekkerklokka ringte ikke» по памяти, за обоих, без остановок. Распознаёт телефон. Закончишь — нажми «Готово».</p>' +
-    '<button class="mt-sec" id="whole">Начать</button><div class="mt-res" id="wres" aria-live="polite"></div>' +
+    '<h2 class="mt-h2">Сдать диалог 1 целиком</h2><p class="mt-p">Проговори весь диалог «Vekkerklokka ringte ikke» за обоих, без остановок — по памяти или читая текст. Распознаёт телефон. Закончишь — нажми «Готово».</p>' +
+    '<div class="mt-row"><button class="mt-sec" id="whole">Начать</button><button class="mt-sec" id="wtx">Показать текст</button></div><div class="mt-txt" id="wtext" lang="nb" hidden></div>' +
+    '<div class="mt-res" id="wres" aria-live="polite"></div>' +
     '<h2 class="mt-h2">Долгая запись</h2><p class="mt-p">Минута без касаний, как при сдаче диалога целиком. Положи телефон и говори что угодно — проверим, не погаснет ли экран и не оборвётся ли запись.</p>' +
     '<button class="mt-sec" id="long">Записать минуту</button><div class="mt-res" id="lres" aria-live="polite"></div>' +
     '<p class="mt-diag" id="diag"></p></div>';
@@ -62,6 +63,8 @@ register('mictest', app => {
   // whole dialog 1 through the built-in recognizer: continuous, restarted whenever iOS ends a session (~1 min cap)
   const wb = $('#whole'), wres = $('#wres'), D1 = DIALOGS[0].lines.map(l => l.no);
   let wrec = null;
+  const wt = $('#wtext'); wt.innerHTML = D1.map(l => '<p>' + esc(l) + '</p>').join('');
+  $('#wtx').onclick = () => { wt.hidden = !wt.hidden; $('#wtx').textContent = wt.hidden ? 'Показать текст' : 'Скрыть текст'; };
   wb.onclick = () => {
     if(wrec){ wrec.stopAll(); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
