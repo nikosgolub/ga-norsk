@@ -1,11 +1,11 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=99cb7f04b7';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=99cb7f04b7';
-import { GA_LOGO } from './logo.js?v=99cb7f04b7';
-import { toggleTheme } from './theme.js?v=99cb7f04b7';
-import { goRoot, rerender } from './router.js?v=99cb7f04b7';
-import * as cards from '../features/cards.js?v=99cb7f04b7';
+import { L, wordsN } from './i18n.js?v=1ebfba5c2a';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=1ebfba5c2a';
+import { GA_LOGO } from './logo.js?v=1ebfba5c2a';
+import { toggleTheme } from './theme.js?v=1ebfba5c2a';
+import { goRoot, rerender } from './router.js?v=1ebfba5c2a';
+import * as cards from '../features/cards.js?v=1ebfba5c2a';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);

@@ -31,8 +31,8 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
   // Focus mode (FOCUS.md V2): every non-current line gets the same soft blur (class), the current line is sharp with a smooth gradient sweep
   function applyFocus(){
     if(!focus) return;
-    // every non-current line looks the same (blur 4.5, ink 42 %); 'far' only marks lines off-screen. No will-change: forced GPU layers froze iPhones
-    els.forEach((el, i) => { const d = cur < 0 ? 99 : Math.abs(i - cur); el.classList.toggle('fxb', d > 0 && d <= 4); el.classList.toggle('fxf', d > 4); });
+    // blur grows with the distance (1…4+ lines → 2 / 3.5 / 5 / 6.5 px), no dimming (owner 1.12). No will-change: forced GPU layers froze iPhones
+    els.forEach((el, i) => { const d = cur < 0 ? 4 : Math.min(4, Math.abs(i - cur)); for(let k = 1; k <= 4; k++) el.classList.toggle('fd' + k, d === k); });
   }
   applyFocus();
   // Only a real finger / wheel counts as the user's scroll. (Before, the auto-scroll's own late 'scroll' events were taken for the user:
