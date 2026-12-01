@@ -1,13 +1,13 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=de94e022a5';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=de94e022a5';
-import { GA_LOGO } from './logo.js?v=de94e022a5';
-import { toggleTheme } from './theme.js?v=de94e022a5';
-import { goRoot, rerender } from './router.js?v=de94e022a5';
-import { buzz } from './tg.js?v=de94e022a5';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=de94e022a5';
-import * as cards from '../features/cards.js?v=de94e022a5';
+import { L, wordsN } from './i18n.js?v=5b7faf5f7c';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=5b7faf5f7c';
+import { GA_LOGO } from './logo.js?v=5b7faf5f7c';
+import { toggleTheme } from './theme.js?v=5b7faf5f7c';
+import { goRoot, rerender } from './router.js?v=5b7faf5f7c';
+import { buzz } from './tg.js?v=5b7faf5f7c';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=5b7faf5f7c';
+import * as cards from '../features/cards.js?v=5b7faf5f7c';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);
@@ -30,14 +30,14 @@ function chip(){
   if(!n) return '';
   const today = daySec() >= STREAK_MIN_SEC;
   return '<span class="streak' + (today ? ' today' : '') + '" aria-label="' + L('Серия: ', 'Streak: ') + n + ' ' + dayWord(n) + (today ? '' : L(' — сегодня ещё нет', ' — not yet today')) + '">' +
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (today ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b>' + n + '</b><span class="dw"> ' + dayWord(n) + '</span></span>';
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (today ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="sn"><b>' + n + '</b><span class="dw">' + nbsp + dayWord(n) + '</span></span></span>';
 }
 // Learned-word pill + sheet (WORD-COUNT SPEC 1.12): «334 слова», hidden at 0; tap → sheet with the breakdown and «Мои слова».
 const wordWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'слов' : k === 1 ? 'слово' : k >= 2 && k <= 4 ? 'слова' : 'слов', n === 1 ? 'word' : 'words'); };
 const nbsp = '\u00a0';
 function wordPill(){
   const { n } = cards.learned();
-  return n ? '<button class="streak wpill" id="wpill" aria-label="' + L('Выучено: ', 'Learned: ') + n + ' ' + wordWord(n) + '"><b>' + n + '</b>' + nbsp + wordWord(n) + '</button>' : '';
+  return n ? '<button class="streak wpill" id="wpill" aria-label="' + L('Выучено: ', 'Learned: ') + n + ' ' + wordWord(n) + '"><span class="sn"><b>' + n + '</b>' + nbsp + wordWord(n) + '</span></button>' : '';
 }
 function wordSheet(){
   const w = cards.learned(), wk = cards.weekDelta();
