@@ -1,21 +1,21 @@
 // Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=8a58d5f290';
-import { cover } from '../data/covers.js?v=8a58d5f290';
-import { register, back, go } from '../core/router.js?v=8a58d5f290';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=8a58d5f290';
-import { state, update } from '../core/store.js?v=8a58d5f290';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=8a58d5f290';
-import * as P from '../core/player.js?v=8a58d5f290';
-import { karaoke } from '../features/karaoke.js?v=8a58d5f290';
-import { buzz, swipes } from '../core/tg.js?v=8a58d5f290';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=8a58d5f290';
-import { toast } from '../features/toast.js?v=8a58d5f290';
-import { BUILD } from '../core/build.js?v=8a58d5f290';
-import { nbTitle, ruTitle } from './path.js?v=8a58d5f290';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=8a58d5f290';
-import { ringSVG, setRing } from '../core/ring.js?v=8a58d5f290';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=8a58d5f290';
+import { DIALOGS } from '../data/dialogs.js?v=527d6b0a84';
+import { cover } from '../data/covers.js?v=527d6b0a84';
+import { register, back, go } from '../core/router.js?v=527d6b0a84';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=527d6b0a84';
+import { state, update } from '../core/store.js?v=527d6b0a84';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=527d6b0a84';
+import * as P from '../core/player.js?v=527d6b0a84';
+import { karaoke } from '../features/karaoke.js?v=527d6b0a84';
+import { buzz, swipes } from '../core/tg.js?v=527d6b0a84';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=527d6b0a84';
+import { toast } from '../features/toast.js?v=527d6b0a84';
+import { BUILD } from '../core/build.js?v=527d6b0a84';
+import { nbTitle, ruTitle } from './path.js?v=527d6b0a84';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=527d6b0a84';
+import { ringSVG, setRing } from '../core/ring.js?v=527d6b0a84';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=527d6b0a84';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';

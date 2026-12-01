@@ -1,18 +1,18 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=8a58d5f290';
-import { cover } from '../data/covers.js?v=8a58d5f290';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=8a58d5f290';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=8a58d5f290';
-import { ringSVG, setRing } from '../core/ring.js?v=8a58d5f290';
-import { GA_LOGO } from '../core/logo.js?v=8a58d5f290';
-import * as P from '../core/player.js?v=8a58d5f290';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=8a58d5f290';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=8a58d5f290';
-import { number, dayDone } from '../core/blocks.js?v=8a58d5f290';
-import { register, go, rerender } from '../core/router.js?v=8a58d5f290';
-import { toggleTheme } from '../core/theme.js?v=8a58d5f290';
-import { state, update } from '../core/store.js?v=8a58d5f290';
-import * as cards from '../features/cards.js?v=8a58d5f290';
+import { DIALOGS } from '../data/dialogs.js?v=527d6b0a84';
+import { cover } from '../data/covers.js?v=527d6b0a84';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=527d6b0a84';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=527d6b0a84';
+import { ringSVG, setRing } from '../core/ring.js?v=527d6b0a84';
+import { GA_LOGO } from '../core/logo.js?v=527d6b0a84';
+import * as P from '../core/player.js?v=527d6b0a84';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=527d6b0a84';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=527d6b0a84';
+import { number, dayDone } from '../core/blocks.js?v=527d6b0a84';
+import { register, go, rerender } from '../core/router.js?v=527d6b0a84';
+import { toggleTheme } from '../core/theme.js?v=527d6b0a84';
+import { state, update } from '../core/store.js?v=527d6b0a84';
+import * as cards from '../features/cards.js?v=527d6b0a84';
 
 const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
