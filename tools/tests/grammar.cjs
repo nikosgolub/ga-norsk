@@ -17,7 +17,7 @@ run('grammar', async ({ ok, page }) => {
     await p.waitForSelector('#go'); await toTask(p); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(600);
     await p.evaluate(() => { const a = document.querySelector('#play'); if(a && a.getAttribute('aria-label') === 'Пауза') a.click(); });
     // 1. default tab = Перевод; switch to Почему так
-    await tapWord(p, 0, 'våken'); await p.waitForSelector('.wc-seg'); await p.waitForTimeout(400);
+    await tapWord(p, 0, 'våken'); await p.waitForSelector('.wc-seg'); await p.waitForTimeout(800);   // sheet slide-in settles (the emoji row made the first layout slower)
     const A = await p.evaluate(() => ({ seg: [...document.querySelectorAll('.wc-seg button')].map(b => b.textContent + ':' + b.getAttribute('aria-checked')).join('|'), wg: !!document.querySelector('.wg') }));
     ok(T + ': sheet has «Перевод | Почему так», Перевод open by default', N(A.seg) === 'Перевод:true|Почему так:false' && !A.wg);
     const H0 = await p.evaluate(() => { const sg = document.querySelector('.wc-seg'), bs = [...sg.querySelectorAll('button')].map(b => b.getBoundingClientRect()), r = sg.getBoundingClientRect();

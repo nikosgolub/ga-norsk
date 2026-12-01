@@ -1,14 +1,14 @@
 // Dialog hub (design-review/2026-12-01-hub/SPEC.md §1, EXAM-SPEC §0–1 — owner 1.12 option Б): cover, exam status line (no «k из 3», no bar, no per-dialog
 // time), three practice tasks without a done state, two optional ones. Any task opens in any order; the one after the task used last is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=3e5e7fe716';
-import { cover } from '../data/covers.js?v=3e5e7fe716';
-import { register, go, back } from '../core/router.js?v=3e5e7fe716';
-import { L } from '../core/i18n.js?v=3e5e7fe716';
-import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=3e5e7fe716';
-import { replN } from './exam.js?v=3e5e7fe716';
-import * as cards from '../features/cards.js?v=3e5e7fe716';
-import { buzz } from '../core/tg.js?v=3e5e7fe716';
-import { nbTitle, ruTitle } from './path.js?v=3e5e7fe716';
+import { DIALOGS } from '../data/dialogs.js?v=58cc5ad2cc';
+import { cover } from '../data/covers.js?v=58cc5ad2cc';
+import { register, go, back } from '../core/router.js?v=58cc5ad2cc';
+import { L } from '../core/i18n.js?v=58cc5ad2cc';
+import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=58cc5ad2cc';
+import { replN } from './exam.js?v=58cc5ad2cc';
+import * as cards from '../features/cards.js?v=58cc5ad2cc';
+import { buzz } from '../core/tg.js?v=58cc5ad2cc';
+import { nbTitle, ruTitle } from './path.js?v=58cc5ad2cc';
 
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {
@@ -40,7 +40,7 @@ register('hub', (app, { i }) => {
     '<img class="hub-cv" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
     '<h1 class="hub-t" lang="nb">' + nbTitle(d) + '</h1><p class="hub-s">' + L('Диалог ', 'Dialogue ') + (i + 1) + ' · ' + ruTitle(d) + '</p>' +
     (passed ? '<p class="hub-ex ok">' + CHK + L('Диалог пройден', 'Dialogue done') + '</p>'
-      : '<p class="hub-ex">' + (left ? L('Осталось пересдать ', 'Left to retake: ') + replN(left) : L('Экзамен не сдан', 'Exam not passed')) + '</p>') +
+      : '<p class="hub-ex">' + (left ? L('Осталось пересдать ', 'Left to retake: ') + replN(left) : L('Экзамен впереди', 'Exam ahead')) + '</p>') +
     '<p class="hub-sec">' + L('Занятия', 'Practice') + '</p>' +
     TASKS.map(x => row(x, L(...TASK_LABEL[x]), L(...HINT[x]), x === rec ? '<span class="hub-pill">' + L('Дальше', 'Next') + '</span>' : CHEV, x === rec ? ' rec' : '')).join('') +
     '<p class="hub-sec">' + L('Экзамен', 'Exam') + '</p>' +

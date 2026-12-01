@@ -1,15 +1,16 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=3e5e7fe716';
-import { L, wordsN } from '../core/i18n.js?v=3e5e7fe716';
-import * as cards from '../features/cards.js?v=3e5e7fe716';
-import { buzz } from '../core/tg.js?v=3e5e7fe716';
-import { toast } from '../features/toast.js?v=3e5e7fe716';
-import { update } from '../core/store.js?v=3e5e7fe716';
-import { DIALOGS } from '../data/dialogs.js?v=3e5e7fe716';
-import { cover } from '../data/covers.js?v=3e5e7fe716';
-import { nbTitle } from './path.js?v=3e5e7fe716';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=3e5e7fe716';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=3e5e7fe716';
+import { register, go, back, rerender } from '../core/router.js?v=58cc5ad2cc';
+import { L, wordsN } from '../core/i18n.js?v=58cc5ad2cc';
+import * as cards from '../features/cards.js?v=58cc5ad2cc';
+import { buzz } from '../core/tg.js?v=58cc5ad2cc';
+import { toast } from '../features/toast.js?v=58cc5ad2cc';
+import { update } from '../core/store.js?v=58cc5ad2cc';
+import { DIALOGS } from '../data/dialogs.js?v=58cc5ad2cc';
+import { cover } from '../data/covers.js?v=58cc5ad2cc';
+import { nbTitle } from './path.js?v=58cc5ad2cc';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=58cc5ad2cc';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=58cc5ad2cc';
+import { emKey, emojiOf } from '../features/emoji.js?v=58cc5ad2cc';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -53,7 +54,7 @@ register('cdlg', (app, { i }) => {
     '<div class="cseg" role="tablist"><button role="tab" data-t="learn" aria-selected="' + (tab === 'learn') + '">' + L('Изучаю · ', 'Learning · ') + learn.length + '</button><button role="tab" data-t="known" aria-selected="' + (tab === 'known') + '">' + L('Знаю · ', 'Known · ') + knownL.length + '</button></div>' +
     (tab === 'learn' && dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
     (shown.length ? '' : '<p class="mut" style="margin-top:var(--sp-5)">' + (tab === 'known' ? L('Здесь будут слова, которые ты уже знаешь', 'Words you already know will appear here') : L('Все слова диалога отмечены как знакомые', 'Every word of this dialogue is marked as known')) + '</p>') +
-    '<div class="clist">' + shown.map((w, k) => '<div class="crow' + (w.known ? ' kn' : '') + '" role="button" tabindex="0" data-row="' + k + '"><span class="ctx-b"><b lang="nb">' + esc(w.n) + '</b><span>' + esc(w.r) + '</span>' + (w.ctx ? '<em lang="nb">' + esc(ctxText(w.ctx)) + '</em>' : '') + '</span>' + spk(w) +
+    '<div class="clist">' + shown.map((w, k) => '<div class="crow' + (w.known ? ' kn' : '') + '" role="button" tabindex="0" data-row="' + k + '"><span class="ctx-b"><b lang="nb">' + esc(w.n) + (emojiOf(emKey(w.n)) ? '<span class="cem" aria-hidden="true">' + esc(emojiOf(emKey(w.n))) + '</span>' : '') + '</b><span>' + esc(w.r) + '</span>' + (w.ctx ? '<em lang="nb">' + esc(ctxText(w.ctx)) + '</em>' : '') + '</span>' + spk(w) +
       (w.known ? '' : '<span class="lvl" role="img" aria-label="' + L('Уровень ', 'Level ') + (w.s || 0) + L(' из 5', ' of 5') + '">' + [0, 1, 2, 3, 4].map(k2 => '<i class="' + (k2 < (w.s || 0) ? (w.s >= 5 ? 'full' : 'on') : '') + '"></i>').join('') + '</span>') + '</div>').join('') + '</div>';
   app.querySelector('#bk').onclick = back;
   app.querySelectorAll('.cseg [data-t]').forEach(b => { b.onclick = () => { tab = b.dataset.t; rerender(); }; });
@@ -94,7 +95,7 @@ register('review', (app, { i } = {}) => {
     }
     const w = queue[0], pos = total - queue.length + 1;
     app.innerHTML = head(pos + L(' из ', ' of ') + total) + '<div class="rv-bar"><i style="width:' + Math.round((pos - 1) / total * 100 + 100 / total * (flipped ? 1 : 0.5)) + '%"></i></div>' +
-      '<div class="rwrap"><div class="rcard" id="flip"><div class="rq" lang="nb">' + esc(w.n) + '</div>' + spk(w, 'under') + (flipped ? '<div class="rr">' + esc(w.r) + '</div>' : '') + (flipped && w.ctx ? '<div class="rc" lang="nb">' + esc(ctxText(w.ctx)) + '</div>' : '') + '</div>' +
+      '<div class="rwrap"><div class="rcard" id="flip">' + '<div class="rq" lang="nb">' + esc(w.n) + (!flipped && emojiOf(emKey(w.n)) ? '<span class="rem" aria-hidden="true">' + esc(emojiOf(emKey(w.n))) + '</span>' : '') + '</div>' + spk(w, 'under') + (flipped ? '<div class="rr">' + esc(w.r) + '</div>' : '') + (flipped && w.ctx ? '<div class="rc" lang="nb">' + esc(ctxText(w.ctx)) + '</div>' : '') + '</div>' +
       (flipped ? '<div class="two"><button class="btn neutral" id="no">' + L('Не помню', 'Again') + '</button><button class="btn" id="yes">' + L('Помню', 'Got it') + '</button></div>'
                : '<button class="btn" id="show">' + L('Показать перевод', 'Show translation') + '</button>') + '</div>';
     app.querySelector('#bk').onclick = back;

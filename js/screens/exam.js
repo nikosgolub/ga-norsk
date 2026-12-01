@@ -2,16 +2,18 @@
 // no text on screen; scored per line (≥ 80 % of words or ≤ 1 missed word); only failed lines are retried, one at a time, with the
 // previous line as an audible cue and the Russian translation of the target line. All lines passed → the dialog is «пройден».
 // Phases inside one screen: start → live → (checking, fallback engine only) → result → retry → result.
-import { DIALOGS } from '../data/dialogs.js?v=3e5e7fe716';
-import { register, back, trapBack } from '../core/router.js?v=3e5e7fe716';
-import { L } from '../core/i18n.js?v=3e5e7fe716';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=3e5e7fe716';
-import { BUILD } from '../core/build.js?v=3e5e7fe716';
-import { addTime, examOf, saveExam } from '../core/path.js?v=3e5e7fe716';
-import { playing, toggle } from '../core/player.js?v=3e5e7fe716';
-import { confetti } from '../features/confetti.js?v=3e5e7fe716';
-import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=3e5e7fe716';
-import { engine, take, once, micDenied } from '../exam/live.js?v=3e5e7fe716';
+import { DIALOGS } from '../data/dialogs.js?v=58cc5ad2cc';
+import { register, back, trapBack } from '../core/router.js?v=58cc5ad2cc';
+import { L } from '../core/i18n.js?v=58cc5ad2cc';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=58cc5ad2cc';
+import { BUILD } from '../core/build.js?v=58cc5ad2cc';
+import { addTime, examOf, saveExam } from '../core/path.js?v=58cc5ad2cc';
+import { playing, toggle } from '../core/player.js?v=58cc5ad2cc';
+import { confetti } from '../features/confetti.js?v=58cc5ad2cc';
+import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=58cc5ad2cc';
+import { engine, take, once, micDenied } from '../exam/live.js?v=58cc5ad2cc';
+import { emojisFor } from '../features/emoji.js?v=58cc5ad2cc';
+import { clean } from '../features/lookup.js?v=58cc5ad2cc';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -45,10 +47,12 @@ register('exam', (app, { i }) => {
     return L(', за ' + acc.slice(0, -1).join(', за ') + ' и за ' + acc[acc.length - 1], ', for ' + SPK.join(' and '));
   };
   const tokensOf = k => stripSpeaker(LINES[k]).split(/\s+/).filter(Boolean);
-  const lineHTML = (k, miss) => tokensOf(k).map((t, x) => {
-    const m = /^(.*?)([.,!?:;…»"]*)$/.exec(t), w = miss && miss.includes(x) && m[1] ? '<span class="ex-m">' + esc(m[1]) + '</span>' + esc(m[2]) : esc(t);
+  const lineHTML = (k, miss) => { const ts = tokensOf(k), es = emojisFor(ts.map(clean)); return ts.map((t, x) => {
+    const m = /^(.*?)([.,!?:;…»"]*)$/.exec(t), em = es[x] ? '<span class="kem" aria-hidden="true">' + esc(es[x]) + '</span>' : '';   // own emoji (EMOJI-SPEC §3)
+    let w = miss && miss.includes(x) && m[1] ? '<span class="ex-m">' + esc(m[1]) + '</span>' + em + esc(m[2]) : esc(m[1]) + em + esc(m[2]);
+    if(em) w = '<span class="kwn">' + w + '</span>';
     return w + (/^\p{L}$/u.test(m[1]) ? '\u00a0' : ' ');         // «å hjelpe», «i vann» never split (AD exam review 7)
-  }).join('').trim();
+  }).join('').trim(); };
 
   let phase = 'start', one = null, rec = null, tick = 0, lock = null, cue = null, timing = null, disposed = false, lvl = 0, raf = 0;
   if(playing()) toggle();                                       // the exam needs silence: pause the dialog audio

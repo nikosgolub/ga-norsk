@@ -1,5 +1,5 @@
 // Dialog hub (SPEC.md step 1 + EXAM-SPEC §0, owner 1.12 option Б): Home «Продолжить» → hub (no autoplay); hub = cover, exam status line
-// («Экзамен не сдан» / «Осталось пересдать N» / «Диалог пройден»), exam card (exam.cjs), no «k из 3», no bar, no done checks; «Занятия»: 3 tasks, the one after the task used last is
+// («Экзамен впереди» / «Осталось пересдать N» / «Диалог пройден»), exam card (exam.cjs), no «k из 3», no bar, no done checks; «Занятия»: 3 tasks, the one after the task used last is
 // outlined with «Дальше», rest = chevron; + 2 optional. Task screens: no mode switch, no «Готово»; header = Back + «Блок N из 6» + ring.
 const { run, dk, base, SIZES, SCHEMES } = require('./lib.cjs');
 const N = s => String(s).replace(/\u00a0/g, ' ');
@@ -18,7 +18,7 @@ run('hub', async ({ ok, page }) => {
         tasks: ts.map(t => t.dataset.task + ':' + (t.querySelector('.hub-pill') ? 'next' : 'chev') + (t.classList.contains('rec') ? '+rec' : '')),
         cv: Math.abs(cv.width / cv.height - 1.6) < 0.02 && Math.abs(cv.width - (innerWidth - 48)) < 2, h44: ts.every(t => t.getBoundingClientRect().height >= 44) && ts.slice(0, 3).every(t => Math.abs(t.getBoundingClientRect().height - ts[0].getBoundingClientRect().height) < 1), sx: document.documentElement.scrollWidth <= innerWidth,
         oneLine: [...document.querySelectorAll('.hb-tx small')].every(s => s.getBoundingClientRect().height < 24) }; });
-    ok(T + ': hub: status «Экзамен не сдан», no bar / count / checks / time, cover 16:10 full width, sections «Занятия | Экзамен | Дополнительно»', N(U.ex) === 'Экзамен не сдан' && U.noBar && U.noH && U.cv && U.sx && U.sec === 'Занятия|Экзамен|Дополнительно');
+    ok(T + ': hub: status «Экзамен впереди», no bar / count / checks / time, cover 16:10 full width, sections «Занятия | Экзамен | Дополнительно»', N(U.ex) === 'Экзамен впереди' && U.noBar && U.noH && U.cv && U.sx && U.sec === 'Занятия|Экзамен|Дополнительно');
     ok(T + ': last used Слушать → Следить recommended, others chevron (' + U.tasks.join(' ') + ')', U.tasks.join(' ') === 'listen:chev follow:next+rec speak:chev exam:chev words:chev chips:chev' && U.h44);
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/hub-' + scheme + '.png', fullPage: true });
     await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(600);

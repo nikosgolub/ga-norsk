@@ -26,7 +26,7 @@ run('exam', async ({ ok, page }) => {
     await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('.hub'); await p.waitForTimeout(300);
     const H = await p.evaluate(() => ({ ex: document.querySelector('.hub-ex').textContent, sec: [...document.querySelectorAll('.hub-sec')].map(x => x.textContent).join('|'),
       tasks: [...document.querySelectorAll('.hb-task')].map(t => t.dataset.task + ':' + (t.querySelector('.hub-pill') ? t.querySelector('.hub-pill').textContent : 'chev') + (t.classList.contains('rec') ? '+rec' : '')).join(' ') }));
-    ok(T + ': hub status «Экзамен не сдан», sections Занятия | Экзамен | Дополнительно', N(H.ex) === 'Экзамен не сдан' && H.sec === 'Занятия|Экзамен|Дополнительно');
+    ok(T + ': hub status «Экзамен впереди», sections Занятия | Экзамен | Дополнительно', N(H.ex) === 'Экзамен впереди' && H.sec === 'Занятия|Экзамен|Дополнительно');
     ok(T + ': time in Говорить → the exam card is recommended «Начать», tasks plain (' + H.tasks + ')', H.tasks === 'listen:chev follow:chev speak:chev exam:Начать+rec words:chev chips:chev');
     await p.click('[data-task="exam"]'); await p.waitForSelector('.ex #mic'); await p.waitForTimeout(300);
     const S = await p.evaluate(() => ({ info: document.querySelector('.ex-info').textContent, h: document.querySelector('.ex-h').textContent, lead: document.querySelector('.ex-lead').textContent,
