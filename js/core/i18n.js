@@ -4,7 +4,7 @@ export const L = (ru, en) => (state.lang === 'en' ? en : ru);
 export const tx = (o, k) => (state.lang === 'en' && o[k + 'En']) || o[k + 'Ru'] || o[k];
 export const fmtDur = sec => {            // «1 ч 12 мин» (м:сс — только в плеере)
   const m = Math.floor(sec / 60), h = Math.floor(m / 60);
-  return h ? h + L('\u00a0ч\u00a0', '\u00a0h\u00a0') + (m % 60) + L('\u00a0мин', '\u00a0min') : m + L('\u00a0мин', '\u00a0min');   // never split «5 ч 12 / мин»
+  return h ? h + (m % 60 ? L('\u00a0ч\u00a0', '\u00a0h\u00a0') + (m % 60) + L('\u00a0мин', '\u00a0min') : L('\u00a0ч', '\u00a0h')) : m + L('\u00a0мин', '\u00a0min');   // never split «5 ч 12 / мин»
 };
 
 export const fmtLive = sec => (sec < 60 ? Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0') : fmtDur(sec));   // «0:42» до первой минуты
