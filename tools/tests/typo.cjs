@@ -1,7 +1,7 @@
 // Typography audit: every heading / big number / paragraph — no one-short-word last line, no line ending with a short word
 // (preposition), no «число / единица» split. Screens: onboarding ×4, breaks ×3, home, listen, stats ×4, cards, dialog cards.
 const { run, dk, base } = require('./lib.cjs');
-const SEL = 'h1,h2,.h1,.pg-t,.bscr-h,.bscr-p,.lt,.sub,.stot,.scmp,.dtx .num,#sline,.ob .h1,.ob-p,.remind,.mut,.empty-t,.bl';
+const SEL = 'h1,h2,.h1,.pg-t,.bscr-h,.bscr-p,.pop-h,.pop-p,.lt,.sub,.stot,.scmp,.dtx .num,#sline,.ob .h1,.ob-p,.remind,.mut,.empty-t,.bl';
 const audit = (p, tag) => p.evaluate(([sel, tag]) => {
   const bad = [];
   document.querySelectorAll(sel).forEach(el => {
@@ -30,7 +30,7 @@ run('typo', async ({ ok, page }) => {
     // breaks
     for(const [bl, tag] of [[{ done: 2, pendingEnd: true }, 'short break'], [{ done: 3, pendingEnd: true, breakLong: true }, 'long break'], [{ done: 6, pendingEnd: true, breakLong: true }, 'goal']]){
       [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'listen', sec: { l: 60, f: 0, s: 0 }, heard: [], rec: {} } }, blocks: Object.assign({ day: dk(), done: 0, cur: 0, breakUntil: 0, breakLong: false, pendingEnd: false, skips: 0 }, bl) }), { w, h });
-      await p.waitForSelector('.bscr'); await p.waitForTimeout(500); all.push(...await audit(p, T + ' ' + tag)); await ctx.close();
+      await p.waitForSelector('.pop-card'); await p.waitForTimeout(500); all.push(...await audit(p, T + ' ' + tag)); await ctx.close();
     }
     // home, listen, stats, cards
     const days = {}; for(let o = 0; o > -10; o--) days[dk(o)] = { l: 4320 + o * 300, f: 0, s: 0 };

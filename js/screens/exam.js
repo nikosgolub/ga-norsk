@@ -2,18 +2,18 @@
 // no text on screen; scored per line (≥ 80 % of words or ≤ 1 missed word); only failed lines are retried, one at a time, with the
 // previous line as an audible cue and the Russian translation of the target line. All lines passed → the dialog is «пройден».
 // Phases inside one screen: start → live → (checking, fallback engine only) → result → retry → result.
-import { DIALOGS } from '../data/dialogs.js?v=d215a871b1';
-import { register, back, trapBack } from '../core/router.js?v=d215a871b1';
-import { L } from '../core/i18n.js?v=d215a871b1';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=d215a871b1';
-import { BUILD } from '../core/build.js?v=d215a871b1';
-import { addTime, examOf, saveExam } from '../core/path.js?v=d215a871b1';
-import { playing, toggle } from '../core/player.js?v=d215a871b1';
-import { confetti } from '../features/confetti.js?v=d215a871b1';
-import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=d215a871b1';
-import { engine, take, once, micDenied } from '../exam/live.js?v=d215a871b1';
-import { emojisFor } from '../features/emoji.js?v=d215a871b1';
-import { clean } from '../features/lookup.js?v=d215a871b1';
+import { DIALOGS } from '../data/dialogs.js?v=bfae990023';
+import { register, back, trapBack } from '../core/router.js?v=bfae990023';
+import { L } from '../core/i18n.js?v=bfae990023';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=bfae990023';
+import { BUILD } from '../core/build.js?v=bfae990023';
+import { addTime, examOf, saveExam } from '../core/path.js?v=bfae990023';
+import { playing, toggle } from '../core/player.js?v=bfae990023';
+import { confetti } from '../features/confetti.js?v=bfae990023';
+import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=bfae990023';
+import { engine, take, once, micDenied } from '../exam/live.js?v=bfae990023';
+import { emojisFor } from '../features/emoji.js?v=bfae990023';
+import { clean } from '../features/lookup.js?v=bfae990023';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
