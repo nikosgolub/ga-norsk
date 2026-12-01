@@ -360,3 +360,5 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 /* Owner rule 1.12: balanced headings, pretty paragraphs, no hyphenation in headings */
 h1,h2,.h1,.pg-t,.bscr-h,.lt,.stot,.dtx .num,.ob .h1,.sh2,.bs-t,.wcard-w{text-wrap:balance;hyphens:none;-webkit-hyphens:none}
 p,.bscr-p,.ob-p,.mut,.remind,.scmp,.sub,.tip,.cap,.empty-t{text-wrap:pretty}
+/* WORD-SELECT UPDATE 1.12 (A): scrim with a window over the tapped word's line (line stays sharp, full ink, chip in color) */
+.modal-bg.holed{--fe:28px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--ht) - var(--fe)),transparent var(--ht),transparent var(--hb),#000 calc(var(--hb) + var(--fe)));mask-image:linear-gradient(to bottom,#000 calc(var(--ht) - var(--fe)),transparent var(--ht),transparent var(--hb),#000 calc(var(--hb) + var(--fe)))}

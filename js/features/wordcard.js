@@ -8,7 +8,7 @@ import { buzz } from '../core/tg.js?v=1ebfba5c2a';
 import { dismissToast } from './toast.js?v=1ebfba5c2a';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let root = null, onCloseCb = null;
+let root = null, onCloseCb = null, holeEl = null;
 export function closeSheet(){
   if(root){ const r = root; root = null; r.classList.add('closing'); setTimeout(() => r.remove(), 220); }
   const f = onCloseCb; onCloseCb = null; if(f) f();
@@ -19,6 +19,11 @@ export function openSheet(html){
   root = document.createElement('div');
   root.className = 'modal';
   root.innerHTML = '<div class="modal-bg"></div><div class="modal-sheet" role="dialog" aria-modal="true"><i class="grip2"></i>' + html + '</div>';
+  const hole = holeEl; holeEl = null;
+  if(hole){   // WORD-SELECT.md UPDATE 1.12 (A): the dim layer leaves the tapped word's line undimmed — a window cut out of the scrim over that line
+    const r = hole.getBoundingClientRect(), bg = root.querySelector('.modal-bg');
+    bg.classList.add('holed'); bg.style.setProperty('--ht', (r.top - 12) + 'px'); bg.style.setProperty('--hb', (r.bottom + 12) + 'px');   // full-width band with soft edges (mask), no card look
+  }
   root.querySelector('.modal-bg').onclick = closeSheet;
   let y0 = null; const sh = root.querySelector('.modal-sheet');
   sh.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
@@ -28,8 +33,8 @@ export function openSheet(html){
 }
 
 // word — нажатое слово как в тексте; lineText — вся реплика (контекст для словосочетаний и ИИ)
-export function openWordCard(word, lineText, onClose){
-  onCloseCb = onClose || null;
+export function openWordCard(word, lineText, onClose, liftLine){
+  onCloseCb = onClose || null; holeEl = (!root && liftLine) || null;
   const toks = tokens(lineText), tok = clean(word);
   let i = toks.indexOf(tok); if(i < 0){ toks.push(tok); i = toks.length - 1; }
   const hit = lookup(toks, i);

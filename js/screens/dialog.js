@@ -66,7 +66,7 @@ register('dialog', (app, { i, autoplay }) => {
           if(/^\d+$/.test(w.replace(/\W/g, ''))) return;
           resume = !audio.paused; if(resume) audio.pause();                  // the word sheet pauses the audio while open
           const line = el && el.closest('.kl'); if(el) el.classList.add('sel'); if(line) line.classList.add('peek');   // WORD-SELECT.md (B): word highlighted, its line sharp while the sheet is open
-          openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(el) el.classList.remove('sel'); if(line) line.classList.remove('peek'); if(resume && !disposed) audio.play().catch(() => {}); resume = false; });
+          openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(el) el.classList.remove('sel'); if(line) line.classList.remove('peek'); if(resume && !disposed) audio.play().catch(() => {}); resume = false; }, line);
         } });
       app.querySelector('#kh').classList.toggle('tr-on', showTr);
       swipes(false);
