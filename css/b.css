@@ -522,3 +522,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 @keyframes hubfill{from{transform:scaleX(0)}}
 .hub-next{display:flex;align-items:center;margin:8px auto 0;height:44px;padding:0 24px;border-radius:22px;background:#7D7AFF;color:#141414;font-size:16px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.hb-chk.pop,.hub-bar i.f.pop{animation:none}}
+/* AD live check 1.12: the three required cards keep one height even when the recommended one's hint wraps next to «Дальше» */
+.hb-task[data-task="listen"],.hb-task[data-task="follow"],.hb-task[data-task="speak"]{min-height:81px}   /* = a card whose hint wraps to 2 lines (76 asked; 2-line card measures 81) */
+.hb-tx small{text-wrap:balance}
+.ccard{cursor:pointer}

@@ -1,19 +1,19 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=084bd26ce7';
-import { cover } from '../data/covers.js?v=084bd26ce7';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=084bd26ce7';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, tasksDone, nextTask } from '../core/path.js?v=084bd26ce7';
-import { TASK_LABEL } from './hub.js?v=084bd26ce7';
-import { ringSVG, setRing } from '../core/ring.js?v=084bd26ce7';
-import { GA_LOGO } from '../core/logo.js?v=084bd26ce7';
-import * as P from '../core/player.js?v=084bd26ce7';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle } from './path.js?v=084bd26ce7';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=084bd26ce7';
-import { number, dayDone } from '../core/blocks.js?v=084bd26ce7';
-import { register, go, rerender } from '../core/router.js?v=084bd26ce7';
-import { toggleTheme } from '../core/theme.js?v=084bd26ce7';
-import { state, update } from '../core/store.js?v=084bd26ce7';
-import * as cards from '../features/cards.js?v=084bd26ce7';
+import { DIALOGS } from '../data/dialogs.js?v=a526d074f6';
+import { cover } from '../data/covers.js?v=a526d074f6';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=a526d074f6';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, tasksDone, nextTask } from '../core/path.js?v=a526d074f6';
+import { TASK_LABEL } from './hub.js?v=a526d074f6';
+import { ringSVG, setRing } from '../core/ring.js?v=a526d074f6';
+import { GA_LOGO } from '../core/logo.js?v=a526d074f6';
+import * as P from '../core/player.js?v=a526d074f6';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle } from './path.js?v=a526d074f6';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=a526d074f6';
+import { number, dayDone } from '../core/blocks.js?v=a526d074f6';
+import { register, go, rerender } from '../core/router.js?v=a526d074f6';
+import { toggleTheme } from '../core/theme.js?v=a526d074f6';
+import { state, update } from '../core/store.js?v=a526d074f6';
+import * as cards from '../features/cards.js?v=a526d074f6';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
@@ -59,8 +59,8 @@ register('home', app => {
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>';
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
   app.querySelector('#how').onclick = () => go('onboarding');
-  const gob = app.querySelector('#go'); if(gob) gob.onclick = () => go('hub', { i: cur });
-  else app.querySelector('.ccard').onclick = () => go('break');     // the button starts the sound right away
+  const gob = app.querySelector('#go');
+  app.querySelector('.ccard').onclick = () => gob ? go('hub', { i: cur }) : go('break');   // the whole card (and its button) opens the hub (AD live check 1.12)     // the button starts the sound right away
   bindThread(app);
   const live = () => {
     const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);
