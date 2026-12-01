@@ -298,7 +298,7 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 .sw[aria-checked=true] i{transform:translateX(20px)}
 /* Focus V2: big type for every line, uniform soft blur on non-current lines, smooth gradient sweep inside the current line, no card */
 .focus .kl{margin-bottom:34px;padding:0;transition:filter .6s ease}
-.focus .kl-no{font-family:var(--f-no);font-weight:700;font-size:33px;line-height:38px;letter-spacing:-.01em;color:var(--ink-3);color:color-mix(in srgb,var(--ink) 42%,transparent);transition:color .6s ease}
+.focus .kl-no{font-family:var(--f-no);font-weight:700;font-size:33px;line-height:38px;letter-spacing:-.01em;color:var(--ink-3);color:color-mix(in srgb,var(--ink) 42%,transparent);transition:none}   /* no color transition: a line leaving «current» faded through transparent (owner saw a color flash on every line change) */
 .focus .kl.fxb{filter:blur(4.5px)}
 .focus .kl.fxf .kl-no{color:color-mix(in srgb,var(--ink) 18%,transparent)}
 .focus .kl.fxf .kl-who{opacity:.25}
@@ -342,3 +342,4 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 #kh:not(.focus) .kl{margin-bottom:34px;padding:0}
 #kh:not(.focus) .kl-no{font-family:var(--f-no);font-weight:700;font-size:33px;line-height:38px;letter-spacing:-.01em}
 #kh:not(.focus) .kl-tr{font-size:16px;line-height:22px;margin-top:10px}
+.focus .kl-no,.focus .kl.on .kl-no{transition:none!important}

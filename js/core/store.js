@@ -1,6 +1,6 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=9f02cf4be5';
+import { TG, hasCloud } from './tg.js?v=f56104016a';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 40;       // Telegram allows 1024 keys per bot user; 40 × 3.8 KB is plenty even with all 662 words graded
