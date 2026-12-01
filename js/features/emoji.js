@@ -1,29 +1,24 @@
 // Own emoji per word «Свой значок» (design-review/2026-12-01-hub/EMOJI-SPEC.md, owner 1.12): only the person sets them; bound to the
 // dictionary form, so «våken» set once shows after every form in every dialogue and on its cards. state.emoji[key] = one grapheme;
-// state.emojiRecent = last used, most recent first (max 12). key = dictionary form without en/ei/et/å, lower-case; unknown word → its own form.
-import { state, update } from '../core/store.js?v=58cc5ad2cc';
-import { lookup, clean, base } from './lookup.js?v=58cc5ad2cc';
+// state.emojiRecent = last used, most recent first (max 16). key = dictionary form without en/ei/et/å, lower-case; unknown word → its own form.
+import { state, update } from '../core/store.js?v=d205744c25';
+import { lookup, clean, base } from './lookup.js?v=d205744c25';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const emKey = n => base(String(n)).toLowerCase();
 export const emojiOf = k => (state.emoji && state.emoji[k]) || '';
-export const recent = () => (state.emojiRecent || []).slice(0, 12);
+export const recent = () => (state.emojiRecent || []).slice(0, 16);
 const any = () => !!state.emoji && Object.keys(state.emoji).length > 0;
 
 export function setEmoji(k, e){
   update(s => {
     (s.emoji || (s.emoji = {}))[k] = e;
-    s.emojiRecent = [e].concat((s.emojiRecent || []).filter(x => x !== e)).slice(0, 12);
+    s.emojiRecent = [e].concat((s.emojiRecent || []).filter(x => x !== e)).slice(0, 16);
   });
   decorate(document);
 }
 export function removeEmoji(k){ update(s => { if(s.emoji) delete s.emoji[k]; }); decorate(document); }
 
-// first emoji grapheme of what was typed on the system keyboard, or '' (letters, digits, punctuation are rejected)
-export function firstEmoji(t){
-  const segs = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(String(t))].map(x => x.segment) : Array.from(String(t));
-  return segs.find(g => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g) && !/^[\p{L}\p{N}]/u.test(g)) || '';
-}
 
 // dictionary-form key of each token of a line (cached: lookup scans the whole vocabulary)
 const CACHE = new Map();

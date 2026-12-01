@@ -9,20 +9,33 @@ run('emoji', async ({ ok, page }) => {
     await p.waitForSelector('#go'); await toTask(p); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(800);
     await p.evaluate(() => { const a = document.querySelector('#play'); if(a && /Пауза|Pause/.test(a.getAttribute('aria-label') || '')) a.click(); });
     await p.evaluate(() => document.querySelector('#kh .kl[data-k="2"] .kw').click());
-    await p.waitForSelector('#wem-add'); await p.waitForTimeout(600);
-    ok(scheme + ': sheet has «Свой значок» empty row', await p.evaluate(() => /Свой значок/.test(document.querySelector('#wem-add').textContent) && !!document.querySelector('#wem-add .wem-c.dash')));
-    await p.click('#wem-add'); await p.waitForTimeout(300);
-    ok(scheme + ': first time → only «Другой…», hidden input focused', await p.evaluate(() => !document.querySelector('.wem-e') && !!document.querySelector('#wem-other') && document.activeElement && document.activeElement.id === 'wem-in'));
-    await p.click('#wem-x'); await p.waitForTimeout(250);
-    ok(scheme + ': picker «Отмена» returns the empty row (AD r2-1)', await p.evaluate(() => !!document.querySelector('#wem-add') && !document.querySelector('.wem-pick')));
-    await p.click('#wem-add'); await p.waitForTimeout(300);
-    await p.fill('#wem-in', 'k'); await p.waitForTimeout(200);
-    ok(scheme + ': a letter is rejected with a hint', await p.evaluate(() => /Выбери эмодзи/.test(document.querySelector('.wem').textContent.replace(/ /g, ' ')) && !document.querySelector('#kh .kem')));
-    await p.fill('#wem-in', '☀️x'); await p.waitForTimeout(400);
+    await p.waitForSelector('#wem-open'); await p.waitForTimeout(600);
+    ok(scheme + ': sheet has «Свой значок» empty row', await p.evaluate(() => /Свой значок/.test(document.querySelector('#wem-open').textContent) && !!document.querySelector('#wem-open .wem-c.dash')));
+    await p.click('#wem-open'); await p.waitForSelector('.emp-e'); await p.waitForTimeout(300);
+    const P = await p.evaluate(() => { const sh = document.querySelector('.modal-sheet'), gs = [...document.querySelectorAll('.emp-g')]; return { full: sh.classList.contains('emp-on') && getComputedStyle(sh.querySelector('.wc-body') || sh.querySelector('.wcard-w')).display === 'none',
+      noKb: document.activeElement.id !== 'emp-q', tabs: document.querySelectorAll('#emp-tabs button').length, labels: [...document.querySelectorAll('.emp-l')].map(l => l.textContent).join('|'), n: document.querySelectorAll('.emp-e').length,
+      cols: getComputedStyle(gs[0]).gridTemplateColumns.split(' ').length, cw: document.querySelector('.emp-e').getBoundingClientRect().width, title: document.querySelector('.emp-hd b').textContent }; });
+    ok(scheme + ': panel fills the sheet, no keyboard, 8 tabs (no recent yet), 8 sections, 8 columns ≥ 42 px (' + P.n + ' emoji, «' + P.title + '»)', P.full && P.noKb && P.tabs === 8 && /^Смайлы и люди\|Животные/.test(P.labels) && P.n > 1500 && P.cols === 8 && P.cw >= 41.5);
+    await p.click('#emp-tabs button[data-s="2"]'); await p.waitForTimeout(400);
+    ok(scheme + ': tab «🍔» scrolls to «Еда и напитки» and becomes active', await p.evaluate(() => { const sc = document.querySelector('#emp-sc'), l = document.querySelector('#emp-s2'); return Math.abs(l.offsetTop - sc.offsetTop - sc.scrollTop) < 12 && document.querySelector('#emp-tabs button.on').dataset.s === '2'; }));
+    if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/emoji-panel-' + scheme + '.png' });
+    await p.click('#emp-x'); await p.waitForTimeout(250);
+    ok(scheme + ': «Отмена» returns the empty row', await p.evaluate(() => !!document.querySelector('#wem-open.wem-add') && !document.querySelector('.emp') && !document.querySelector('.modal-sheet.emp-on')));
+    await p.click('#wem-open'); await p.waitForSelector('.emp-e');
+    await p.evaluate(() => { window.__top = document.querySelector('.modal-sheet').getBoundingClientRect().top; });
+    await p.fill('#emp-q', 'ыыыщщ'); await p.waitForTimeout(200);
+    ok(scheme + ': nothing found message, sheet top does not move (AD panel r1-1)', await p.evaluate(() => /Ничего не нашли/.test(document.querySelector('#emp-sc').textContent) && document.querySelector('#emp-tabs').classList.contains('off') && Math.abs(document.querySelector('.modal-sheet').getBoundingClientRect().top - window.__top) < 1));
+    await p.fill('#emp-q', 'Солнц'); await p.waitForTimeout(200);
+    const fr = await p.evaluate(() => ({ t: document.querySelector('.emp-n').textContent, es: [...document.querySelectorAll('.emp-e')].map(b => b.dataset.e) }));
+    ok(scheme + ': search «Солнц» → «Найдено N», ☀️ first (' + fr.es.slice(0, 6).join('') + ')', /^Найдено \d+/.test(fr.t.replace(/ /g, ' ')) && fr.es[0] === '☀️' && fr.es.length >= 3);
+    await p.fill('#emp-q', 'ёж'); await p.waitForTimeout(200);
+    ok(scheme + ': ё = е in search («ёж» → 🦔)', await p.evaluate(() => [...document.querySelectorAll('.emp-e')].some(b => b.dataset.e === '🦔')));
+    await p.fill('#emp-q', 'солнц'); await p.waitForTimeout(200);
+    await p.click('.emp-e[data-e="☀️"]'); await p.waitForTimeout(400);
     const a = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('ga2_state') || '{}'), w = document.querySelector('#kh .kl[data-k="2"] .kw');
-      return { em: s.emoji || {}, rec: s.emojiRecent || [], set: !!document.querySelector('#wem-chg') && !!document.querySelector('#wem-rm'), on: w.querySelector('.kem') && w.querySelector('.kem').textContent, n: document.querySelectorAll('#kh .kem').length }; });
+      return { em: s.emoji || {}, rec: s.emojiRecent || [], set: !!document.querySelector('button#wem-open.wem-c') && !!document.querySelector('#wem-rm') && !/Сменить/.test(document.querySelector('#wem').textContent), on: w.querySelector('.kem') && w.querySelector('.kem').textContent, n: document.querySelectorAll('#kh .kem').length, closed: !document.querySelector('.emp') }; });
     const key = Object.keys(a.em)[0];
-    ok(scheme + ': first emoji grapheme stored by lemma «' + key + '», sheet shows Сменить/Убрать', key && a.em[key] === '☀️' && a.rec[0] === '☀️' && a.set);
+    ok(scheme + ': tap sets it by lemma «' + key + '», panel collapses to the set row (circle + «Убрать», no «Сменить»)', key && a.em[key] === '☀️' && a.rec[0] === '☀️' && a.set && a.closed);
     ok(scheme + ': tapped word shows ☀️ live behind the sheet (' + a.n + ' in dialogue)', a.on === '☀️' && a.n >= 1);
     const g = await p.evaluate(() => [...document.querySelectorAll('#kh .kw')].filter(w => w.querySelector('.kem')).map(w => { const r = w.getClientRects(), k = w.querySelector('.kem').getBoundingClientRect(), t = w.dataset.t; return { one: r.length === 1, inside: k.top >= r[0].top - 2 && k.bottom <= r[0].bottom + 2, punct: !/[.,!?]$/.test(w.textContent) || /\p{Extended_Pictographic}️?[.,!?:;…»"]+$/u.test(w.textContent) || !/[.,!?]$/.test(t) }; }));
     ok(scheme + ': word + emoji on one line, emoji before punctuation', g.length && g.every(x => x.one && x.inside && x.punct));
@@ -30,16 +43,16 @@ run('emoji', async ({ ok, page }) => {
     await p.click('#wem-rm'); await p.waitForTimeout(300);
     ok(scheme + ': «Убрать» removes at once, «Вернуть» in the row', await p.evaluate(() => !document.querySelector('#kh .kem') && !!document.querySelector('#wem-undo')));
     await p.click('#wem-undo'); await p.waitForTimeout(300);
-    ok(scheme + ': «Вернуть» brings it back', await p.evaluate(() => document.querySelectorAll('#kh .kem').length >= 1 && !!document.querySelector('#wem-chg')));
-    await p.click('#wem-chg'); await p.waitForTimeout(300);
-    ok(scheme + ': «Сменить» shows «Твои значки» with the used emoji', await p.evaluate(() => /Твои значки/.test(document.querySelector('.wem').textContent) && [...document.querySelectorAll('.wem-e')].map(b => b.dataset.e).join() === '☀️'));
-    await p.click('.wem-e'); await p.waitForTimeout(300);
+    ok(scheme + ': «Вернуть» brings it back', await p.evaluate(() => document.querySelectorAll('#kh .kem').length >= 1 && !!document.querySelector('#wem-rm')));
+    await p.click('#wem-open'); await p.waitForSelector('.emp-e'); await p.waitForTimeout(200);
+    ok(scheme + ': tap on the set circle opens the panel: «Твои значки» first with ☀️ ringed, 🕘 tab', await p.evaluate(() => document.querySelector('.emp-l').textContent === 'Твои значки' && document.querySelector('.emp-g .emp-e.on').dataset.e === '☀️' && document.querySelectorAll('#emp-tabs button').length === 9 && document.querySelector('#emp-tabs button.on').dataset.s === 'r'));
+    await p.click('.emp-g .emp-e.on'); await p.waitForTimeout(300);
     await p.mouse.click(10, 60); await p.waitForTimeout(700);
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/emoji-text-' + scheme + '.png' });
     // tapping the emoji itself opens its word
     await p.evaluate(() => document.querySelector('#kh .kem').click());
     await p.waitForSelector('.modal-sheet'); await p.waitForTimeout(600);
-    ok(scheme + ': tap on the emoji opens the word sheet with the emoji set', await p.evaluate(() => !!document.querySelector('#wem-chg') && document.querySelector('.wem .wem-c').textContent === '☀️'));
+    ok(scheme + ': tap on the emoji opens the word sheet with the emoji set', await p.evaluate(() => !!document.querySelector('#wem-rm') && document.querySelector('.wem .wem-c').textContent === '☀️'));
     await p.mouse.click(10, 60); await p.waitForTimeout(600);
     await ctx.close();
 

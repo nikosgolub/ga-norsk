@@ -1,12 +1,12 @@
 // Мини-плеер на главной и в карточках: звук не гаснет при выходе из диалога.
-import { DIALOGS } from '../data/dialogs.js?v=58cc5ad2cc';
-import { cover } from '../data/covers.js?v=58cc5ad2cc';
-import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=58cc5ad2cc';
-import { go } from '../core/router.js?v=58cc5ad2cc';
-import { state } from '../core/store.js?v=58cc5ad2cc';
-import { dayDone, remaining, blockLen } from '../core/blocks.js?v=58cc5ad2cc';
-import { L } from '../core/i18n.js?v=58cc5ad2cc';
-import { nbTitle } from '../screens/path.js?v=58cc5ad2cc';
+import { DIALOGS } from '../data/dialogs.js?v=d205744c25';
+import { cover } from '../data/covers.js?v=d205744c25';
+import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=d205744c25';
+import { go } from '../core/router.js?v=d205744c25';
+import { state } from '../core/store.js?v=d205744c25';
+import { dayDone, remaining, blockLen } from '../core/blocks.js?v=d205744c25';
+import { L } from '../core/i18n.js?v=d205744c25';
+import { nbTitle } from '../screens/path.js?v=d205744c25';
 
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';

@@ -1,14 +1,15 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=58cc5ad2cc';
-import { state } from '../core/store.js?v=58cc5ad2cc';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=58cc5ad2cc';
-import * as cards from './cards.js?v=58cc5ad2cc';
-import { aiAsk } from './ai.js?v=58cc5ad2cc';
-import { buzz } from '../core/tg.js?v=58cc5ad2cc';
-import { GRAMMAR } from '../data/grammar.js?v=58cc5ad2cc';
-import { typo } from '../core/typo.js?v=58cc5ad2cc';
-import { dismissToast } from './toast.js?v=58cc5ad2cc';
-import { emKey, emojiOf, setEmoji, removeEmoji, recent, firstEmoji } from './emoji.js?v=58cc5ad2cc';
+import { L, } from '../core/i18n.js?v=d205744c25';
+import { state } from '../core/store.js?v=d205744c25';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=d205744c25';
+import * as cards from './cards.js?v=d205744c25';
+import { aiAsk } from './ai.js?v=d205744c25';
+import { buzz } from '../core/tg.js?v=d205744c25';
+import { GRAMMAR } from '../data/grammar.js?v=d205744c25';
+import { typo } from '../core/typo.js?v=d205744c25';
+import { dismissToast } from './toast.js?v=d205744c25';
+import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=d205744c25';
+import { mountPanel } from './emojipanel.js?v=d205744c25';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;
@@ -91,40 +92,33 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
   let seq = 0, gseq = 0, tab = getTab(), sh = null, bodyMin = 0;
   // «Свой значок» (EMOJI-SPEC §1–2): a row under the body on both tabs; the key is the dictionary form found on open
   const ek = hit ? emKey(hit.e.n) : tok;
-  let emPick = false, emUndo = null, emUndoT = 0, emHint = false;
+  let emPick = false, emUndo = null, emUndoT = 0, emOff = null;
   const PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  const emHtml = () => {
+  const emRow = () => {
     const e = emojiOf(ek);
-    if(emPick){
-      const rs = recent();
-      return '<div class="wem-hd"><b>' + L('Свой значок', 'Your icon') + '</b><button class="wem-b" id="wem-x">' + L('Отмена', 'Cancel') + '</button></div>' +
-        (rs.length ? '<p class="wem-l">' + L('Твои значки', 'Your icons') + '</p>' : '') +
-        '<div class="wem-pick">' + rs.map(x => '<button class="wem-e' + (x === e ? ' on' : '') + '" data-e="' + esc(x) + '" aria-label="' + esc(x) + '">' + esc(x) + '</button>').join('') +
-        '<button class="wem-other" id="wem-other">' + L('Другой…', 'Other…') + '</button></div>' +
-        (emHint ? '<p class="wem-hint">' + L('Выбери эмодзи на клавиатуре', 'Pick an emoji on the keyboard') + '</p>' : '') +
-        '<input class="wem-in" id="wem-in" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="' + L('Эмодзи', 'Emoji') + '">';
-    }
     if(emUndo) return '<div class="wem-row"><span class="wem-c off">' + esc(emUndo) + '</span><span class="wem-tx"><b>' + L('Значок убран', 'Icon removed') + '</b></span><button class="wem-b" id="wem-undo">' + L('Вернуть', 'Undo') + '</button></div>';
-    if(e) return '<div class="wem-row"><span class="wem-c">' + esc(e) + '</span><span class="wem-tx"><b>' + L('Свой значок', 'Your icon') + '</b><small>' + L('Стоит у слова во всех диалогах', 'Shown with the word in every dialogue') + '</small></span>' +
-      '<button class="wem-b" id="wem-chg">' + L('Сменить', 'Change') + '</button><button class="wem-b" id="wem-rm">' + L('Убрать', 'Remove') + '</button></div>';
-    return '<button class="wem-row wem-add" id="wem-add"><span class="wem-tx"><b>' + L('Свой значок', 'Your icon') + '</b><small>' + L('Картинка, которая напомнит слово', 'A picture that reminds you of the word') + '</small></span><span class="wem-c dash">' + PLUS + '</span></button>';
+    if(e) return '<div class="wem-row"><button class="wem-c" id="wem-open" aria-label="' + L('Сменить значок', 'Change icon') + '">' + esc(e) + '</button><span class="wem-tx"><b>' + L('Свой значок', 'Your icon') + '</b><small>' + L('Стоит у слова во всех диалогах', 'Shown with the word in every dialogue') + '</small></span>' +
+      '<button class="wem-b" id="wem-rm">' + L('Убрать', 'Remove') + '</button></div>';
+    return '<button class="wem-row wem-add" id="wem-open"><span class="wem-tx"><b>' + L('Свой значок', 'Your icon') + '</b><small>' + L('Картинка, которая напомнит слово', 'A picture that reminds you of the word') + '</small></span><span class="wem-c dash">' + PLUS + '</span></button>';
   };
+  // the panel takes the whole sheet while open (EMOJI-SPEC UPDATE 1.12); closing returns the row
   const emDraw = () => {
     const box = sh && sh.querySelector('#wem'); if(!box) return;
-    box.innerHTML = emHtml(); typo(box);
+    if(emOff){ emOff(); emOff = null; }
+    sh.classList.toggle('emp-on', emPick);
+    if(emPick){
+      emOff = mountPanel(box, { word: hit ? base(hit.e.n) : tok, cur: emojiOf(ek),
+        onPick: e => { setEmoji(ek, e); emPick = false; buzz('select'); emDraw(); fit(); },
+        onCancel: () => { emPick = false; buzz('tap'); emDraw(); fit(); } });
+      return;
+    }
+    box.innerHTML = emRow(); typo(box);
     const $ = q => box.querySelector(q);
-    const pick = e => { setEmoji(ek, e); emPick = false; emHint = false; buzz('ok'); const i = $('#wem-in'); if(i) i.blur(); emDraw(); };
-    const open = () => { emPick = true; emUndo = null; clearTimeout(emUndoT); buzz('tap'); emDraw(); if(!recent().length) focusIn(); };
-    const focusIn = () => { const i = $('#wem-in'); if(i){ i.value = ''; i.focus(); } };
-    if($('#wem-add')) $('#wem-add').onclick = open;
-    if($('#wem-chg')) $('#wem-chg').onclick = open;
+    const openP = () => { emPick = true; emUndo = null; clearTimeout(emUndoT); buzz('tap'); emDraw(); };
+    if($('#wem-open')) $('#wem-open').onclick = openP;
+    if($('#wem-rm')) $('.wem-row').onclick = e => { if(!e.target.closest('#wem-rm, #wem-open')) openP(); };   // the whole set row opens the panel, except «Убрать» (AD panel r1-5)
     if($('#wem-rm')) $('#wem-rm').onclick = () => { emUndo = emojiOf(ek); removeEmoji(ek); buzz('tap'); emDraw(); clearTimeout(emUndoT); emUndoT = setTimeout(() => { emUndo = null; emDraw(); }, 4000); };
     if($('#wem-undo')) $('#wem-undo').onclick = () => { const e = emUndo; emUndo = null; clearTimeout(emUndoT); setEmoji(ek, e); buzz('ok'); emDraw(); };
-    box.querySelectorAll('.wem-e').forEach(b => { b.onclick = () => pick(b.dataset.e); });
-    if($('#wem-other')) $('#wem-other').onclick = focusIn;
-    if($('#wem-x')) $('#wem-x').onclick = () => { emPick = false; emHint = false; const i = $('#wem-in'); if(i) i.blur(); buzz('tap'); emDraw(); };
-    const inp = $('#wem-in');
-    if(inp) inp.oninput = () => { const e = firstEmoji(inp.value); if(e) return pick(e); if(inp.value){ inp.value = ''; if(!emHint){ emHint = true; const h = document.createElement('p'); h.className = 'wem-hint'; h.textContent = L('Выбери эмодзи на клавиатуре', 'Pick an emoji on the keyboard'); inp.before(h); } } };
   };
   const key = ctx ? ctx.id + '|' + ctx.line + '|' + tok : '';
   let g = ctx ? grammarFor(ctx.id, ctx.line, word) : null, gErr = '', gBusy = false, slowT = 0;
