@@ -1,12 +1,12 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=90e85df3be';
-import { state } from '../core/store.js?v=90e85df3be';
-import { L } from '../core/i18n.js?v=90e85df3be';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=90e85df3be';
-import { blk, BLOCKS_PER_DAY } from '../core/blocks.js?v=90e85df3be';
-import { DIALOGS } from '../data/dialogs.js?v=90e85df3be';
-import { nbTitle } from './path.js?v=90e85df3be';
-import { rerender } from '../core/router.js?v=90e85df3be';
+import { register } from '../core/router.js?v=500a5aa76c';
+import { state } from '../core/store.js?v=500a5aa76c';
+import { L } from '../core/i18n.js?v=500a5aa76c';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=500a5aa76c';
+import { blk, BLOCKS_PER_DAY } from '../core/blocks.js?v=500a5aa76c';
+import { DIALOGS } from '../data/dialogs.js?v=500a5aa76c';
+import { nbTitle } from './path.js?v=500a5aa76c';
+import { rerender } from '../core/router.js?v=500a5aa76c';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];
@@ -73,13 +73,16 @@ function build(p){
     modes: modes(ms.map(x => ({ l: x.m.l, f: x.m.f, s: x.m.s }))) };
 }
 
+// CHART-GOAL.md (A): with a goal line the plot gets a 44 px label zone above the line; bars scale against the line (3 h = full plot
+// below it), over-goal bars may rise into the zone but never above it. PLOT = height below the line, ZONE = label zone.
+const PLOT = 180, ZONE = 44;
 function chart(c){
-  const goal = DAY_GOAL_SEC, goalPer = c.goalLine ? goal : 0;
-  const perBar = c.hourly ? 3600 : c.goalLine ? goal : 0;
-  const max = Math.max(1, ...c.bars.map(b => b.v), goalPer, c.hourly ? 1800 : 0, c.wide && !c.goalLine ? 0 : 0);
-  return '<div class="schart' + (c.wide ? ' wide' : '') + (c.hourly ? ' hourly' : '') + '" role="img" aria-label="' + c.label + ' ' + dur(c.total) + '"><div class="sbars">' +
-    (c.goalLine ? '<div class="sgoal" style="bottom:' + (goal / max * 100) + '%"><span>' + L('цель 3 ч', 'goal 3 h') + '</span></div>' : '') +
-    c.bars.map(b => '<div class="sbar' + (b.cur ? ' cur' : '') + (b.v ? '' : ' z') + '"><i style="' + (b.v ? 'height:' + Math.max(4, b.v / max * 100) + '%' : '') + '"></i></div>').join('') +
+  const goal = DAY_GOAL_SEC;
+  const max = Math.max(1, ...c.bars.map(b => b.v), c.hourly ? 1800 : 0);
+  const pct = v => c.goalLine ? Math.min(v / goal * PLOT, PLOT + ZONE) / (PLOT + ZONE) * 100 : v / max * 100;
+  return '<div class="schart' + (c.wide ? ' wide' : '') + (c.hourly ? ' hourly' : '') + (c.goalLine ? ' goal' : '') + '" role="img" aria-label="' + c.label + ' ' + dur(c.total) + '"><div class="sbars">' +
+    (c.goalLine ? '<div class="sgoal" style="bottom:' + (PLOT / (PLOT + ZONE) * 100).toFixed(3) + '%"><span>' + L('цель 3 ч', 'goal 3 h') + '</span></div>' : '') +
+    c.bars.map(b => '<div class="sbar' + (b.cur ? ' cur' : '') + (b.v ? '' : ' z') + '"><i style="' + (b.v ? 'height:max(4px,' + pct(b.v).toFixed(2) + '%)' : '') + '"></i></div>').join('') +
     '</div><div class="slabs">' + c.bars.map(b => '<span>' + b.lab + '</span>').join('') + '</div></div>';
 }
 

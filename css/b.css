@@ -346,3 +346,13 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 /* DAY-DONE.md (A): blue check before «Все 6 блоков» */
 .dchk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7D7AFF;vertical-align:-4px;margin-right:8px}
 .listen .bblock .bl b:has(.dchk)::after{content:', '}
+/* CHART-GOAL.md (A): label zone above the goal line, label left 28 px above it */
+.schart.goal{padding-top:12px}
+.schart.goal .sbars{height:224px}
+.schart:not(.wide).goal .sbars{gap:10px}
+.sgoal{border-top:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.sgoal span{left:0;right:auto;bottom:auto;top:-30px;font-size:12px;font-weight:600;line-height:16px;color:var(--ink-2)}
+/* MINI-PLAY.md (B): Play/Pause in the mini-player is a real round neutral button */
+.mini-pp{width:44px;height:44px;border-radius:22px;background:#4A4A5A;color:#F4F2EE;flex:none}
+.theme-light .mini-pp{background:#ECE9F2;color:#141414}
+.mini-pp svg{width:22px;height:22px}

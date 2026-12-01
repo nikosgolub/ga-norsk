@@ -1,12 +1,12 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { L } from '../core/i18n.js?v=90e85df3be';
-import { state, update, subscribe } from '../core/store.js?v=90e85df3be';
-import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=90e85df3be';
-import { currentIndex } from '../core/path.js?v=90e85df3be';
-import { register, go, goRoot } from '../core/router.js?v=90e85df3be';
-import * as P from '../core/player.js?v=90e85df3be';
-import { confetti } from '../features/confetti.js?v=90e85df3be';
-import { buzz } from '../core/tg.js?v=90e85df3be';
+import { L } from '../core/i18n.js?v=500a5aa76c';
+import { state, update, subscribe } from '../core/store.js?v=500a5aa76c';
+import { blk, number, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=500a5aa76c';
+import { currentIndex } from '../core/path.js?v=500a5aa76c';
+import { register, go, goRoot } from '../core/router.js?v=500a5aa76c';
+import * as P from '../core/player.js?v=500a5aa76c';
+import { confetti } from '../features/confetti.js?v=500a5aa76c';
+import { buzz } from '../core/tg.js?v=500a5aa76c';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок ', 'Block ') + n + L(' из ', ' of ') + BLOCKS_PER_DAY : L('Блок ', 'Block ') + n);
 
