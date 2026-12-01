@@ -32,3 +32,13 @@ export function score(expected, heard){
   const hit = E.filter(x => x.ok).length;
   return { tokens: tokens.map(({ t, ok }) => ({ t, ok })), hit, total: n, pct: n ? hit / n : 0 };
 }
+
+// Whole-dialog take: align one transcript against all lines at once, report per line.
+// → { lines: [{ tokens, hit, total, pct }], hit, total, pct }
+export function scoreLines(lines, heard){
+  const all = lines.map(l => stripSpeaker(l)).join(' ¶ ');            // ¶ = line break marker (not whitespace; scores as punctuation)
+  const s = score(all, heard), out = [[]];
+  s.tokens.forEach(x => { if(x.t === '¶') out.push([]); else out[out.length - 1].push(x); });
+  const per = out.map(tokens => { const sc = tokens.filter(x => x.ok !== null), hit = sc.filter(x => x.ok).length; return { tokens, hit, total: sc.length, pct: sc.length ? hit / sc.length : 1 }; });
+  return { lines: per, hit: s.hit, total: s.total, pct: s.pct };
+}

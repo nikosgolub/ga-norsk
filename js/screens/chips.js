@@ -1,12 +1,12 @@
 // «Собери реплику»: assemble a dialogue line from word chips (CHIPS.md). Words come from the line's timing data; no time is counted here.
-import { DIALOGS } from '../data/dialogs.js?v=b651dde0fe';
-import { register, back } from '../core/router.js?v=b651dde0fe';
-import { L } from '../core/i18n.js?v=b651dde0fe';
-import { state, update } from '../core/store.js?v=b651dde0fe';
-import { dlgState } from '../core/path.js?v=b651dde0fe';
-import { buzz } from '../core/tg.js?v=b651dde0fe';
-import { BUILD } from '../core/build.js?v=b651dde0fe';
-import { playContext, stopContext } from '../features/ctxaudio.js?v=b651dde0fe';
+import { DIALOGS } from '../data/dialogs.js?v=e38f7bf7ed';
+import { register, back } from '../core/router.js?v=e38f7bf7ed';
+import { L } from '../core/i18n.js?v=e38f7bf7ed';
+import { state, update } from '../core/store.js?v=e38f7bf7ed';
+import { dlgState } from '../core/path.js?v=e38f7bf7ed';
+import { buzz } from '../core/tg.js?v=e38f7bf7ed';
+import { BUILD } from '../core/build.js?v=e38f7bf7ed';
+import { playContext, stopContext } from '../features/ctxaudio.js?v=e38f7bf7ed';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';

@@ -1,10 +1,10 @@
 // Exam probe (owner 1.12): can the Telegram webview record the microphone, and how well does the recognizer hear
 // Norwegian? Opened only by the link t.me/ganorsk_app?startapp=mic (or ?mic in the URL). Not part of the course yet.
-import { DIALOGS } from '../data/dialogs.js?v=b651dde0fe';
-import { register, back } from '../core/router.js?v=b651dde0fe';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=b651dde0fe';
-import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=b651dde0fe';
-import { score, stripSpeaker } from '../exam/score.js?v=b651dde0fe';
+import { DIALOGS } from '../data/dialogs.js?v=e38f7bf7ed';
+import { register, back } from '../core/router.js?v=e38f7bf7ed';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=e38f7bf7ed';
+import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=e38f7bf7ed';
+import { score, scoreLines, stripSpeaker } from '../exam/score.js?v=e38f7bf7ed';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LINES = DIALOGS.slice(0, 3).flatMap(d => d.lines.map(l => ({ no: stripSpeaker(l.no), ru: stripSpeaker(l.ru) })));
@@ -24,6 +24,8 @@ register('mictest', app => {
     '<div class="mt-row"><button class="mt-sec" id="again" hidden>Послушать себя</button><button class="mt-sec" id="nx">Другая фраза ›</button></div>' +
     '<h2 class="mt-h2">Встроенное распознавание</h2><p class="mt-p">То же самое, но распознаёт сам телефон (Apple), без нашего сервера. Скажи ту же фразу.</p>' +
     '<button class="mt-sec" id="apple">Сказать для телефона</button><div class="mt-res" id="ares" aria-live="polite"></div>' +
+    '<h2 class="mt-h2">Сдать диалог 1 целиком</h2><p class="mt-p">Проговори весь диалог «Vekkerklokka ringte ikke» по памяти, за обоих, без остановок. Распознаёт телефон. Закончишь — нажми «Готово».</p>' +
+    '<button class="mt-sec" id="whole">Начать</button><div class="mt-res" id="wres" aria-live="polite"></div>' +
     '<h2 class="mt-h2">Долгая запись</h2><p class="mt-p">Минута без касаний, как при сдаче диалога целиком. Положи телефон и говори что угодно — проверим, не погаснет ли экран и не оборвётся ли запись.</p>' +
     '<button class="mt-sec" id="long">Записать минуту</button><div class="mt-res" id="lres" aria-live="polite"></div>' +
     '<p class="mt-diag" id="diag"></p></div>';
@@ -56,6 +58,37 @@ register('mictest', app => {
     r.onerror = e => { ares.innerHTML = '<p class="mt-bad">Ошибка встроенного распознавания: ' + esc(e.error || e) + '</p>'; };
     r.onend = () => { busy = false; ab.textContent = 'Сказать для телефона'; if(!got && !ares.innerHTML) ares.innerHTML = '<p class="mt-bad">Телефон ничего не распознал.</p>'; };
     try{ r.start(); }catch(e){ busy = false; ab.textContent = 'Сказать для телефона'; ares.innerHTML = '<p class="mt-bad">Не запустилось: ' + esc(e.message || e) + '</p>'; }
+  };
+  // whole dialog 1 through the built-in recognizer: continuous, restarted whenever iOS ends a session (~1 min cap)
+  const wb = $('#whole'), wres = $('#wres'), D1 = DIALOGS[0].lines.map(l => l.no);
+  let wrec = null;
+  wb.onclick = () => {
+    if(wrec){ wrec.stopAll(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ wres.innerHTML = '<p class="mt-bad">Встроенного распознавания нет.</p>'; return; }
+    if(busy) return; busy = true; closeMic(); wres.innerHTML = '';
+    const parts = [], t0 = Date.now(); let restarts = 0, gap = 0, endAt = 0, stopping = false, err = '';
+    const tick = setInterval(() => { wb.textContent = 'Готово · ' + Math.round((Date.now() - t0) / 1000) + ' с'; }, 500);
+    const start = () => {
+      const r = new SR(); r.lang = 'nb-NO'; r.continuous = true; r.interimResults = false; r.maxAlternatives = 1;
+      r.onresult = e => { for(let i = e.resultIndex; i < e.results.length; i++) if(e.results[i].isFinal) parts.push(e.results[i][0].transcript); };
+      r.onerror = e => { if(e.error !== 'no-speech' && e.error !== 'aborted') err = e.error; };
+      r.onend = () => { if(stopping || err || Date.now() - t0 > 240000) return finish(); restarts++; endAt = Date.now(); try{ start(); }catch(e){ err = String(e.message || e); finish(); } };
+      if(endAt) gap += Date.now() - endAt;
+      wrec = { stopAll: () => { stopping = true; try{ r.stop(); }catch(e){ finish(); } } };
+      r.start();
+    };
+    const finish = () => {
+      if(!busy) return; busy = false; wrec = null; clearInterval(tick); wb.textContent = 'Начать';
+      const heard = parts.join(' '), s = scoreLines(D1, heard), ok = s.pct >= PASS;
+      buzz(ok ? 'win' : 'tap');
+      wres.innerHTML = (err ? '<p class="mt-bad">Ошибка: ' + esc(err) + '</p>' : '') +
+        '<p class="mt-k">' + Math.round(s.pct * 100) + ' % слов · ' + s.lines.filter(l => l.pct >= PASS).length + ' из ' + s.lines.length + ' реплик засчитано</p>' +
+        s.lines.map(l => '<p class="mt-ln' + (l.pct >= PASS ? '' : ' bad') + '" lang="nb">' + l.tokens.map(x => '<span class="' + (x.ok === false ? 'miss' : 'hit') + '">' + esc(x.t) + '</span>').join(' ') + '</p>').join('') +
+        '<p class="mt-heard">Телефон услышал: <span lang="nb">«' + esc(heard || '…') + '»</span></p>' +
+        '<p class="mt-diag">' + Math.round((Date.now() - t0) / 1000) + ' с · перезапусков распознавания: ' + restarts + ' · пауз между ними: ' + (gap / 1000).toFixed(1) + ' с</p>';
+    };
+    try{ start(); }catch(e){ err = String(e.message || e); finish(); }
   };
   // long take: does the mic survive 60 s hands-off (iPhone auto-lock)? recorded seconds vs wall-clock seconds
   const lb = $('#long'), lres = $('#lres');

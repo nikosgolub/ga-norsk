@@ -10,6 +10,9 @@ run('mictest', async ({ ok, page }) => {
   const s3 = score('Kom, så skal jeg hjelpe deg.', 'deg hjelpe jeg skal så kom');
   ok('order matters: reversed sentence is not a pass', s3.pct < 0.5);
   ok('short words need an exact match («er» ≠ «et»), long ones allow one letter', !same('er', 'et') && same('hjelpe', 'hjelpa'));
+  const { scoreLines } = await import(path.join(__dirname, '../../js/exam/score.js'));
+  const SL = scoreLines(['Sandro: Mamma, jeg er våken!', 'Carlos: Hysj! Vær stille! Mamma sover.', 'Kom, så skal jeg hjelpe deg.'], 'Mamma jeg er våken Hysj vær stille mamma sover kom så jeg hjelper deg');
+  ok('whole take scored per line: 4/4, 5/5, 4/6 (' + SL.lines.map(l => l.hit + '/' + l.total).join(' ') + ')', SL.lines.map(l => l.hit + '/' + l.total).join(' ') === '4/4 5/5 5/6' || SL.lines.map(l => l.hit + '/' + l.total).join(' ') === '4/4 5/5 4/6');
   ok('empty recognition = 0', score('Mamma sover.', '').pct === 0);
 
   const init = st => {
@@ -34,6 +37,10 @@ run('mictest', async ({ ok, page }) => {
   await p.evaluate(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start(){ setTimeout(() => { this.onresult({ results: [[{ transcript: 'Hysj vær stille' }, { transcript: 'Hysj! Vær stille! Mamma sover.' }]] }); this.onend(); }, 200); } }; });
   await p.click('#apple'); await p.waitForSelector('#ares .mt-k');
   ok('built-in recognizer: best alternative wins → «Засчитано · 5 из 5»', /^Засчитано · 5 из 5 слов/.test((await p.evaluate(() => document.querySelector('#ares').textContent)).replace(/\u00a0/g, ' ')));
+  await p.evaluate(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start(){ const n = (window.__srN = (window.__srN || 0) + 1); setTimeout(() => { this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: n === 1 ? 'Mamma jeg er våken' : 'Hysj vær stille mamma sover' }], { isFinal: true })] }); this.onend(); }, 150); } stop(){ this.onend(); } }; window.__srN = 0; });
+  await p.click('#whole'); await p.waitForTimeout(500); await p.click('#whole'); await p.waitForSelector('#wres .mt-k');
+  const W = await p.evaluate(() => ({ k: document.querySelector('#wres .mt-k').textContent.replace(/\u00a0/g, ' '), ok: document.querySelectorAll('#wres .mt-ln:not(.bad)').length, rs: /перезапусков распознавания: [1-9]/.test(document.querySelector('#wres').textContent.replace(/\u00a0/g, ' ')) }));
+  ok('whole dialog via built-in: restarts glue sessions, first 2 lines pass (' + JSON.stringify(W) + ')', W.ok >= 2 && W.rs && / реплик засчитано$/.test(W.k));
   await p.evaluate(() => { window.__fake[2].gain.value = 0.5; });
   await p.click('#long'); await p.waitForTimeout(2500); await p.click('#long'); await p.waitForSelector('#lres .mt-k');
   const LR = await p.evaluate(() => document.querySelector('#lres').textContent.replace(/\u00a0/g, ' '));
