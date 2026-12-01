@@ -64,7 +64,7 @@ register('home', app => {
   app.innerHTML =
     noteHTML() +
     '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + (dayDone() ? L('3 ч', '3 h') : fmtLive(sec)) + '</b><span id="sline">' + remain(sec) + '</span></div></div>' +
-    '<div class="bblock"><p class="bl"><b id="bhl">' + (dayDone() ? doneLabelHTML() : blockLabel(number())) + '</b><span id="bleft">' + (dayDone() ? doneNote() : leftText(P.pending()) + L(' до перерыва', ' to the break')) + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
+    '<div class="bblock"><p class="bl"><b id="bhl">' + (dayDone() ? doneLabelHTML() : blockLabel(number())) + '</b><span id="bleft">' + (dayDone() ? doneNote() : onBreak() ? L('после перерыва', 'after the break') : leftText(P.pending()) + L(' до перерыва', ' to the break')) + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>';
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
@@ -76,7 +76,7 @@ register('home', app => {
     const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);
     const arc = app.querySelector('#arc'); if(arc) arc.setAttribute('d', pieD(f));
     const n = app.querySelector('#rnow'); if(n) n.textContent = dayDone() ? L('3 ч', '3 h') : fmtLive(s);
-    const bh = app.querySelector('#bhl'); if(bh && dayDone()){ if(!bh.querySelector('.dchk')){ bh.innerHTML = doneLabelHTML(); app.querySelector('#bleft').textContent = doneNote(); } updateStrip(app, 0); } else if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = leftText(P.pending()) + L(' до перерыва', ' to the break'); updateStrip(app, P.pending()); }
+    const bh = app.querySelector('#bhl'); if(bh && dayDone()){ if(!bh.querySelector('.dchk')){ bh.innerHTML = doneLabelHTML(); app.querySelector('#bleft').textContent = doneNote(); } updateStrip(app, 0); } else if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = onBreak() ? L('после перерыва', 'after the break') : leftText(P.pending()) + L(' до перерыва', ' to the break'); updateStrip(app, P.pending()); }
     const l = app.querySelector('#sline'); if(l) l.textContent = remain(s);
   };
   const iv = setInterval(() => { if(dayDone() && !app.querySelector('.rest')) return rerender(); live(); }, 1000);
