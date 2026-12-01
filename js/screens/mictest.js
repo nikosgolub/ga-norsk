@@ -1,0 +1,62 @@
+// Exam probe (owner 1.12): can the Telegram webview record the microphone, and how well does the recognizer hear
+// Norwegian? Opened only by the link t.me/ganorsk_app?startapp=mic (or ?mic in the URL). Not part of the course yet.
+import { DIALOGS } from '../data/dialogs.js?v=2281f88166';
+import { register, back } from '../core/router.js?v=2281f88166';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=2281f88166';
+import { micSupport, openMic, record, transcribe } from '../exam/rec.js?v=2281f88166';
+import { score, stripSpeaker } from '../exam/score.js?v=2281f88166';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LINES = DIALOGS.slice(0, 3).flatMap(d => d.lines.map(l => ({ no: stripSpeaker(l.no), ru: stripSpeaker(l.ru) })));
+const PASS = 0.8;
+
+register('mictest', app => {
+  let k = 0, busy = false, handle = null, lastUrl = null;
+  const sup = micSupport();
+  app.innerHTML = '<div class="mt">' +
+    '<div class="top"><button class="hb round" id="bk" aria-label="Назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div>' +
+    '<h1 class="mt-h">Проба микрофона</h1>' +
+    '<p class="mt-p">Скажи фразу вслух — система покажет, что услышала. Запись остановится сама, когда замолчишь.</p>' +
+    '<div class="mt-card"><p class="mt-no" lang="nb" id="no"></p><p class="mt-ru" id="ru"></p></div>' +
+    '<div class="mt-lvl" aria-hidden="true"><i id="lvl"></i></div>' +
+    '<button class="mt-rec" id="rec">Записать</button>' +
+    '<div class="mt-res" id="res" aria-live="polite"></div>' +
+    '<div class="mt-row"><button class="mt-sec" id="again" hidden>Послушать себя</button><button class="mt-sec" id="nx">Другая фраза ›</button></div>' +
+    '<p class="mt-diag" id="diag"></p></div>';
+  const $ = s => app.querySelector(s), lvl = $('#lvl'), res = $('#res'), btn = $('#rec');
+  $('#diag').textContent = 'микрофон: ' + (sup.gum ? 'есть' : 'нет') + ' · звук: ' + (sup.audio ? 'есть' : 'нет') + ' · встроенное распознавание: ' + (sup.sr ? 'есть' : 'нет') +
+    ' · ' + (inTelegram ? 'Telegram ' + (TG.version || '') + ' ' + (TG.platform || '') : 'браузер');
+  const show = () => { $('#no').textContent = LINES[k].no; $('#ru').textContent = LINES[k].ru; res.innerHTML = ''; $('#again').hidden = true; };
+  show();
+  $('#bk').onclick = back;
+  $('#nx').onclick = () => { if(busy) return; k = (k + 1) % LINES.length; buzz('tap'); show(); };
+  $('#again').onclick = () => { if(lastUrl) new Audio(lastUrl).play().catch(() => {}); };
+  btn.onclick = async () => {
+    if(handle){ handle.stop(); return; }
+    if(busy) return;
+    if(!sup.gum){ res.innerHTML = '<p class="mt-bad">В этом окне нет доступа к микрофону.</p>'; return; }
+    busy = true; res.innerHTML = '';
+    try{ await openMic(); }
+    catch(e){ busy = false; res.innerHTML = '<p class="mt-bad">Микрофон не открылся: ' + esc(e.name || e.message || e) + '</p>'; return; }
+    buzz('tap'); btn.textContent = 'Стоп'; btn.classList.add('on');
+    handle = record({ onLevel: v => { lvl.style.transform = 'scaleX(' + v.toFixed(3) + ')'; } });
+    const r = await handle.done; handle = null;
+    btn.classList.remove('on'); lvl.style.transform = 'scaleX(0)';
+    if(lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(r.wav); $('#again').hidden = false;
+    if(r.dead){ busy = false; btn.textContent = 'Записать'; res.innerHTML = '<p class="mt-bad">Микрофон открылся, но звук не поступает.</p>'; return; }
+    if(!r.speech){ busy = false; btn.textContent = 'Записать'; res.innerHTML = '<p class="mt-bad">Не слышно голоса. Говори ближе к телефону.</p>'; return; }
+    btn.textContent = 'Распознаю…';
+    try{
+      const t = await transcribe(r.wav), s = score(LINES[k].no, t.text), ok = s.pct >= PASS;
+      buzz(ok ? 'win' : 'tap');
+      res.innerHTML = '<p class="mt-k">' + (ok ? 'Засчитано' : 'Не засчитано') + ' · ' + s.hit + ' из ' + s.total + ' слов</p>' +
+        '<p class="mt-w" lang="nb">' + s.tokens.map(x => '<span class="' + (x.ok === false ? 'miss' : 'hit') + '">' + esc(x.t) + '</span>').join(' ') + '</p>' +
+        '<p class="mt-heard">Система услышала: <span lang="nb">«' + esc(t.text || '…') + '»</span></p>' +
+        '<p class="mt-diag">запись ' + r.sec.toFixed(1) + ' с · ответ сервера ' + (t.ms / 1000).toFixed(1) + ' с</p>';
+    }catch(e){
+      res.innerHTML = '<p class="mt-bad">Сервер распознавания не ответил: ' + esc(e.message || e) + '</p>';
+    }
+    busy = false; btn.textContent = 'Записать';
+  };
+  return () => { if(handle) handle.stop(); };
+});

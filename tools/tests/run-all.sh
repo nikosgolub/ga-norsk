@@ -4,7 +4,7 @@
 # Starts a static server on :8765 if none is listening. PW / CHROME / APP_URL can override defaults (see lib.cjs).
 cd "$(dirname "$0")"
 JOBS=${JOBS:-4}
-TESTS="hub roles ui breaks onboarding sync day-goal smoke focus sweep blocks-day dock bar trbug wordsel autoscroll daydone minichart typo brkfold modes"
+TESTS="hub roles mictest ui breaks onboarding sync day-goal smoke focus sweep blocks-day dock bar trbug wordsel autoscroll daydone minichart typo brkfold modes"
 if ! lsof -iTCP:8765 -sTCP:LISTEN >/dev/null 2>&1; then
   (cd ../.. && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
 fi

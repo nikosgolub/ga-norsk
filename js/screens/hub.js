@@ -1,13 +1,13 @@
 // Dialog hub (design-review/2026-12-01-hub/SPEC.md §1): cover, progress «k из 3» (no per-dialog time: owner 1.12, hours must not read as a norm), three mandatory tasks (the person closes each one with
 // «Готово» on the task screen), two optional ones. Any task opens in any order; the recommended next one is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=8849501f5f';
-import { cover } from '../data/covers.js?v=8849501f5f';
-import { register, go, back } from '../core/router.js?v=8849501f5f';
-import { L } from '../core/i18n.js?v=8849501f5f';
-import { tasksOf, tasksDone, nextTask, TASKS } from '../core/path.js?v=8849501f5f';
-import * as cards from '../features/cards.js?v=8849501f5f';
-import { buzz } from '../core/tg.js?v=8849501f5f';
-import { nbTitle, ruTitle } from './path.js?v=8849501f5f';
+import { DIALOGS } from '../data/dialogs.js?v=2281f88166';
+import { cover } from '../data/covers.js?v=2281f88166';
+import { register, go, back } from '../core/router.js?v=2281f88166';
+import { L } from '../core/i18n.js?v=2281f88166';
+import { tasksOf, tasksDone, nextTask, TASKS } from '../core/path.js?v=2281f88166';
+import * as cards from '../features/cards.js?v=2281f88166';
+import { buzz } from '../core/tg.js?v=2281f88166';
+import { nbTitle, ruTitle } from './path.js?v=2281f88166';
 
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {
