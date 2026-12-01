@@ -70,6 +70,24 @@ run('grammar', async ({ ok, page }) => {
     await closeSheet(p);
     await ctx.close();
   }
+  // AD live check 1.12: with «Почему так» open the tapped line is fully visible between the header and the sheet — first two lines and the last line
+  for(const [w, h] of [[393, 852], [375, 667]]) for(const scheme of SCHEMES){
+    const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'follow', sec: { l: 900, f: 100, s: 0 }, heard: [], rec: {} } } }), { scheme, w, h });
+    await p.evaluate(() => localStorage.setItem('ga2_wctab', 'why'));
+    await p.waitForSelector('#go'); await toTask(p); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(600);
+    await p.evaluate(() => { const a = document.querySelector('#play'); if(a && a.getAttribute('aria-label') === 'Пауза') a.click(); });
+    const last = await p.evaluate(() => document.querySelectorAll('#kh .kl').length - 1);
+    for(const [k, word] of [[0, 'våken'], [1, 'Vær'], [last, null]]){
+      await p.evaluate(([k, word]) => { const ws = [...document.querySelectorAll('#kh .kl[data-k="' + k + '"] .kw')]; (word ? ws.find(x => x.textContent.replace(/[^\p{L}]/gu, '') === word) : ws[0]).click(); }, [k, word]);
+      await p.waitForSelector('.wc-seg'); await p.waitForTimeout(900);
+      const V = await p.evaluate(k => { const ln = document.querySelector('#kh .kl[data-k="' + k + '"]').getBoundingClientRect(), sh = document.querySelector('.modal-sheet').getBoundingClientRect(), hd = document.querySelector('.dlg-top').getBoundingClientRect();
+        return { top: Math.round(ln.top), bot: Math.round(ln.bottom), sh: Math.round(sh.top), hd: Math.round(hd.bottom) }; }, k);
+      ok(scheme + ' ' + w + 'x' + h + ': line ' + k + ' fully visible between header and sheet (' + JSON.stringify(V) + ')', V.top >= V.hd - 1 && V.bot <= V.sh - 8);
+      if(process.env.SHOT && k === 0) await p.screenshot({ path: process.env.SHOT + '/why-line0-' + w + '-' + scheme + '.png' });
+      await closeSheet(p);
+    }
+    await ctx.close();
+  }
   // longest entry (02nor line 5 «har ikke råd til å spise») at 375: span wraps, sheet ≤ 85 % of the screen
   for(const scheme of SCHEMES){
     const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'done', sec: { l: 0, f: 0, s: 0 }, heard: [], rec: {}, tasks: { listen: true, follow: true, speak: true } }, '02nor': { stage: 'follow', sec: { l: 900, f: 100, s: 0 }, heard: [], rec: {} } } }), { scheme, w: 375, h: 812 });

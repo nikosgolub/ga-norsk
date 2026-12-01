@@ -1,13 +1,13 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=f84023d886';
-import { state } from '../core/store.js?v=f84023d886';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=f84023d886';
-import * as cards from './cards.js?v=f84023d886';
-import { aiAsk } from './ai.js?v=f84023d886';
-import { buzz } from '../core/tg.js?v=f84023d886';
-import { GRAMMAR } from '../data/grammar.js?v=f84023d886';
-import { typo } from '../core/typo.js?v=f84023d886';
-import { dismissToast } from './toast.js?v=f84023d886';
+import { L, } from '../core/i18n.js?v=79ba67cb4d';
+import { state } from '../core/store.js?v=79ba67cb4d';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=79ba67cb4d';
+import * as cards from './cards.js?v=79ba67cb4d';
+import { aiAsk } from './ai.js?v=79ba67cb4d';
+import { buzz } from '../core/tg.js?v=79ba67cb4d';
+import { GRAMMAR } from '../data/grammar.js?v=79ba67cb4d';
+import { typo } from '../core/typo.js?v=79ba67cb4d';
+import { dismissToast } from './toast.js?v=79ba67cb4d';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;
@@ -37,10 +37,18 @@ export function openSheet(html){
       if(!root) return;
       const top = innerHeight - root.querySelector('.modal-sheet').offsetHeight, r = hole.getBoundingClientRect(), bot = r.bottom + 8;
       const hd = document.querySelector('.dlg-top'), lim = hd ? hd.getBoundingClientRect().bottom : 0, how = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      if(bot > top - 16) sc.scrollBy({ top: bot - (top - 24), behavior: how });
+      if(bot > top - 16){
+        const need = bot - (top - 24), room = sc.scrollHeight - sc.clientHeight - sc.scrollTop;
+        if(need > room){   // last lines: not enough text below to scroll — add temporary room (removed on close)
+          let pad = sc.querySelector(':scope > .lift-pad'); if(!pad){ pad = document.createElement('div'); pad.className = 'lift-pad'; pad.setAttribute('aria-hidden', 'true'); sc.appendChild(pad); }
+          pad.style.height = Math.ceil((parseFloat(pad.style.height) || 0) + need - room + 1) + 'px';
+        }
+        sc.scrollBy({ top: need, behavior: how });
+      }
       else if(r.top - 8 < lim) sc.scrollBy({ top: Math.max(r.top - 8 - (lim + 16), bot - (top - 24)), behavior: how });   // line hidden under the header: bring it back down
     };
     hole._lift = lift;
+    { const off = holeOff; holeOff = () => { off(); const pad = sc.querySelector(':scope > .lift-pad'); if(pad) setTimeout(() => pad.remove(), 220); }; }
     if(window.ResizeObserver){ const ro = new ResizeObserver(() => lift()); ro.observe(root.querySelector('.modal-sheet')); const off = holeOff; holeOff = () => { ro.disconnect(); off(); }; }   // AD step 3, edit 1: on every sheet height change too
   }
   let y0 = null; const sh = root.querySelector('.modal-sheet');
@@ -117,7 +125,10 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
     sh.appendChild(m);
     ['tr', 'why'].forEach(t => { m.innerHTML = bodyHtml(t); typo(m); bodyMin = Math.max(bodyMin, m.scrollHeight); });
     m.remove();
-    const avail = Math.floor((window.Telegram && Telegram.WebApp && Telegram.WebApp.viewportStableHeight || innerHeight) * 0.85) - (sh.offsetHeight - bd.offsetHeight);
+    // cap = 85 % of the screen, and lower if needed so header + tapped line (+ band) + 24 px always fit above the sheet (AD live check 1.12: line 0 was hidden)
+    let cap = Math.floor((window.Telegram && Telegram.WebApp && Telegram.WebApp.viewportStableHeight || innerHeight) * 0.85);
+    if(liftLine && liftLine.isConnected){ const hd = document.querySelector('.dlg-top'), lim = hd ? hd.getBoundingClientRect().bottom : 0; cap = Math.min(cap, Math.floor(innerHeight - lim - liftLine.getBoundingClientRect().height - 16 - 24)); }
+    const avail = cap - (sh.offsetHeight - bd.offsetHeight);
     bd.style.minHeight = Math.min(bodyMin, avail) + 'px'; bd.style.maxHeight = Math.max(avail, 120) + 'px';
   };
   const wire = () => {
