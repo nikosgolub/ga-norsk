@@ -42,3 +42,9 @@ export function scoreLines(lines, heard){
   const per = out.map(tokens => { const sc = tokens.filter(x => x.ok !== null), hit = sc.filter(x => x.ok).length; return { tokens, hit, total: sc.length, pct: sc.length ? hit / sc.length : 1 }; });
   return { lines: per, hit: s.hit, total: s.total, pct: s.pct };
 }
+
+// EXAM-SPEC (owner 1.12): a line passes at ≥ 80 % of its words OR at most 1 missed word — but at least one word must be heard,
+// otherwise a 1–2-word line («Ha det!») would pass in silence.
+export const passes = s => !s.total || (s.hit >= 1 && (s.pct >= 0.8 || s.total - s.hit <= 1));
+// indexes (in the tokens array) of the words that were not heard
+export const missIdx = s => s.tokens.map((x, i) => (x.ok === false ? i : -1)).filter(i => i >= 0);

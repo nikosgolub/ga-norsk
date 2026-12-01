@@ -1,6 +1,6 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=79ba67cb4d';
+import { TG, hasCloud } from './tg.js?v=3e5e7fe716';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 40;       // Telegram allows 1024 keys per bot user; 40 × 3.8 KB is plenty even with all 662 words graded
@@ -78,6 +78,11 @@ function mergeStates(a, b){                       // a, b: whole states; returns
     const ta = o.tasks || {}, tb = n.tasks || {};               // hub tasks: done on either device = done
     base.tasks = { listen: !!(ta.listen || tb.listen), follow: !!(ta.follow || tb.follow), speak: !!(ta.speak || tb.speak) };
     if(base.stage === 'done') base.tasks = { listen: true, follow: true, speak: true };
+    if(o.exam || n.exam){                                         // exam: a line passed on either device stays passed
+      const ea = o.exam || {}, eb = n.exam || {}, lines = Object.assign({}, ea.lines, eb.lines), miss = Object.assign({}, ea.miss, eb.miss);
+      for(const k in lines) delete miss[k];
+      base.exam = { passed: !!(ea.passed || eb.passed), n: ea.n || eb.n, lines, miss: ea.passed || eb.passed ? {} : miss };
+    }
     m.path[id] = base;
   }
   const key = w => String(w.n).toLowerCase();

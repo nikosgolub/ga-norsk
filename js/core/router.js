@@ -1,13 +1,15 @@
 // Мини-роутер: стек экранов, кнопка «Назад» Telegram, рендер в #app.
-import { TG } from './tg.js?v=79ba67cb4d';
+import { TG } from './tg.js?v=3e5e7fe716';
 const screens = {};
 const stack = [];
-let current = null, cleanup = null, hook = null, hookCleanup = null, guard = null;
+let current = null, cleanup = null, hook = null, hookCleanup = null, guard = null, backTrap = null;
+// backTrap() → true swallows «Назад» (in-page confirm, e.g. during the exam take); reset on every screen change
+export const trapBack = fn => { backTrap = fn; };
 // guard(name, params) → [name, params]: lets a feature redirect a screen (after the 3 h goal «dialog» → «rest», DAY-DONE-SCREEN.md)
 export const setGuard = fn => { guard = fn; };
 const gate = (name, params) => guard ? guard(name, params) : [name, params];
 export const onShow = fn => { hook = fn; };
-function runCleanup(){ if(cleanup){ try{ cleanup(); }catch(e){} cleanup = null; } if(hookCleanup){ try{ hookCleanup(); }catch(e){} hookCleanup = null; } }
+function runCleanup(){ backTrap = null; if(cleanup){ try{ cleanup(); }catch(e){} cleanup = null; } if(hookCleanup){ try{ hookCleanup(); }catch(e){} hookCleanup = null; } }
 
 export const register = (name, fn) => { screens[name] = fn; };
 export function go(name, params = {}, { replace = false } = {}){
@@ -19,6 +21,7 @@ export function go(name, params = {}, { replace = false } = {}){
 }
 export function goRoot(name, params = {}){ [name, params] = gate(name, params); runCleanup(); stack.length = 0; stack.push({ name, params }); show(); }
 export function back(){
+  if(backTrap && backTrap()) return;
   if(stack.length < 2) return;
   runCleanup();
   stack.pop(); show();

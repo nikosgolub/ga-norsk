@@ -1,7 +1,7 @@
 // Модель пути: этап диалога, секунды по этапам. Этапы переключает человек, не таймер.
-import { state, update } from './store.js?v=79ba67cb4d';
-import { ensureBlocks } from './blocks.js?v=79ba67cb4d';
-import { DIALOGS } from '../data/dialogs.js?v=79ba67cb4d';
+import { state, update } from './store.js?v=3e5e7fe716';
+import { ensureBlocks } from './blocks.js?v=3e5e7fe716';
+import { DIALOGS } from '../data/dialogs.js?v=3e5e7fe716';
 
 export const STAGES = ['listen', 'follow', 'speak', 'exam', 'done'];
 export const DAY_GOAL_SEC = 3 * 3600;
@@ -105,3 +105,21 @@ export function setTask(id, task){
   return closed;
 }
 export const dlgTotal = id => { const s = dlgState(id).sec; return s.l + s.f + s.s; };
+
+// Exam «Сдай диалог» (EXAM-SPEC): path[id].exam = { passed, lines: { idx: true }, miss: { idx: [token idx] }, n: line count }.
+// Passed lines are kept between attempts; all lines passed → exam passed + stage 'done' (the dialog is «пройден», the next one opens).
+export const examOf = id => Object.assign({ passed: false, lines: {}, miss: {} }, dlgState(id).exam || {});
+export const examLeft = id => { const e = examOf(id); return e.passed || !e.n ? 0 : e.n - Object.keys(e.lines).length; };   // 0 before the first take
+// res: { idx: { pass, miss } } for the lines checked now; returns true when this passed the whole exam
+export function saveExam(id, n, res){
+  let won = false;
+  update(s => {
+    const p = s.path[id] || (s.path[id] = { stage: 'listen', sec: { l: 0, f: 0, s: 0 }, heard: [], rec: {} });
+    const e = p.exam || (p.exam = { passed: false, lines: {}, miss: {} });
+    e.n = n; e.lines = e.lines || {}; e.miss = e.miss || {};
+    for(const k in res){ if(res[k].pass){ e.lines[k] = true; delete e.miss[k]; } else if(!e.lines[k]) e.miss[k] = res[k].miss; }
+    if(!e.passed && Object.keys(e.lines).length >= n){ e.passed = true; e.miss = {}; won = true; }
+    if(e.passed) p.stage = 'done';
+  });
+  return won;
+}

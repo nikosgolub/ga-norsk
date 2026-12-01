@@ -33,7 +33,8 @@ export function record({ onLevel, maxMs = 12000, silenceMs = 1200, waitMs = 6000
     try{ proc.disconnect(); src.disconnect(); mute.disconnect(); }catch(e){}
     const len = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(len); let o = 0;
     chunks.forEach(c => { all.set(c, o); o += c.length; });
-    done({ wav: toWav(resample(all, rate, TARGET), TARGET), sec: len / rate, speech, dead });
+    const y = resample(all, rate, TARGET);
+    done({ wav: toWav(y, TARGET), pcm: y, sec: len / rate, speech, dead });
   };
   proc.onaudioprocess = e => {
     if(stopped) return;

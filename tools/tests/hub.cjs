@@ -1,5 +1,5 @@
 // Dialog hub (SPEC.md step 1 + EXAM-SPEC §0, owner 1.12 option Б): Home «Продолжить» → hub (no autoplay); hub = cover, exam status line
-// («Экзамен не сдан» / «Диалог пройден»), no «k из 3», no bar, no done checks; «Занятия»: 3 tasks, the one after the task used last is
+// («Экзамен не сдан» / «Осталось пересдать N» / «Диалог пройден»), exam card (exam.cjs), no «k из 3», no bar, no done checks; «Занятия»: 3 tasks, the one after the task used last is
 // outlined with «Дальше», rest = chevron; + 2 optional. Task screens: no mode switch, no «Готово»; header = Back + «Блок N из 6» + ring.
 const { run, dk, base, SIZES, SCHEMES } = require('./lib.cjs');
 const N = s => String(s).replace(/\u00a0/g, ' ');
@@ -13,13 +13,13 @@ run('hub', async ({ ok, page }) => {
     ok(T + ': Home card «Диалог 1 · Слушать» (last used task), no «из 3 заданий», button «Продолжить» (' + N(H.lab) + ')', /^Диалог 1 · Слушать \| /.test(N(H.lab)) && !/из 3/.test(N(H.lab)) && H.btn === 'Продолжить');
     await p.click('.ccard .ct'); await p.waitForSelector('.hub'); await p.waitForTimeout(400);
     const U = await p.evaluate(() => { const ts = [...document.querySelectorAll('.hb-task')], cv = document.querySelector('.hub-cv').getBoundingClientRect();
-      return { audio: !document.querySelector('.mini'), ex: document.querySelector('.hub-ex'), noBar: !document.querySelector('.hub-bar') && !document.querySelector('.hub-prog') && !document.querySelector('.hb-chk'), noH: !/\d\s*(ч|мин)/.test(document.querySelector('.hub').textContent),
+      return { audio: !document.querySelector('.mini'), ex: document.querySelector('.hub-ex') && document.querySelector('.hub-ex').textContent, noBar: !document.querySelector('.hub-bar') && !document.querySelector('.hub-prog') && !document.querySelector('.hb-chk'), noH: !/\d\s*(ч|мин)/.test(document.querySelector('.hub').textContent),
         sec: [...document.querySelectorAll('.hub-sec')].map(x => x.textContent).join('|'),
         tasks: ts.map(t => t.dataset.task + ':' + (t.querySelector('.hub-pill') ? 'next' : 'chev') + (t.classList.contains('rec') ? '+rec' : '')),
         cv: Math.abs(cv.width / cv.height - 1.6) < 0.02 && Math.abs(cv.width - (innerWidth - 48)) < 2, h44: ts.every(t => t.getBoundingClientRect().height >= 44) && ts.slice(0, 3).every(t => Math.abs(t.getBoundingClientRect().height - ts[0].getBoundingClientRect().height) < 1), sx: document.documentElement.scrollWidth <= innerWidth,
         oneLine: [...document.querySelectorAll('.hb-tx small')].every(s => s.getBoundingClientRect().height < 24) }; });
-    ok(T + ': hub: no exam line yet (no exam card), no bar / count / checks / time, cover 16:10 full width, sections «Занятия | Дополнительно»', U.ex === null && U.noBar && U.noH && U.cv && U.sx && U.sec === 'Занятия|Дополнительно');
-    ok(T + ': last used Слушать → Следить recommended, others chevron (' + U.tasks.join(' ') + ')', U.tasks.join(' ') === 'listen:chev follow:next+rec speak:chev words:chev chips:chev' && U.h44);
+    ok(T + ': hub: status «Экзамен не сдан», no bar / count / checks / time, cover 16:10 full width, sections «Занятия | Экзамен | Дополнительно»', N(U.ex) === 'Экзамен не сдан' && U.noBar && U.noH && U.cv && U.sx && U.sec === 'Занятия|Экзамен|Дополнительно');
+    ok(T + ': last used Слушать → Следить recommended, others chevron (' + U.tasks.join(' ') + ')', U.tasks.join(' ') === 'listen:chev follow:next+rec speak:chev exam:chev words:chev chips:chev' && U.h44);
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/hub-' + scheme + '.png', fullPage: true });
     await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(600);
     const S = await p.evaluate(() => ({ seg3: !!document.querySelector('.seg3'), info: document.querySelector('#binfo').textContent, sw: [...document.querySelectorAll('.seg-s button')].map(b => b.textContent).join('|'), done: !document.querySelector('#done'), plate: !!document.querySelector('#mnext, #chips') }));

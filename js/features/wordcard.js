@@ -1,13 +1,13 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=79ba67cb4d';
-import { state } from '../core/store.js?v=79ba67cb4d';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=79ba67cb4d';
-import * as cards from './cards.js?v=79ba67cb4d';
-import { aiAsk } from './ai.js?v=79ba67cb4d';
-import { buzz } from '../core/tg.js?v=79ba67cb4d';
-import { GRAMMAR } from '../data/grammar.js?v=79ba67cb4d';
-import { typo } from '../core/typo.js?v=79ba67cb4d';
-import { dismissToast } from './toast.js?v=79ba67cb4d';
+import { L, } from '../core/i18n.js?v=3e5e7fe716';
+import { state } from '../core/store.js?v=3e5e7fe716';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=3e5e7fe716';
+import * as cards from './cards.js?v=3e5e7fe716';
+import { aiAsk } from './ai.js?v=3e5e7fe716';
+import { buzz } from '../core/tg.js?v=3e5e7fe716';
+import { GRAMMAR } from '../data/grammar.js?v=3e5e7fe716';
+import { typo } from '../core/typo.js?v=3e5e7fe716';
+import { dismissToast } from './toast.js?v=3e5e7fe716';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;
