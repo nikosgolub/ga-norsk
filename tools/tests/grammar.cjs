@@ -14,6 +14,7 @@ run('grammar', async ({ ok, page }) => {
       const go = () => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ text: JSON.stringify({ form: 'обращение', why: 'Так ребёнок зовёт маму — слово не меняется.', example: ['Mamma kommer.', 'Мама идёт.'] }) }) });
       if(mode === 'slow') setTimeout(go, 1800); else go(); };
     await p.route('https://ro-ai.nikosgolub.workers.dev/**', ans); await p.route('https://ro-ai.nikosgolub.workers.dev/', ans);
+    await p.evaluate(() => { window.__gaInit = 'test'; });   // AI calls need Telegram initData (AI guard 1.12); the worker is mocked here
     await p.waitForSelector('#go'); await toTask(p); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(600);
     await p.evaluate(() => { const a = document.querySelector('#play'); if(a && a.getAttribute('aria-label') === 'Пауза') a.click(); });
     // 1. default tab = Перевод; switch to Почему так

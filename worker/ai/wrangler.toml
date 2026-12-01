@@ -1,0 +1,9 @@
+# AI proxy (Gemini) for Gå!. Deploy: cd worker/ai && npx wrangler@4 deploy
+# Secrets (set once, never in this file): GEMINI_KEY, BOT_TOKEN (@ganorsk_app), BOT_TOKEN_OLD (@ro_norsk_bot).
+name = "ro-ai"
+main = "index.js"
+compatibility_date = "2026-08-10"
+
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "f52631b94a3e4438837a141a95339d12"
