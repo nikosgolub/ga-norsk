@@ -69,7 +69,8 @@ export function streak(){
 export function setStage(id, stage){
   update(s => {
     const p = s.path[id] || (s.path[id] = { stage: 'listen', sec: { l: 0, f: 0, s: 0 }, heard: [], rec: {} });
-    if(p.stage === 'listen' || p.stage === 'follow' || stage === 'done' || stage === 'listen' || stage === 'follow') p.stage = stage;
+    const MODES = ['listen', 'follow', 'speak'];   // the three dialog modes (three-modes SPEC 1.12); «done» is set by «Диалог освоен»
+    if(MODES.includes(p.stage) || stage === 'done' || MODES.includes(stage)) p.stage = stage;
   });
 }
 export const dlgTotal = id => { const s = dlgState(id).sec; return s.l + s.f + s.s; };

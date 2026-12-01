@@ -1,11 +1,12 @@
-// Экран диалога: режимы «Слушать» (без текста) и «Следить» (караоке). Этапы «Говорить»/«Экзамен» — позже.
+// Dialog screen, three modes (design-review/2026-12-01-three-modes/SPEC.md): «Слушать» (cover, no text), «Следить» (karaoke),
+// «Говорить» (karaoke, translation off; «После диктора» pauses after each line for the person to repeat). «Экзамен» — later.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
 import { DIALOGS } from '../data/dialogs.js?v=527d6b0a84';
 import { cover } from '../data/covers.js?v=527d6b0a84';
 import { register, back, go } from '../core/router.js?v=527d6b0a84';
 import { L, fmtDur, fmtLive } from '../core/i18n.js?v=527d6b0a84';
 import { state, update } from '../core/store.js?v=527d6b0a84';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal } from '../core/path.js?v=527d6b0a84';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal, addTime } from '../core/path.js?v=527d6b0a84';
 import * as P from '../core/player.js?v=527d6b0a84';
 import { karaoke } from '../features/karaoke.js?v=527d6b0a84';
 import { buzz, swipes } from '../core/tg.js?v=527d6b0a84';
@@ -27,7 +28,8 @@ const ICON = {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 register('dialog', (app, { i, autoplay }) => {
   const d = DIALOGS[i];
-  let mode = dlgState(d.id).stage === 'listen' ? 'listen' : 'follow';   // stage = last chosen mode
+  const st0 = dlgState(d.id).stage;
+  let mode = st0 === 'listen' || st0 === 'speak' ? st0 : 'follow';   // stage = last chosen mode
   let counted = false, showTr = false, timing = null, offline = false, kar = null, disposed = false, resume = false;
   const player = P.load(i, mode);
   const audio = player.audio;
@@ -35,7 +37,7 @@ register('dialog', (app, { i, autoplay }) => {
 
   fetch('audio/' + d.id + '.json?v=' + BUILD).then(r => r.ok ? r.json() : null).catch(() => null).then(t => {
     if(disposed) return;
-    timing = t; offline = !t; if(mode === 'follow') draw();
+    timing = t; offline = !t; if(mode !== 'listen') draw();
   });
 
   const stripWho = t => String(t || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,20}:\s*/, '');
@@ -46,12 +48,16 @@ register('dialog', (app, { i, autoplay }) => {
   function draw(){
     if(kar){ kar.dispose(); kar = null; }
     const total = dlgTotal(d.id);
+    const txt = mode !== 'listen';                                 // Следить and Говорить share the text view
+    const tab = (m, ru, en) => '<button role="tab" data-m="' + m + '" aria-selected="' + (mode === m) + '">' + L(ru, en) + '</button>';
     app.innerHTML =
-      '<div class="dlg m-' + mode + (mode === 'follow' && focusOn() ? ' fxm' : '') + (animate ? '' : ' still') + '">' +
+      '<div class="dlg m-' + mode + (mode === 'speak' ? ' m-follow' : '') + (txt && focusOn() ? ' fxm' : '') + (animate ? '' : ' still') + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
-        '<div class="dlg-top"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
-          '<div class="seg" role="tablist"><button role="tab" data-m="listen" aria-selected="' + (mode === 'listen') + '">' + L('Слушать', 'Listen') + '</button>' +
-          '<button role="tab" data-m="follow" aria-selected="' + (mode === 'follow') + '">' + L('Следить', 'Follow') + '</button></div><span class="top-slot" id="tring"></span></div>' +
+        '<div class="dlg-top v3"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
+          '<div class="seg seg3" role="tablist">' + tab('listen', 'Слушать', 'Listen') + tab('follow', 'Следить', 'Follow') + tab('speak', 'Говорить', 'Speak') + '</div>' +
+          '<div class="dinfo"><p class="dinfo-l" id="binfo"></p><span class="top-slot" id="tring"></span></div>' +
+          (mode === 'speak' ? '<div class="seg seg-s" role="radiogroup" aria-label="' + L('Как говорить', 'How to speak') + '"><button role="radio" data-s="along" aria-checked="' + (speakMode() === 'along') + '">' + L('Вместе с\u00a0диктором', 'Along with the speaker') + '</button><button role="radio" data-s="after" aria-checked="' + (speakMode() === 'after') + '">' + L('После диктора', 'After the speaker') + '</button></div>' : '') +
+        '</div>' +
         (mode === 'listen' ? listenBody(total) : followBody()) +
         '<div class="dock glass" id="dock">' +
           '<button class="pill-rate" id="rate" aria-label="' + L('Скорость', 'Speed') + '">' + ((state.rate || 1) === 1 ? '1×' : '0.75×') + '</button>' +
@@ -60,11 +66,12 @@ register('dialog', (app, { i, autoplay }) => {
         '</div></div>';
     const dock = app.querySelector('#dock'); app.querySelector('.dlg').style.setProperty('--dock-h', (dock.offsetHeight + parseFloat(getComputedStyle(dock).bottom || 0)) + 'px');   // card height + gap under it
     bind();
-    if(mode === 'follow'){
+    if(txt){
       kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing, focus: focusOn(),
         onSeek: t => { audio.currentTime = t; },
         onWord: (w, k, el) => {
           if(/^\d+$/.test(w.replace(/\W/g, ''))) return;
+          if(turn) endTurn(false);                                          // a word card during «твоя очередь» ends the wait
           resume = !audio.paused; if(resume) audio.pause();                  // the word sheet pauses the audio while open
           if(kar) kar.stopScroll();
           const line = el && el.closest('.kl'); if(el) el.classList.add('sel'); if(line) line.classList.add('peek');   // WORD-SELECT.md (B): word highlighted, its line sharp while the sheet is open
@@ -76,11 +83,11 @@ register('dialog', (app, { i, autoplay }) => {
     tick(); animate = false;
   }
 
-  function listenBody(total){
-    return '<div class="listen"><img class="art" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
+  function listenBody(total){                                     // SPEC: square cover, title + translation; the method hint only until 30 min on this dialog
+    const first = (dlgState(d.id).sec.l || 0) < 1800;
+    return '<div class="listen"><img class="art" src="' + cover(d.id) + '" alt="" width="640" height="640">' +
       '<h2 class="lt" lang="nb">' + nbTitle(d) + '</h2><p class="sub">' + ruTitle(d) + '</p>' +
-      '<div class="bblock"><p class="bl"><b id="lbl"></b><span id="lbn"></span></p>' + stripHTML(P.pending()) + '</div>' +
-      '<p class="remind"><b>' + L('Слушай, пока губы сами не начнут повторять.', 'Listen until your lips start repeating it by themselves.') + '</b> ' + L('Ты должен слышать каждое слово. Только потом переходи к тексту.', 'You must hear every word. Only then move on to the text.') + '</p>' + '</div>';
+      (first ? '<p class="hint1">' + L('Слушай, пока губы сами не\u00a0начнут повторять.', 'Listen until your lips start repeating it by\u00a0themselves.') + '</p>' : '') + '</div>';
   }
 
   function followBody(){
@@ -91,7 +98,6 @@ register('dialog', (app, { i, autoplay }) => {
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
       '<div class="sh-row"><p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' +
         '<div class="sh-act"><button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button><button class="more-btn" id="more" aria-label="' + L('Ещё', 'More') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>' +
-      '<p class="tip blk" id="fblk"></p>' +
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<div id="kh"></div>' +
       '<div class="mastered">' + (next ? '<p class="m-lab">' + L('Диалог освоен?', 'Dialogue mastered?') + '</p><button class="m-plate" id="mnext" aria-label="' + L('Дальше', 'Next') + '"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Диалог ', 'Dialogue ') + (i + 2) + '</small><b lang="nb">' + nbTitle(next).replace(/ · /g, '\u00a0·\u00a0') + '</b></span><span class="m-go" id="mpill" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>' : '') +
@@ -109,7 +115,12 @@ register('dialog', (app, { i, autoplay }) => {
     q('#bk').onclick = back;
     app.querySelectorAll('.seg button').forEach(b => { b.onclick = () => {
       if(b.dataset.m === mode) return;
-      mode = b.dataset.m; P.setMode(mode); setStage(d.id, mode); buzz('tap'); animate = true; draw();
+      endTurn(false); mode = b.dataset.m; P.setMode(mode); setStage(d.id, mode); buzz('tap'); animate = true; draw();
+    }; });
+    app.querySelectorAll('.seg-s button').forEach(b => { b.onclick = () => {
+      if(b.dataset.s === speakMode()) return;
+      update(s => { s.speakMode = b.dataset.s; }); endTurn(false); buzz('tap');
+      app.querySelectorAll('.seg-s button').forEach(x => x.setAttribute('aria-checked', x.dataset.s === speakMode()));
     }; });
     const mb = q('#more'); if(mb) mb.onclick = () => {
       const sh = openSheet('<div class="set-row"><span><b>' + L('Фокус на строке', 'Focus on the line') + '</b><small>' + L('Звучащая строка чёткая, остальные размыты', 'The spoken line is sharp, the rest is blurred') + '</small></span><button class="sw" id="sw-focus" role="switch" aria-checked="' + focusOn() + '"><i></i></button></div>');
@@ -117,7 +128,7 @@ register('dialog', (app, { i, autoplay }) => {
     };
     // «Перевод» only flips a class: no re-render of the lines (rebuilding 20 blurred lines froze iPhones)
     const trb = q('#tr'); if(trb) trb.onclick = () => { showTr = !showTr; trb.classList.toggle('on', showTr); trb.setAttribute('aria-pressed', showTr); const kh = app.querySelector('#kh'); if(kh) kh.classList.toggle('tr-on', showTr); };
-    q('#play').onclick = () => P.toggle();
+    q('#play').onclick = () => { if(turn){ endTurn(true); return; } P.toggle(); };   // Play during «твоя очередь» skips the wait
     q('#rate').onclick = () => { update(s => { s.rate = (s.rate || 1) === 1 ? 0.75 : 1; }); audio.playbackRate = state.rate; q('#rate').textContent = state.rate === 1 ? '1×' : '0.75×'; };
     q('#trk').onclick = e => { if(!audio.duration) return; const r = q('#trk').getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
     const mn = q('#mnext'); if(mn) mn.onclick = master;
@@ -139,9 +150,8 @@ register('dialog', (app, { i, autoplay }) => {
   function tick(){
     const c = app.querySelector('#cur'), rem = app.querySelector('#rem');
     if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration) rem.textContent = '−' + mmss(audio.duration - audio.currentTime); }
-    const lb = app.querySelector('#lbl'); if(lb){ if(dayDone()){ if(!lb.querySelector('.dchk')){ lb.innerHTML = doneLabelHTML(); app.querySelector('#lbn').textContent = doneNote(); } } else { lb.textContent = blockLabel(number()) + ' · ' + leftText(P.pending()); app.querySelector('#lbn').textContent = L('потом ', 'then ') + breakNote(); } updateStrip(app, P.pending()); }
+    const bi = app.querySelector('#binfo'); if(bi){ const h = '<b>' + blockLabel(number()) + '</b> · ' + leftText(P.pending()); if(bi.innerHTML !== h) bi.innerHTML = h; }
     ringTick();
-    const fb = app.querySelector('#fblk'); if(fb) fb.textContent = dayDone() ? L('Все 6 блоков · на сегодня хватит', 'All 6 blocks · enough for today') : L('Блок ', 'Block ') + number() + ' · ' + leftText(P.pending());
   }
   const sync = () => { const p = app.querySelector('#play'); if(p){ p.innerHTML = audio.paused ? PLAY : PAUSE; p.setAttribute('aria-label', audio.paused ? L('Играть', 'Play') : L('Пауза', 'Pause')); } tick(); };
   const off = P.subscribe(sync);
@@ -174,7 +184,44 @@ register('dialog', (app, { i, autoplay }) => {
   bRaf = requestAnimationFrame(barFrame);
   audio.addEventListener('error', () => toast(L('Звук не загрузился. Проверь сеть.', 'Audio failed to load. Check your connection.')), { once: true });
 
+  // «Говорить · После диктора»: after each line the audio pauses for the line's duration (1.5–8 s) — «Твоя очередь: повтори вслух»
+  // with a draining 28 ring; at 0 (or on a tap / Play) the next line starts. The wait counts as active «Говорить» time.
+  const speakMode = () => state.speakMode === 'after' ? 'after' : 'along';
+  let turn = null, pausedFor = -1, sRaf = 0, carry = 0;
+  const lineSpan = k => { const w = timing && timing.l[k] && timing.l[k].w; return w && w.length ? [w[0][1], w[w.length - 1][2]] : null; };
+  const onSeeking = () => { pausedFor = -1; endTurn(false); };   // a seek (tap on a line, loop wrap) re-arms the pause
+  audio.addEventListener('seeking', onSeeking);
+  function speakFrame(){
+    if(disposed) return;
+    if(mode === 'speak' && speakMode() === 'after' && kar && !turn && !audio.paused){
+      const t = audio.currentTime;                             // the line that just ended (the next one may already be «current» — lines start 0.12 s early)
+      for(let k = d.lines.length - 1; k >= 0; k--){ const sp = lineSpan(k); if(sp && t >= sp[1] - 0.04 && t < sp[1] + 0.8){ if(k !== pausedFor) startTurn(k, sp); break; } }
+    }
+    if(turn){
+      const left = turn.until - performance.now(), r = app.querySelector('#turn .rg');
+      if(r) setRing(r, left / turn.len);
+      if(left <= 0) endTurn(true);
+    }
+    sRaf = requestAnimationFrame(speakFrame);
+  }
+  function startTurn(k, sp){
+    pausedFor = k; audio.pause();                             // no seek back to the line end: the pause lands within a frame of it
+    const len = Math.min(8, Math.max(1.5, (sp[1] - sp[0]) / (audio.playbackRate || 1))) * 1000;
+    turn = { k, len, t0: performance.now(), until: performance.now() + len };
+    const body = app.querySelector('#kh .kl[data-k="' + k + '"] .kl-body');
+    if(body) body.insertAdjacentHTML('beforeend', '<button class="turn" id="turn">' + ringSVG(28, 4, 1) + '<span>' + L('Твоя очередь: повтори вслух', 'Your turn: say it aloud') + '</span></button>');
+    const tb = app.querySelector('#turn'); if(tb) tb.onclick = e => { e.stopPropagation(); endTurn(true); };
+  }
+  function endTurn(play){
+    if(!turn) return;
+    const sec = (Math.min(performance.now(), turn.until) - turn.t0) / 1000 + carry, whole = Math.floor(sec);
+    carry = sec - whole; if(whole > 0) addTime(d.id, 's', whole);
+    turn = null; const tb = app.querySelector('#turn'); if(tb) tb.remove();
+    if(play && !disposed) audio.play().catch(() => {});
+  }
+  sRaf = requestAnimationFrame(speakFrame);
+
   draw();
   if(autoplay && audio.paused) audio.play().catch(() => {});
-  return () => { disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
+  return () => { endTurn(false); cancelAnimationFrame(sRaf); audio.removeEventListener('seeking', onSeeking); disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
 });

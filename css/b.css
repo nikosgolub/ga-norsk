@@ -451,3 +451,24 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .theme-light .ti .nd.ok::before,.theme-light .ti .nd.ring::before{background:#7D7AFF}
 /* AD 1.12: white-background covers lose their edge on the light page — 1 px inner outline on list covers/thumbs (light theme only) */
 .theme-light .ti.nx img,.theme-light .crow img,.theme-light .mini img,.theme-light .m-plate img,.theme-light .ccard .cv{outline:1px solid rgba(20,20,40,.08);outline-offset:-1px}
+/* Three modes (design-review/2026-12-01-three-modes/SPEC.md): header = back row, full-width 3-segment switch, info row (block + ring) */
+.dlg-top.v3{display:flex;flex-direction:column;align-items:stretch;gap:12px;grid-template-columns:none}
+.dlg-top.v3 #bk{align-self:flex-start}
+.dlg-top.v3 .seg3{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+.dlg-top.v3 .seg3 button{padding:10px 4px;font-size:14px;font-weight:600;white-space:nowrap}
+.dinfo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
+.dinfo-l{font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dinfo-l b{font-weight:700;color:var(--ink)}
+.dlg-top.v3 .top-slot{height:24px}
+.dlg-top.v3 .seg-s{align-self:flex-start;display:inline-flex}
+.dlg-top.v3 .seg-s button{padding:8px 12px;font-size:13px;font-weight:600;border-radius:18px}
+.dlg-top.v3 .seg-s button[aria-checked=true]{background:#fff;color:#141414;box-shadow:0 1px 3px rgba(20,20,40,.15)}
+:root:not(.theme-light) .dlg-top.v3 .seg-s button[aria-checked=true]{background:#4A4A5A;color:#F4F2EE;box-shadow:none}
+/* Слушать: square cover r32, title 28/32, translation 16, first-visit one-liner */
+.m-listen .listen .art{aspect-ratio:1/1;border-radius:32px;max-height:none;height:auto;width:100%}
+.m-listen .listen .lt{font-size:28px;line-height:32px;letter-spacing:-.03em;margin-top:20px;text-wrap:balance}
+.m-listen .listen .sub{font-size:16px;margin-top:6px}
+.hint1{margin-top:12px;font-size:14px;line-height:20px;color:var(--ink-2)}
+/* Говорить · После диктора: «Твоя очередь» row under the current line */
+.turn{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:44px;font-size:14px;font-weight:600;color:var(--ink-2);text-align:left}
+.turn .rg{width:28px;height:28px}

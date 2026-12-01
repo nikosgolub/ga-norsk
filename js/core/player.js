@@ -26,7 +26,7 @@ export function load(i, mode){
   audio.loop = true;                       // по методу цикл всегда включён («волна за волной»)
   audio.playbackRate = state.rate || 1;
   P = { i, id: d.id, audio, mode: mode || 'listen' };
-  P.clock = trackAudio(audio, d.id, () => (P && P.mode === 'listen' ? 'l' : 'f'));
+  P.clock = trackAudio(audio, d.id, () => (P && P.mode === 'listen' ? 'l' : P && P.mode === 'speak' ? 's' : 'f'));
   P.off = setMediaSession(audio, { title: d.title, artist: 'Gå! · ' + L('Диалог ', 'Dialogue ') + (i + 1), cover: cover(d.id) });
   ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'error'].forEach(e => audio.addEventListener(e, notify));
   audio.addEventListener('timeupdate', blockTick);

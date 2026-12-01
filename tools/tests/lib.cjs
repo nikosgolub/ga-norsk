@@ -7,7 +7,7 @@ const dk = (o = 0) => { const d = new Date(); d.setDate(d.getDate() + o); return
 const base = () => ({ v: 1, imported: true, onboarded: true, knownWords: [], cards: { list: [], sets: [] }, days: {}, path: {}, hours: {}, months: {} });
 const SIZES = [[393, 852], [375, 667]], SCHEMES = ['light', 'dark'];
 async function run(name, fn){
-  const b = await chromium.launch({ executablePath: CHROME, args: ['--autoplay-policy=no-user-gesture-required'] });
+  const b = await chromium.launch({ executablePath: CHROME, args: ['--autoplay-policy=no-user-gesture-required', '--disable-audio-output'] });
   const errs = []; let bad = 0;
   const ok = (n, c) => { if(!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
   const page = async (state, { w = 393, h = 852, scheme = 'light', init } = {}) => {

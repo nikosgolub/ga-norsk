@@ -25,7 +25,7 @@ export function mountMini(name, app){
       el.onclick = e => { if(e.target.closest('.mini-pp')) toggle(); else go('dialog', { i: P.i }); };
     }
     // MINI-PLAY UPDATE 1.12 (B): title on top, caption under it; time left of the block + Play/Pause inside a draining ring
-    el.innerHTML = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t" lang="nb">' + nbTitle(d) + '</b><small>' + L('Диалог ', 'Dialogue ') + (P.i + 1) + ' · ' + (P.mode === 'follow' ? L('Следить', 'Follow') : L('Слушать', 'Listen')) + '</small></span>' +
+    el.innerHTML = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t" lang="nb">' + nbTitle(d) + '</b><small>' + L('Диалог ', 'Dialogue ') + (P.i + 1) + ' · ' + (P.mode === 'follow' ? L('Следить', 'Follow') : P.mode === 'speak' ? L('Говорить', 'Speak') : L('Слушать', 'Listen')) + '</small></span>' +
       '<span class="mini-left num"></span><span class="mini-ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="trk" cx="26" cy="26" r="' + RR + '"/><circle class="arc" cx="26" cy="26" r="' + RR + '" stroke-dasharray="' + RC.toFixed(2) + '"/></svg>' +
       '<button class="mini-pp" aria-label="' + (playing() ? L('Пауза', 'Pause') : L('Играть', 'Play')) + '">' + (playing() ? PAUSE : PLAY) + '</button></span>';
     tick();
