@@ -1,15 +1,15 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=de94e022a5';
-import { state } from '../core/store.js?v=de94e022a5';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=de94e022a5';
-import * as cards from './cards.js?v=de94e022a5';
-import { aiAsk } from './ai.js?v=de94e022a5';
-import { buzz } from '../core/tg.js?v=de94e022a5';
-import { GRAMMAR } from '../data/grammar.js?v=de94e022a5';
-import { typo } from '../core/typo.js?v=de94e022a5';
-import { dismissToast } from './toast.js?v=de94e022a5';
-import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=de94e022a5';
-import { mountPanel } from './emojipanel.js?v=de94e022a5';
+import { L, } from '../core/i18n.js?v=d215a871b1';
+import { state } from '../core/store.js?v=d215a871b1';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=d215a871b1';
+import * as cards from './cards.js?v=d215a871b1';
+import { aiAsk } from './ai.js?v=d215a871b1';
+import { buzz } from '../core/tg.js?v=d215a871b1';
+import { GRAMMAR } from '../data/grammar.js?v=d215a871b1';
+import { typo } from '../core/typo.js?v=d215a871b1';
+import { dismissToast } from './toast.js?v=d215a871b1';
+import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=d215a871b1';
+import { mountPanel } from './emojipanel.js?v=d215a871b1';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;

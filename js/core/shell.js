@@ -1,13 +1,13 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=5b7faf5f7c';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=5b7faf5f7c';
-import { GA_LOGO } from './logo.js?v=5b7faf5f7c';
-import { toggleTheme } from './theme.js?v=5b7faf5f7c';
-import { goRoot, rerender } from './router.js?v=5b7faf5f7c';
-import { buzz } from './tg.js?v=5b7faf5f7c';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=5b7faf5f7c';
-import * as cards from '../features/cards.js?v=5b7faf5f7c';
+import { L, wordsN } from './i18n.js?v=d215a871b1';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=d215a871b1';
+import { GA_LOGO } from './logo.js?v=d215a871b1';
+import { toggleTheme } from './theme.js?v=d215a871b1';
+import { goRoot, rerender } from './router.js?v=d215a871b1';
+import { buzz } from './tg.js?v=d215a871b1';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=d215a871b1';
+import * as cards from '../features/cards.js?v=d215a871b1';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);
@@ -45,7 +45,7 @@ function wordSheet(){
   const sh = openSheet('<div class="ws"><p class="ws-n"><b>' + w.n + '</b>' + nbsp + wordWord(w.n) + '</p><p class="ws-s">' + L('ты уже знаешь по-норвежски', 'you already know in Norwegian') + '</p>' +
     '<div class="ws-rows">' + row(L('Из сданных диалогов', 'From passed dialogs'), w.exam) + row(L('Отмечено «Знаю»', 'Marked «Known»'), w.known) + (wk ? row(L('За эту неделю', 'This week'), '+' + wk, 'up') : '') + '</div>' +
     '<button class="btn ws-go" id="ws-go">' + L('Мои слова', 'My words') + '</button>' +
-    '<p class="ws-f">' + L('Слово попадает сюда, когда ты сдал экзамен по' + nbsp + 'диалогу или отметил его «Знаю».', 'A word lands here once you pass the dialog exam or mark it «Known».') + '</p></div>');
+    '<p class="ws-f">' + L('Слово попадает сюда после экзамена по' + nbsp + 'диалогу или когда ты отмечаешь его «Знаю».', 'A word lands here once you pass the dialog exam or mark it «Known».') + '</p></div>');
   sh.querySelector('#ws-go').onclick = () => { closeSheet(); cards.setWantTab('known'); goRoot('cards'); };
 }
 function ensure(){

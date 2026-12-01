@@ -764,3 +764,4 @@ button.wem-c{cursor:pointer}
 .ws-f{margin:16px 0 0;font-size:13px;line-height:18px;color:var(--ink-2);text-align:center;text-wrap:pretty}
 /* Narrow phones with both pills: streak = flame + number (full text in aria-label), pills 12 px side padding — keeps the 44 px theme button whole. */
 @media (max-width:389px){ .hdr:has(.wpill) .streak{padding:0 12px} .hdr:has(.wpill) .streak .dw{display:none} }
+.hdr .streak .sn{word-spacing:normal}   /* one ordinary space between number and word (AD 1.12) */
