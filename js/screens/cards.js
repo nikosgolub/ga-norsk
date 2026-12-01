@@ -1,16 +1,17 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=bfae990023';
-import { L, wordsN } from '../core/i18n.js?v=bfae990023';
-import * as cards from '../features/cards.js?v=bfae990023';
-import { buzz } from '../core/tg.js?v=bfae990023';
-import { toast } from '../features/toast.js?v=bfae990023';
-import { update } from '../core/store.js?v=bfae990023';
-import { DIALOGS } from '../data/dialogs.js?v=bfae990023';
-import { cover } from '../data/covers.js?v=bfae990023';
-import { nbTitle } from './path.js?v=bfae990023';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=bfae990023';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=bfae990023';
-import { emKey, emojiOf } from '../features/emoji.js?v=bfae990023';
+import { register, go, back, rerender } from '../core/router.js?v=a13d0f5427';
+import { L, wordsN } from '../core/i18n.js?v=a13d0f5427';
+import * as cards from '../features/cards.js?v=a13d0f5427';
+import { buzz } from '../core/tg.js?v=a13d0f5427';
+import { toast } from '../features/toast.js?v=a13d0f5427';
+import { update } from '../core/store.js?v=a13d0f5427';
+import { DIALOGS } from '../data/dialogs.js?v=a13d0f5427';
+import { cover } from '../data/covers.js?v=a13d0f5427';
+import { nbTitle } from './path.js?v=a13d0f5427';
+import { playWord, stopWord } from '../features/wordaudio.js?v=a13d0f5427';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=a13d0f5427';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=a13d0f5427';
+import { emKey, emojiOf } from '../features/emoji.js?v=a13d0f5427';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -18,7 +19,16 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const topbar = t => '<div class="top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>' + (t ? '<span class="t">' + t + '</span>' : '') + '</div>';
 const SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
 const spk = (w, cls = '') => (w.ctx && findLine(w.ctx) ? '<button class="hb spk ' + cls + '" data-ctx="' + esc(w.ctx) + '" aria-label="' + L('Послушать фразу', 'Listen to the phrase') + '">' + SPK + '</button>' : '');
-const bindSpk = app => app.querySelectorAll('[data-ctx]').forEach(b => { b.onclick = e => { e.stopPropagation(); playContext(b.dataset.ctx); }; });
+// Review card (WORD-AUDIO SPEC 1.12): two labelled chips «Слово» / «Фраза»; the active one turns blue while it plays
+const SPK18 = SPK.replace('width="22" height="22"', 'width="18" height="18"');
+const sndChips = w => '<div class="sndrow"><button class="sndc" data-word="' + esc(w.n) + '" aria-label="' + L('Послушать слово', 'Listen to the word') + '">' + SPK18 + L('Слово', 'Word') + '</button>' +
+  (w.ctx && findLine(w.ctx) ? '<button class="sndc" data-ctx="' + esc(w.ctx) + '" aria-label="' + L('Послушать фразу', 'Listen to the phrase') + '">' + SPK18 + L('Фраза', 'Phrase') + '</button>' : '') + '</div>';
+const bindSpk = app => {
+  app.querySelectorAll('[data-ctx]').forEach(b => { b.onclick = e => { e.stopPropagation();
+    if(!b.classList.contains('sndc')){ playContext(b.dataset.ctx); return; }
+    stopWord(); b.classList.add('on'); playContext(b.dataset.ctx, () => b.classList.remove('on')).then(ok => { if(!ok) b.classList.remove('on'); }); }; });
+  app.querySelectorAll('[data-word]').forEach(b => { b.onclick = e => { e.stopPropagation(); playWord(b.dataset.word, b); }; });
+};
 
 const CHEV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 const wN = n => { const k = n % 10, h = n % 100; return n + L(h >= 11 && h <= 14 ? ' слов' : k === 1 ? ' слово' : k >= 2 && k <= 4 ? ' слова' : ' слов', n === 1 ? ' word' : ' words'); };
@@ -96,7 +106,7 @@ register('review', (app, { i } = {}) => {
     }
     const w = queue[0], pos = total - queue.length + 1;
     app.innerHTML = head(pos + L(' из ', ' of ') + total) + '<div class="rv-bar"><i style="width:' + Math.round((pos - 1) / total * 100 + 100 / total * (flipped ? 1 : 0.5)) + '%"></i></div>' +
-      '<div class="rwrap"><div class="rcard" id="flip">' + '<div class="rq" lang="nb">' + esc(w.n) + (!flipped && emojiOf(emKey(w.n)) ? '<span class="rem" aria-hidden="true">' + esc(emojiOf(emKey(w.n))) + '</span>' : '') + '</div>' + spk(w, 'under') + (flipped ? '<div class="rr">' + esc(w.r) + '</div>' : '') + (flipped && w.ctx ? '<div class="rc" lang="nb">' + esc(ctxText(w.ctx)) + '</div>' : '') + '</div>' +
+      '<div class="rwrap"><div class="rcard" id="flip">' + '<div class="rq" lang="nb">' + esc(w.n) + (!flipped && emojiOf(emKey(w.n)) ? '<span class="rem" aria-hidden="true">' + esc(emojiOf(emKey(w.n))) + '</span>' : '') + '</div>' + sndChips(w) + (flipped ? '<div class="rr">' + esc(w.r) + '</div>' : '') + (flipped && w.ctx ? '<div class="rc" lang="nb">' + esc(ctxText(w.ctx)) + '</div>' : '') + '</div>' +
       (flipped ? '<div class="two"><button class="btn neutral" id="no">' + L('Не помню', 'Again') + '</button><button class="btn" id="yes">' + L('Помню', 'Got it') + '</button></div>'
                : '<button class="btn" id="show">' + L('Показать перевод', 'Show translation') + '</button>') + '</div>';
     app.querySelector('#bk').onclick = back;
@@ -108,5 +118,5 @@ register('review', (app, { i } = {}) => {
     bindSpk(app);
   };
   draw();
-  return stopContext;
+  return () => { stopContext(); stopWord(); };
 });

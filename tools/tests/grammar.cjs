@@ -22,7 +22,7 @@ run('grammar', async ({ ok, page }) => {
     const A = await p.evaluate(() => ({ seg: [...document.querySelectorAll('.wc-seg button')].map(b => b.textContent + ':' + b.getAttribute('aria-checked')).join('|'), wg: !!document.querySelector('.wg') }));
     ok(T + ': sheet has «Перевод | Почему так», Перевод open by default', N(A.seg) === 'Перевод:true|Почему так:false' && !A.wg);
     const H0 = await p.evaluate(() => { const sg = document.querySelector('.wc-seg'), bs = [...sg.querySelectorAll('button')].map(b => b.getBoundingClientRect()), r = sg.getBoundingClientRect();
-      return { half: bs.every(b => Math.abs(b.width - (r.width - 6) / 2) < 2), full: Math.abs(r.width - document.querySelector('.wcard-w').getBoundingClientRect().width) < 2, top: document.querySelector('.modal-sheet').getBoundingClientRect().top, sg: r.top }; });
+      return { half: bs.every(b => Math.abs(b.width - (r.width - 6) / 2) < 2), full: Math.abs(r.width - document.querySelector('.wcard-hd').getBoundingClientRect().width) < 2, top: document.querySelector('.modal-sheet').getBoundingClientRect().top, sg: r.top }; });
     ok(T + ': switch segments split the full-width track 50/50', H0.half && H0.full);
     await p.click('.wc-seg [data-t="why"]'); await p.waitForSelector('.wg-chip'); await p.waitForTimeout(300);
     const H1 = await p.evaluate(() => ({ top: document.querySelector('.modal-sheet').getBoundingClientRect().top, sg: document.querySelector('.wc-seg').getBoundingClientRect().top, on: document.querySelector('.wc-seg').dataset.on }));

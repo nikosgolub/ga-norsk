@@ -1,15 +1,17 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=bfae990023';
-import { state } from '../core/store.js?v=bfae990023';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=bfae990023';
-import * as cards from './cards.js?v=bfae990023';
-import { aiAsk } from './ai.js?v=bfae990023';
-import { buzz } from '../core/tg.js?v=bfae990023';
-import { GRAMMAR } from '../data/grammar.js?v=bfae990023';
-import { typo } from '../core/typo.js?v=bfae990023';
-import { dismissToast } from './toast.js?v=bfae990023';
-import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=bfae990023';
-import { mountPanel } from './emojipanel.js?v=bfae990023';
+import { L, } from '../core/i18n.js?v=a13d0f5427';
+import { state } from '../core/store.js?v=a13d0f5427';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=a13d0f5427';
+import * as cards from './cards.js?v=a13d0f5427';
+import { aiAsk } from './ai.js?v=a13d0f5427';
+import { buzz } from '../core/tg.js?v=a13d0f5427';
+import { GRAMMAR } from '../data/grammar.js?v=a13d0f5427';
+import { typo } from '../core/typo.js?v=a13d0f5427';
+import { dismissToast } from './toast.js?v=a13d0f5427';
+import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=a13d0f5427';
+import { mountPanel } from './emojipanel.js?v=a13d0f5427';
+import { playWord, stopWord } from './wordaudio.js?v=a13d0f5427';
+const SND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;
@@ -82,7 +84,7 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
   holeEl = (!root && liftLine) || null;
   let spanOn = [];
   const unspan = () => { spanOn.forEach(e => e.classList.remove('sel', 'sel-span')); spanOn = []; };
-  onCloseCb = () => { unspan(); if(onClose) onClose(); };
+  onCloseCb = () => { stopWord(); unspan(); if(onClose) onClose(); };
   const toks = tokens(lineText), tok = clean(word);
   let i = toks.indexOf(tok); if(i < 0){ toks.push(tok); i = toks.length - 1; }
   const hit = lookup(toks, i);
@@ -197,7 +199,7 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
   };
   const draw = () => {
     sh = openSheet(
-      '<div class="wcard-w" lang="nb">' + esc(c.word) + '</div>' +
+      '<div class="wcard-hd"><div class="wcard-w" lang="nb">' + esc(c.word) + '</div><button class="wc-snd" id="wc-snd" aria-label="' + L('Послушать слово', 'Listen to the word') + '">' + SND + '</button></div>' +
       (c.unknown ? '<div class="wcard-base" id="wc-tr">' + L('Этого слова нет в словаре курса', 'This word is not in the course vocabulary') + '</div>'
                  : '<div class="wcard-tr" id="wc-tr">' + esc(c.r) + '</div>') +
       (withWhy ? '<div class="seg seg-s wc-seg" data-on="' + tab + '" role="radiogroup" aria-label="' + L('Что показать', 'Show') + '"><button role="radio" data-t="tr" aria-checked="' + (tab !== 'why') + '">' + L('Перевод', 'Translation') + '</button><button role="radio" data-t="why" aria-checked="' + (tab === 'why') + '">' + L('Почему так', 'Why this form') + '</button></div>' : '') +
@@ -205,6 +207,7 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
     sh.classList.toggle('wc-why', withWhy);
     typo(sh.querySelector('.wc-body'));
     sh.querySelectorAll('.wc-seg button').forEach(b => { b.onclick = () => { if(b.dataset.t === tab) return; tab = b.dataset.t; setTab(tab); buzz('select'); swap(); }; });
+    const sb = sh.querySelector('#wc-snd'); if(sb) sb.onclick = () => playWord(c.word, sb);   // the form as tapped (WORD-AUDIO SPEC 1.12)
     wire(); emDraw(); fit();
   };
   const ask = async sh => {
