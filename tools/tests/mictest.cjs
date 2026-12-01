@@ -31,5 +31,9 @@ run('mictest', async ({ ok, page }) => {
   ok('record → auto stop on silence → «Засчитано · 4 из 4 слов», «Послушать себя» shown (' + JSON.stringify(R) + ')', /^Засчитано · 4 из 4 слов$/.test(R.k.replace(/ /g, ' ')) && R.miss === 0 && R.again && R.btn === 'Записать');
   ok('a 16 kHz mono WAV was sent', !!posted && posted.slice(0, 4).toString() === 'RIFF' && posted.readUInt32LE(24) === 16000 && posted.readUInt16LE(22) === 1);
   await p.click('#nx'); ok('«Другая фраза» shows the next line', await p.evaluate(() => /Hysj/.test(document.querySelector('#no').textContent) && !document.querySelector('.mt-k')));
+  await p.evaluate(() => { window.__fake[2].gain.value = 0.5; });
+  await p.click('#long'); await p.waitForTimeout(2500); await p.click('#long'); await p.waitForSelector('#lres .mt-k');
+  const LR = await p.evaluate(() => document.querySelector('#lres').textContent.replace(/\u00a0/g, ' '));
+  ok('long take: tap «Стоп» early → «Запись не прерывалась», recorded vs wall seconds, wake lock status (' + LR + ')', /^Запись не прерывалась/.test(LR) && /экран не гаснет: /.test(LR));
   await ctx.close();
 });

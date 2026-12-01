@@ -1,10 +1,10 @@
 // Exam probe (owner 1.12): can the Telegram webview record the microphone, and how well does the recognizer hear
 // Norwegian? Opened only by the link t.me/ganorsk_app?startapp=mic (or ?mic in the URL). Not part of the course yet.
-import { DIALOGS } from '../data/dialogs.js?v=7f4c41f525';
-import { register, back } from '../core/router.js?v=7f4c41f525';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=7f4c41f525';
-import { micSupport, openMic, record, transcribe } from '../exam/rec.js?v=7f4c41f525';
-import { score, stripSpeaker } from '../exam/score.js?v=7f4c41f525';
+import { DIALOGS } from '../data/dialogs.js?v=c8914f1348';
+import { register, back } from '../core/router.js?v=c8914f1348';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=c8914f1348';
+import { micSupport, openMic, record, transcribe } from '../exam/rec.js?v=c8914f1348';
+import { score, stripSpeaker } from '../exam/score.js?v=c8914f1348';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LINES = DIALOGS.slice(0, 3).flatMap(d => d.lines.map(l => ({ no: stripSpeaker(l.no), ru: stripSpeaker(l.ru) })));
@@ -22,6 +22,8 @@ register('mictest', app => {
     '<button class="mt-rec" id="rec">Записать</button>' +
     '<div class="mt-res" id="res" aria-live="polite"></div>' +
     '<div class="mt-row"><button class="mt-sec" id="again" hidden>Послушать себя</button><button class="mt-sec" id="nx">Другая фраза ›</button></div>' +
+    '<h2 class="mt-h2">Долгая запись</h2><p class="mt-p">Минута без касаний, как при сдаче диалога целиком. Положи телефон и говори что угодно — проверим, не погаснет ли экран и не оборвётся ли запись.</p>' +
+    '<button class="mt-sec" id="long">Записать минуту</button><div class="mt-res" id="lres" aria-live="polite"></div>' +
     '<p class="mt-diag" id="diag"></p></div>';
   const $ = s => app.querySelector(s), lvl = $('#lvl'), res = $('#res'), btn = $('#rec');
   $('#diag').textContent = 'микрофон: ' + (sup.gum ? 'есть' : 'нет') + ' · звук: ' + (sup.audio ? 'есть' : 'нет') + ' · встроенное распознавание: ' + (sup.sr ? 'есть' : 'нет') +
@@ -31,6 +33,25 @@ register('mictest', app => {
   $('#bk').onclick = back;
   $('#nx').onclick = () => { if(busy) return; k = (k + 1) % LINES.length; buzz('tap'); show(); };
   $('#again').onclick = () => { if(lastUrl) new Audio(lastUrl).play().catch(() => {}); };
+  // long take: does the mic survive 60 s hands-off (iPhone auto-lock)? recorded seconds vs wall-clock seconds
+  const lb = $('#long'), lres = $('#lres');
+  lb.onclick = async () => {
+    if(handle){ handle.stop(); return; }
+    if(busy) return; busy = true; lres.innerHTML = '';
+    try{ await openMic(); }catch(e){ busy = false; lres.innerHTML = '<p class="mt-bad">Микрофон не открылся: ' + esc(e.name || e.message || e) + '</p>'; return; }
+    let wake = 'нет API', lock = null;
+    try{ if(navigator.wakeLock){ lock = await navigator.wakeLock.request('screen'); wake = 'включено'; } }catch(e){ wake = 'отказ (' + esc(e.name || e) + ')'; }
+    const t0 = Date.now(), tick = setInterval(() => { lb.textContent = 'Стоп · ' + Math.round((Date.now() - t0) / 1000) + ' с'; }, 500);
+    let hidden = 0; const vis = () => { if(document.hidden) hidden++; }; document.addEventListener('visibilitychange', vis);
+    handle = record({ maxMs: 60000, silenceMs: 1e9, waitMs: 1e9, onLevel: v => { lvl.style.transform = 'scaleX(' + v.toFixed(3) + ')'; } });
+    const r = await handle.done; handle = null; clearInterval(tick); document.removeEventListener('visibilitychange', vis);
+    try{ if(lock) lock.release(); }catch(e){}
+    lvl.style.transform = 'scaleX(0)'; lb.textContent = 'Записать минуту'; busy = false;
+    const wall = (Date.now() - t0) / 1000, full = r.sec >= wall - 2;
+    if(lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(r.wav); $('#again').hidden = false;
+    lres.innerHTML = '<p class="mt-k">' + (full ? 'Запись не прерывалась' : 'Запись прерывалась') + '</p>' +
+      '<p class="mt-diag">записано ' + r.sec.toFixed(1) + ' с из ' + wall.toFixed(1) + ' с · экран не гаснет: ' + wake + ' · уходило в фон: ' + hidden + ' раз</p>';
+  };
   btn.onclick = async () => {
     if(handle){ handle.stop(); return; }
     if(busy) return;

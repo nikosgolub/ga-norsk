@@ -561,3 +561,4 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .mt-row{display:flex;gap:8px;flex-wrap:wrap}
 .mt-sec{height:44px;padding:0 18px;border-radius:22px;background:var(--hub-tile);color:var(--ink);font-size:15px;font-weight:600}
 .mt-diag{font-size:12px;line-height:18px;color:var(--ink-2);margin:16px 0 0}
+.mt-h2{font-size:20px;line-height:26px;font-weight:700;margin:32px 0 6px}
