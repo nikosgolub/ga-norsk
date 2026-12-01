@@ -1,14 +1,14 @@
 // Dialog hub (design-review/2026-12-01-hub/SPEC.md §1, EXAM-SPEC §0–1 — owner 1.12 option Б): cover, exam status line (no «k из 3», no bar, no per-dialog
 // time), three practice tasks without a done state, two optional ones. Any task opens in any order; the one after the task used last is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=a129b6407f';
-import { cover } from '../data/covers.js?v=a129b6407f';
-import { register, go, back } from '../core/router.js?v=a129b6407f';
-import { L } from '../core/i18n.js?v=a129b6407f';
-import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=a129b6407f';
-import { replN } from './exam.js?v=a129b6407f';
-import * as cards from '../features/cards.js?v=a129b6407f';
-import { buzz } from '../core/tg.js?v=a129b6407f';
-import { nbTitle, ruTitle } from './path.js?v=a129b6407f';
+import { DIALOGS } from '../data/dialogs.js?v=35b18645b8';
+import { cover } from '../data/covers.js?v=35b18645b8';
+import { register, go, back } from '../core/router.js?v=35b18645b8';
+import { L } from '../core/i18n.js?v=35b18645b8';
+import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=35b18645b8';
+import { replN } from './exam.js?v=35b18645b8';
+import * as cards from '../features/cards.js?v=35b18645b8';
+import { buzz } from '../core/tg.js?v=35b18645b8';
+import { nbTitle, ruTitle } from './path.js?v=35b18645b8';
 
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {

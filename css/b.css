@@ -744,3 +744,5 @@ button.wem-c{cursor:pointer}
 .ab-v{margin:0;font-size:13px;line-height:18px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ab-l{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 16px;font-size:13px;line-height:18px;font-weight:600;color:var(--link);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity 100ms}
 .ab-l:active{opacity:.6}
+.bblock .bstrip{height:8px;border-radius:4px}   /* Home block bar: thinner (owner 1.12); dialog screens keep 14 */
+.bblock .bstrip .f{border-radius:4px}
