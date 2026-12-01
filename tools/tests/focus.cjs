@@ -16,6 +16,7 @@ ok(T+': manual scroll → free (all lines sharp) …',await p.evaluate(()=>docum
 await p.waitForTimeout(3600);ok(T+': … and focus returns after 3 s',!(await p.evaluate(()=>document.querySelector('#kh').classList.contains('free'))));
 await p.click('#tr');await p.waitForTimeout(300);ok(T+': «Перевод» on → translation only under the current line',await p.evaluate(()=>{const v=[...document.querySelectorAll('#kh .kl')].filter(l=>getComputedStyle(l.querySelector('.kl-tr')).display!=='none');return v.length===1&&v[0].classList.contains('on');}));
 await p.click('#more');await p.waitForSelector('#sw-focus');await p.click('#sw-focus');await p.waitForSelector('#kh .kl');await p.waitForTimeout(400);
+ok(T+': focus off → same big type (33px)',await p.evaluate(()=>[...document.querySelectorAll('#kh .kl-no')].every(n=>getComputedStyle(n).fontSize==='33px')));
 ok(T+': switch off → no focus, saved',await p.evaluate(()=>!document.querySelector('#kh').classList.contains('focus')&&JSON.parse(localStorage.getItem('ga2_state')).focusLines===false)&&await p.evaluate(()=>[...document.querySelectorAll('#kh .kl')].every(l=>getComputedStyle(l).filter==='none')));
 await ctx.close();}
 console.log(errs.length?'ERR '+errs:'no page errors');await b.close();})();

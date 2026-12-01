@@ -1,14 +1,14 @@
 // Аудио-синглтон: звук живёт вне экрана — «Назад» его не гасит, на главной и в карточках остаётся мини-плеер.
 // Остановка — только по паузе или при смене диалога (ревью 28.11, правка 2).
-import { DIALOGS } from '../data/dialogs.js?v=a2458a7272';
-import { cover } from '../data/covers.js?v=a2458a7272';
-import { L } from './i18n.js?v=a2458a7272';
-import { state } from './store.js?v=a2458a7272';
-import { trackAudio } from './clock.js?v=a2458a7272';
-import { daySec } from './path.js?v=a2458a7272';
-import { remaining, blk, ensureBlocks, isLongAfter } from './blocks.js?v=a2458a7272';
-import { update } from './store.js?v=a2458a7272';
-import { setMediaSession } from '../features/mediasession.js?v=a2458a7272';
+import { DIALOGS } from '../data/dialogs.js?v=9f02cf4be5';
+import { cover } from '../data/covers.js?v=9f02cf4be5';
+import { L } from './i18n.js?v=9f02cf4be5';
+import { state } from './store.js?v=9f02cf4be5';
+import { trackAudio } from './clock.js?v=9f02cf4be5';
+import { daySec } from './path.js?v=9f02cf4be5';
+import { remaining, blk, ensureBlocks, isLongAfter } from './blocks.js?v=9f02cf4be5';
+import { update } from './store.js?v=9f02cf4be5';
+import { setMediaSession } from '../features/mediasession.js?v=9f02cf4be5';
 
 let P = null;
 const subs = new Set();

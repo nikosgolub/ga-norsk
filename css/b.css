@@ -338,3 +338,7 @@ html.is-ob #app{padding-bottom:0;min-height:0}
 .theme-light #kh .kw.sel{color:#5A57E0!important;-webkit-text-fill-color:#5A57E0!important;text-decoration-color:#5A57E0}
 .focus .kl.peek{filter:none!important}
 .focus .kl.peek .kl-no{color:var(--ink)}
+/* Owner 30.11: the same big type when focus is off (no blur): 33/38 Bricolage 700, 34 between lines */
+#kh:not(.focus) .kl{margin-bottom:34px;padding:0}
+#kh:not(.focus) .kl-no{font-family:var(--f-no);font-weight:700;font-size:33px;line-height:38px;letter-spacing:-.01em}
+#kh:not(.focus) .kl-tr{font-size:16px;line-height:22px;margin-top:10px}
