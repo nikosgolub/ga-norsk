@@ -739,3 +739,8 @@ button.wem-c{cursor:pointer}
 .m-speak .dock{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}   /* solid: text must not show through */
 #kh.spv .kl-no{text-wrap:pretty}
 :root:not(.theme-light) .m-speak.dlg > .dock{background:rgb(62,62,74)}   /* dark: same colour as the glass dock, fully opaque */
+/* Version + contact at the end of Home (VERSION-FOOTER SPEC 1.12) */
+.about{display:flex;flex-direction:column;align-items:center;margin-top:32px;text-align:center}
+.ab-v{margin:0;font-size:13px;line-height:18px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ab-l{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 16px;font-size:13px;line-height:18px;font-weight:600;color:var(--link);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity 100ms}
+.ab-l:active{opacity:.6}
