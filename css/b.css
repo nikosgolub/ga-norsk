@@ -440,7 +440,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .ti.done::after{content:'';position:absolute;left:11px;top:12px;width:2px;height:calc(100% + 16px);background:#7D7AFF}
 .ti.done + .ti.cur::after{content:'';position:absolute;left:11px;top:0;width:2px;height:26px;background:#7D7AFF}
 .ti.done + .ti.nx::after{content:'';position:absolute;left:11px;top:0;width:2px;height:50%;background:#7D7AFF}
-.thread > .ti.nx:last-child::before{content:'';position:absolute;left:10px;top:calc(50% + 7px);bottom:-40px;width:4px;background:var(--bg)}
+.thread::before{bottom:var(--rail-b,0)}   /* set by bindThread: the rail stops at the last dot's centre */
 /* Owner bug 1.12: mini-player / break bar shadow cut by the footer — bars above the footer, shadow fits the 12 px gap */
 .mini{z-index:31}
 .theme-light .mini{--mini-drop:0 6px 16px -6px rgba(20,20,40,.28)}

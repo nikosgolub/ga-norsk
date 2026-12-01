@@ -1,9 +1,9 @@
 // Path as a vertical thread (direction C): done = collapsed line with a check, current = ring node + expanded card, next = thumb + title.
-import { DIALOGS } from '../data/dialogs.js?v=7bf929a6c0';
-import { cover } from '../data/covers.js?v=7bf929a6c0';
-import { L } from '../core/i18n.js?v=7bf929a6c0';
-import { dlgState, currentIndex } from '../core/path.js?v=7bf929a6c0';
-import { register, go, back } from '../core/router.js?v=7bf929a6c0';
+import { DIALOGS } from '../data/dialogs.js?v=e440846875';
+import { cover } from '../data/covers.js?v=e440846875';
+import { L } from '../core/i18n.js?v=e440846875';
+import { dlgState, currentIndex } from '../core/path.js?v=e440846875';
+import { register, go, back } from '../core/router.js?v=e440846875';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const nbTitle = d => esc(d.title.replace(/\s+[-–—]\s+(\d+)$/, ' · $1'));
@@ -15,7 +15,17 @@ export const doneItem = i => { const d = DIALOGS[i];   // no time on done rows (
   return '<button class="ti done" data-i="' + i + '"><span class="nd ok" aria-label="' + L('Пройден', 'Done') + '">' + CHECK + '</span><span class="tl"><b lang="nb">' + nbTitle(d) + '</b></span></button>'; };
 export const nextItem = (i, current = false) => { const d = DIALOGS[i];
   return '<button class="ti nx' + (current ? ' is-cur' : '') + '" data-i="' + i + '"><span class="nd ' + (current ? 'ring' : 'hol') + '"></span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx"><b lang="nb">' + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
-export const bindThread = app => app.querySelectorAll('.ti[data-i]').forEach(b => { b.onclick = () => go('hub', { i: +b.dataset.i }); });
+// The rail ends at the centre of the last row's dot (was a bg-coloured mask that painted over «Как это работает», owner bug 1.12).
+function railEnd(th){
+  const last = th.lastElementChild, nd = last && last.querySelector(':scope > .nd');
+  if(!nd){ th.style.removeProperty('--rail-b'); return; }
+  const c = last.offsetTop + nd.offsetTop + nd.offsetHeight / 2;   // layout offsets: not shifted by the rows' rise animation
+  th.style.setProperty('--rail-b', Math.max(0, Math.round(th.clientHeight - c)) + 'px');
+}
+export const bindThread = app => {
+  app.querySelectorAll('.ti[data-i]').forEach(b => { b.onclick = () => go('hub', { i: +b.dataset.i }); });
+  app.querySelectorAll('.thread').forEach(th => { railEnd(th); if(window.ResizeObserver) new ResizeObserver(() => railEnd(th)).observe(th); });
+};
 
 register('path', app => {
   const cur = currentIndex();
