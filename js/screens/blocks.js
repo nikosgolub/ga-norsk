@@ -45,12 +45,13 @@ export function maybeBlockEnd(){
 }
 function startBreak(){
   const long = blk().breakLong;
-  update(s => { const x = ensureBlocks(s); x.pendingEnd = false; x.breakUntil = Date.now() + breakMs(long); });
+  update(s => { const x = ensureBlocks(s); x.pendingEnd = false; x.breakMin = false; x.breakUntil = Date.now() + breakMs(long); });
   P.unload(); goRoot('break');
 }
-const skipBreak = () => { update(s => { const x = ensureBlocks(s); x.pendingEnd = false; x.breakUntil = 0; x.skips = (x.skips || 0) + 1; }); buzz('tap'); goRoot('home'); };
+const skipBreak = () => { update(s => { const x = ensureBlocks(s); x.pendingEnd = false; x.breakUntil = 0; x.breakMin = false; x.skips = (x.skips || 0) + 1; }); buzz('tap'); goRoot('home'); };
 const heroHTML = (kind, h, p) => '<img class="bscr-img" src="' + IMG[kind] + '" alt="" width="400" height="298"><h1 class="bscr-h">' + h + '</h1><p class="bscr-p">' + p + '</p>';
 const PIE = '<i class="tpie" id="bpie"></i><b id="brk-time"></b>';
+const FOLD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
 // Long break offer (after block 3 = 1 h 30 min of active time)
 register('longbreak', app => {
@@ -77,20 +78,25 @@ register('goal', app => {
 // ── break countdown (5 min / 20 min) ──
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 register('break', app => {
+  if(blk().breakMin) update(s => { ensureBlocks(s).breakMin = false; });
   let lock = null;
   try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { lock = l; }).catch(() => {}); }catch(e){}
   const b = blk(), long = b.breakLong, total = breakMs(long), n = b.done;
   let iv = 0;
-  const finish = () => { update(s => { const x = ensureBlocks(s); x.breakUntil = 0; x.pendingEnd = false; }); };
+  const finish = () => { update(s => { const x = ensureBlocks(s); x.breakUntil = 0; x.pendingEnd = false; x.breakMin = false; }); };
   const draw = () => {
     const left = blk().breakUntil - Date.now(), done = left <= 0;
-    app.innerHTML = '<div class="bscr" data-k="break">' + (done
+    app.innerHTML = '<div class="bscr" data-k="break">' + (done ? '' : '<div class="bscr-top"><button class="bfold" id="brk-fold" aria-label="' + L('Свернуть', 'Collapse') + '">' + FOLD + '</button><div class="bscr-cd" role="timer">' + PIE + '</div></div>') + (done
       ? heroHTML(long ? 'long' : 'short', L('Отдых закончился', 'Break is over'), L('Следующий блок продолжит диалог с того места, где ты остановил паузу.', 'The next block continues the dialogue where you paused.'))
       : heroHTML(long ? 'long' : 'short', long ? L('Пора размяться', 'Time to stretch') : L('Встань на пять минут', 'Stand up for five minutes'),
           long ? L('Прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'Take a walk, move around or sit in silence. Twenty minutes off the screen.') : L('Потянись, пройдись по комнате или просто посмотри вдаль.', 'Stretch, walk around the room or just look into the distance.')) +
-        '<div class="bscr-cd" role="timer">' + PIE + '</div>') +
+        '') +
       '<div class="bscr-btns">' + (done ? '<button class="btn bscr-main" id="brk-go">' + L('Начать блок ', 'Start block ') + (n + 1) + '</button>' : '<button class="bscr-sec" id="brk-skip">' + L('Пропустить перерыв', 'Skip the break') + '</button>') + '</div></div>';
     const go1 = app.querySelector('#brk-go'); if(go1) go1.onclick = () => { finish(); goRoot('home'); setTimeout(() => go('dialog', { i: currentIndex(), autoplay: true }), 0); };
+    const fo = app.querySelector('#brk-fold'); if(fo) fo.onclick = () => {   // BREAK-COLLAPSE.md: the break keeps running, a bar above the footer reopens it
+      update(s => { ensureBlocks(s).breakMin = true; }); buzz('tap');
+      const sc = app.querySelector('.bscr'); sc.classList.add('folding'); setTimeout(() => goRoot('home'), 250);
+    };
     const sk = app.querySelector('#brk-skip'); if(sk) sk.onclick = () => { update(s => { const x = ensureBlocks(s); x.skips = (x.skips || 0) + 1; }); finish(); buzz('tap'); goRoot('home'); };
     tickCd();
     return done;
@@ -110,7 +116,7 @@ register('break', app => {
 
 // ── boot / triggers ──
 export function initBlocks(){
-  const check = () => { if(blk().breakUntil && !document.querySelector('.brk')) goRoot('break'); else maybeBlockEnd(); };
+  const check = () => { if(blk().breakUntil && !blk().breakMin && !document.querySelector('.bscr[data-k="break"]')) goRoot('break'); else maybeBlockEnd(); };
   subscribe(() => { if(blk().pendingEnd) maybeBlockEnd(); });
   document.addEventListener('visibilitychange', () => { if(!document.hidden) check(); });
   check();
@@ -129,4 +135,25 @@ register('rest', app => {
   app.querySelector('#rest-cards').onclick = () => { goRoot('cards'); go('review'); };
   return null;
 });
-setGuard((name, params) => name === 'dialog' && dayDone() ? ['rest', {}] : [name, params]);
+export const onBreak = () => !!blk().breakUntil;
+setGuard((name, params) => name !== 'dialog' ? [name, params] : dayDone() ? ['rest', {}] : onBreak() ? ['break', {}] : [name, params]);
+
+// Collapsed break: bar above the footer on root screens (BREAK-COLLAPSE.md). Tap → break screen. At 0 → «break is over» + haptic once.
+let buzzedFor = 0;
+const BAR_SCREENS = new Set(['home', 'cards', 'path', 'stats']);
+export function mountBreakBar(name){
+  if(!BAR_SCREENS.has(name) || !onBreak()) return null;
+  const b = blk(), el = document.createElement('button'), html = document.documentElement;
+  el.className = 'mini bbar'; el.setAttribute('aria-label', L('Перерыв — открыть', 'Break — open'));
+  el.onclick = () => go('break');
+  document.body.appendChild(el); html.classList.add('has-bbar');
+  const draw = () => {
+    const left = blk().breakUntil - Date.now(), end = left <= 0;
+    if(end && buzzedFor !== b.breakUntil){ buzzedFor = b.breakUntil; buzz('win'); }
+    el.innerHTML = '<img src="' + IMG[b.breakLong ? 'long' : 'short'] + '" alt="" width="40" height="40"><span class="mini-tx"><b>' + (end ? L('Перерыв закончился', 'Break is over') : L('Перерыв', 'Break')) + '</b><small>' +
+      (end ? L('Начать блок\u00a0', 'Start block\u00a0') + (b.done + 1) : L('Звук вернётся после перерыва', 'Sound returns after the break')) + '</small></span>' +
+      (end ? '' : '<span class="bbar-c"><i class="tpie" style="--a:' + (Math.max(0, Math.min(1, left / breakMs(b.breakLong))) * 360).toFixed(1) + 'deg"></i><b>' + fmt(left) + '</b></span>');
+  };
+  draw(); const iv = setInterval(draw, 1000);
+  return () => { clearInterval(iv); el.remove(); html.classList.remove('has-bbar'); };
+}

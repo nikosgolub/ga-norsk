@@ -6,7 +6,7 @@ import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, d
 import { GA_LOGO } from '../core/logo.js?v=9f3cc52635';
 import * as P from '../core/player.js?v=9f3cc52635';
 import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=9f3cc52635';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML } from './blocks.js?v=9f3cc52635';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=9f3cc52635';
 import { number, dayDone } from '../core/blocks.js?v=9f3cc52635';
 import { register, go, rerender } from '../core/router.js?v=9f3cc52635';
 import { toggleTheme } from '../core/theme.js?v=9f3cc52635';
@@ -48,8 +48,9 @@ function curCard(i){
   const verb = s.stage === 'follow' ? L('Следить', 'Follow') : s.stage === 'speak' ? L('Говорить', 'Speak') : s.stage === 'exam' ? L('Экзамен', 'Exam') : tot ? L('Продолжить', 'Continue') : L('Слушать', 'Listen');
   return '<div class="ti cur"><span class="nd ring"></span><div class="ccard"><img class="cv" src="' + cover(d.id) + '" alt="" width="309" height="193">' +
     '<div class="cbody"><p class="lab">' + L('Диалог ', 'Dialogue ') + (i + 1) + ' · ' + L(...STAGE_LABEL[s.stage]) + '</p><h2 class="ct" lang="nb">' + nbTitle(d) + '</h2>' +
-    '<p class="cap">' + (tot ? fmtDur(tot) + L(' на диалоге', ' on this dialogue') : ruTitle(d)) + '</p>' +
-    '<button class="btn" id="go">' + PLAYI + verb + '</button></div></div></div>';
+    (onBreak() ? '<p class="cap">' + L('слушать после перерыва', 'listen after the break') + '</p></div></div></div>'   // BREAK-COLLAPSE.md: no Play during a break
+    : '<p class="cap">' + (tot ? fmtDur(tot) + L(' на диалоге', ' on this dialogue') : ruTitle(d)) + '</p>' +
+    '<button class="btn" id="go">' + PLAYI + verb + '</button></div></div></div>');
 }
 register('home', app => {
   if(dayDone()){                                   // DAY-DONE-SCREEN.md: day finished → rest view; back to normal at local midnight
@@ -68,7 +69,8 @@ register('home', app => {
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>';
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
   app.querySelector('#how').onclick = () => go('onboarding');
-  app.querySelector('#go').onclick = () => go('dialog', { i: cur, autoplay: true });     // the button starts the sound right away
+  const gob = app.querySelector('#go'); if(gob) gob.onclick = () => go('dialog', { i: cur, autoplay: true });
+  else app.querySelector('.ccard').onclick = () => go('break');     // the button starts the sound right away
   bindThread(app);
   const live = () => {
     const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);

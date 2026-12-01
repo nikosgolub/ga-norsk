@@ -6,7 +6,7 @@ import { go, onShow, rerender } from './core/router.js?v=9f3cc52635';
 import { mountMini } from './features/miniplayer.js?v=9f3cc52635';
 import { mountShell } from './core/shell.js?v=9f3cc52635';
 import { watchTypo } from './core/typo.js?v=9f3cc52635';
-import { initBlocks } from './screens/blocks.js?v=9f3cc52635';
+import { initBlocks, mountBreakBar } from './screens/blocks.js?v=9f3cc52635';
 import './screens/stats.js?v=9f3cc52635';
 import './screens/home.js?v=9f3cc52635';
 import './screens/dialog.js?v=9f3cc52635';
@@ -15,7 +15,7 @@ import './screens/onboarding.js?v=9f3cc52635';
 import './screens/chips.js?v=9f3cc52635';
 import { state } from './core/store.js?v=9f3cc52635';
 
-onShow((name, app) => { mountShell(name); return mountMini(name, app); });
+onShow((name, app) => { mountShell(name); const a = mountMini(name, app), b = mountBreakBar(name); return () => { if(a) a(); if(b) b(); }; });
 watchTypo(document.getElementById('app'));
 tgInit();
 applyTheme(); watchTheme();
