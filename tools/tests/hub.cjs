@@ -22,19 +22,19 @@ run('hub', async ({ ok, page }) => {
     ok(T + ': last used Слушать → Следить recommended, others chevron (' + U.tasks.join(' ') + ')', U.tasks.join(' ') === 'listen:chev follow:next+rec speak:chev exam:chev words:chev chips:chev' && U.h44);
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/hub-' + scheme + '.png', fullPage: true });
     await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(600);
-    const S = await p.evaluate(() => ({ seg3: !!document.querySelector('.seg3'), info: document.querySelector('#binfo').textContent, sw: [...document.querySelectorAll('.seg-s button')].map(b => b.textContent).join('|'), done: !document.querySelector('#done'), plate: !!document.querySelector('#mnext, #chips') }));
-    ok(T + ': Говорить opened from the hub: no top switch, info «Говорить · Блок 1 из 6», «Вместе | После диктора | По ролям», no «Готово» at all', !S.seg3 && N(S.info) === 'Говорить · Блок 1 из 6' && N(S.sw) === 'Вместе|После диктора|По ролям' && S.done && !S.plate);
+    const S = await p.evaluate(() => ({ seg3: !!document.querySelector('.seg3'), info: document.querySelector('#binfo').textContent, sw: !!document.querySelector('.seg-s, .roles, #trk'), done: !document.querySelector('#done'), plate: !!document.querySelector('#mnext, #chips') }));
+    ok(T + ': Говорить opened from the hub: no top switch, info «Говорить · Блок 1 из 6», no speaking modes / progress bar (SPEAK-SPEC), no «Готово» at all', !S.seg3 && N(S.info) === 'Говорить · Блок 1 из 6' && !S.sw && S.done && !S.plate);
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.waitForTimeout(300);
     const A = await p.evaluate(() => ({ rec: document.querySelector('.hb-task.rec').dataset.task, st: JSON.parse(localStorage.getItem('ga2_state')).path['01nor'] }));
     ok(T + ': after Говорить → Слушать recommended (cycle), last saved, dialog not done', A.rec === 'listen' && A.st.last === 'speak' && A.st.stage !== 'done');
     await p.click('#bk'); await p.waitForSelector('.ccard'); await p.waitForTimeout(300);
     ok(T + ': Home card follows: «Диалог 1 · Говорить»', /^Диалог 1 · Говорить/.test(N(await p.evaluate(() => document.querySelector('.ccard .lab').textContent))));
     if(scheme === 'dark' && w === 393){                 // mini-player → the task it plays; Path row → hub
-      await p.click('.ccard .ct'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl');
+      await p.click('.ccard .ct'); await p.waitForSelector('.hub'); await p.click('[data-task="follow"]'); await p.waitForSelector('#kh .kl');
       await p.evaluate(() => { const a = document.querySelector('#play'); if(a.getAttribute('aria-label') === 'Играть') a.click(); }); await p.waitForTimeout(500);
       await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForSelector('.mini');
       await p.click('.mini-t'); await p.waitForSelector('.dlg'); await p.waitForTimeout(300);
-      ok('mini-player opens the task it plays (Говорить)', await p.evaluate(() => !!document.querySelector('.seg-s')));
+      ok('mini-player opens the task it plays (Следить)', await p.evaluate(() => !!document.querySelector('.m-follow:not(.m-speak)')));
       await p.click('#bk'); await p.waitForSelector('.tab[data-tab="path"]'); await p.click('.tab[data-tab="path"]'); await p.waitForSelector('.ti[data-i="1"]'); await p.click('.ti[data-i="1"]');
       await p.waitForSelector('.hub'); ok('Path row opens the hub; a fresh dialog recommends Слушать', await p.evaluate(() => document.querySelector('.hb-task.rec').dataset.task === 'listen'));
       await p.click('[data-task="listen"]'); await p.waitForSelector('.m-listen'); await p.waitForTimeout(400);

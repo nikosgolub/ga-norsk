@@ -1,7 +1,7 @@
 // Учёт активного времени по событиям <audio>, а не по тикам JS: в фоне (экран заблокирован) таймеры
 // и timeupdate замирают или идут реже, а play/pause/waiting приходят вовремя. Считаем реальное время Play.
 // Цикл (audio.loop) события паузы не даёт — время идёт. Кольцо дня = сумма по этапам (решение владельца 28.11).
-import { addTime } from './path.js?v=d205744c25';
+import { addTime } from './path.js?v=e5008169d8';
 
 export function trackAudio(audio, id, getKind){
   let t0 = null, rest = 0, timer = null;
@@ -11,7 +11,7 @@ export function trackAudio(audio, id, getKind){
     const t = now();
     rest += (t - t0) / 1000; t0 = t;
     const whole = Math.floor(rest);
-    if(whole > 0){ rest -= whole; addTime(id, getKind(), whole); }
+    if(whole > 0){ rest -= whole; const k = getKind(); if(k) addTime(id, k, whole); }   // kind null = not counted (Говорить: its own session timer, SPEAK-SPEC)
   }
   const begin = () => { if(t0 === null) t0 = now(); if(!timer) timer = setInterval(flush, 15000); };
   const stop = () => { flush(); t0 = null; if(timer){ clearInterval(timer); timer = null; } };
@@ -20,6 +20,6 @@ export function trackAudio(audio, id, getKind){
   on('pause', stop); on('ended', stop); on('waiting', stop); on('stalled', stop); on('error', stop);
   document.addEventListener('visibilitychange', flush);
   if(!audio.paused && !audio.ended && audio.readyState > 2) begin();
-  const pending = () => rest + (t0 === null ? 0 : (now() - t0) / 1000);   // ещё не записанные секунды (для «живых» счётчиков)
+  const pending = () => (getKind() ? rest + (t0 === null ? 0 : (now() - t0) / 1000) : 0);   // ещё не записанные секунды (для «живых» счётчиков)
   return { flush, stop, pending, dispose(){ stop(); document.removeEventListener('visibilitychange', flush); } };
 }

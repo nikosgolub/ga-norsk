@@ -1,14 +1,14 @@
 // Dialog hub (design-review/2026-12-01-hub/SPEC.md §1, EXAM-SPEC §0–1 — owner 1.12 option Б): cover, exam status line (no «k из 3», no bar, no per-dialog
 // time), three practice tasks without a done state, two optional ones. Any task opens in any order; the one after the task used last is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=d205744c25';
-import { cover } from '../data/covers.js?v=d205744c25';
-import { register, go, back } from '../core/router.js?v=d205744c25';
-import { L } from '../core/i18n.js?v=d205744c25';
-import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=d205744c25';
-import { replN } from './exam.js?v=d205744c25';
-import * as cards from '../features/cards.js?v=d205744c25';
-import { buzz } from '../core/tg.js?v=d205744c25';
-import { nbTitle, ruTitle } from './path.js?v=d205744c25';
+import { DIALOGS } from '../data/dialogs.js?v=e5008169d8';
+import { cover } from '../data/covers.js?v=e5008169d8';
+import { register, go, back } from '../core/router.js?v=e5008169d8';
+import { L } from '../core/i18n.js?v=e5008169d8';
+import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=e5008169d8';
+import { replN } from './exam.js?v=e5008169d8';
+import * as cards from '../features/cards.js?v=e5008169d8';
+import { buzz } from '../core/tg.js?v=e5008169d8';
+import { nbTitle, ruTitle } from './path.js?v=e5008169d8';
 
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {
@@ -23,7 +23,7 @@ const BACK = '<svg width="24" height="24" ' + SV + '><path d="m15 18-6-6 6-6"/><
 const CHK = '<span class="hb-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 const CHEV = '<span class="hb-chev" aria-hidden="true"><svg width="20" height="20" ' + SV + '><path d="m9 6 6 6-6 6"/></svg></span>';
 export const TASK_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'] };
-const HINT = { listen: ['Пока губы сами не начнут повторять', 'Until your lips repeat it by themselves'], follow: ['Читай текст, слыша каждое слово', 'Read the text, hearing every word'], speak: ['Повторяй вслух за диктором', 'Repeat aloud after the speaker'] };
+const HINT = { listen: ['Пока губы сами не начнут повторять', 'Until your lips repeat it by themselves'], follow: ['Читай текст, слыша каждое слово', 'Read the text, hearing every word'], speak: ['Говори вслух сам. Нажми строку, чтобы услышать, как звучит', 'Speak aloud on your own. Tap a line to hear how it sounds'] };
 
 const newWords = n => { const k = n % 10, h = n % 100; return n + (h >= 11 && h <= 14 ? ' новых слов' : k === 1 ? ' новое слово' : k >= 2 && k <= 4 ? ' новых слова' : ' новых слов'); };
 

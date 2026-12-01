@@ -1,20 +1,21 @@
 // Аудио-синглтон: звук живёт вне экрана — «Назад» его не гасит, на главной и в карточках остаётся мини-плеер.
 // Остановка — только по паузе или при смене диалога (ревью 28.11, правка 2).
-import { DIALOGS } from '../data/dialogs.js?v=d205744c25';
-import { cover } from '../data/covers.js?v=d205744c25';
-import { L } from './i18n.js?v=d205744c25';
-import { state } from './store.js?v=d205744c25';
-import { trackAudio } from './clock.js?v=d205744c25';
-import { daySec } from './path.js?v=d205744c25';
-import { remaining, blk, ensureBlocks, isLongAfter, BLOCKS_PER_DAY } from './blocks.js?v=d205744c25';
-import { update } from './store.js?v=d205744c25';
-import { setMediaSession } from '../features/mediasession.js?v=d205744c25';
+import { DIALOGS } from '../data/dialogs.js?v=e5008169d8';
+import { cover } from '../data/covers.js?v=e5008169d8';
+import { L } from './i18n.js?v=e5008169d8';
+import { state } from './store.js?v=e5008169d8';
+import { trackAudio } from './clock.js?v=e5008169d8';
+import { daySec } from './path.js?v=e5008169d8';
+import { remaining, blk, ensureBlocks, isLongAfter, BLOCKS_PER_DAY } from './blocks.js?v=e5008169d8';
+import { update } from './store.js?v=e5008169d8';
+import { setMediaSession } from '../features/mediasession.js?v=e5008169d8';
 
 let P = null;
 const subs = new Set();
 const notify = () => subs.forEach(f => { try{ f(); }catch(e){} });
 export const subscribe = f => { subs.add(f); return () => subs.delete(f); };
 export const current = () => P;
+window.__gaAudio = () => (P ? P.audio : null);   // test hook (tools/tests)
 export const playing = () => !!P && !P.audio.paused;
 
 export function load(i, mode){
@@ -26,7 +27,7 @@ export function load(i, mode){
   audio.loop = true;                       // по методу цикл всегда включён («волна за волной»)
   audio.playbackRate = state.rate || 1;
   P = { i, id: d.id, audio, mode: mode || 'listen' };
-  P.clock = trackAudio(audio, d.id, () => (P && P.mode === 'listen' ? 'l' : P && P.mode === 'speak' ? 's' : 'f'));
+  P.clock = trackAudio(audio, d.id, () => (P && P.mode === 'listen' ? 'l' : P && P.mode === 'speak' ? null : 'f'));   // Говорить: the reference line is not counted, the session button is (SPEAK-SPEC §4)
   P.off = setMediaSession(audio, { title: d.title, artist: 'Gå! · ' + L('Диалог ', 'Dialogue ') + (i + 1), cover: cover(d.id) });
   ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'error'].forEach(e => audio.addEventListener(e, notify));
   audio.addEventListener('timeupdate', blockTick);
@@ -46,10 +47,12 @@ export const liveDaySec = () => daySec() + pending();
 
 // Block end is detected from the audio clock (not from a JS timer) so it works with the screen locked: fade 3 s, pause, mark pendingEnd.
 function blockTick(){
-  if(!P || P.audio.paused || blk().done >= BLOCKS_PER_DAY) return;
+  if(!P || P.audio.paused || P.mode === 'speak' || blk().done >= BLOCKS_PER_DAY) return;
   const rem = remaining(P.clock.pending());
   if(rem > 0){ if(rem <= 3) P.audio.volume = Math.max(0, rem / 3); return; }
   if(blk().pendingEnd) return;
   P.clock.flush(); P.audio.pause(); P.audio.volume = 1;
-  update(s => { const b = ensureBlocks(s); b.done += 1; b.cur = 0; b.pendingEnd = true; b.breakLong = isLongAfter(b.done); });
+  endBlock();
 }
+// the study block is over: the break screen follows (screens/blocks.js); also called by the «Говорить» session timer
+export function endBlock(){ update(s => { const b = ensureBlocks(s); b.done += 1; b.cur = 0; b.pendingEnd = true; b.breakLong = isLongAfter(b.done); }); }

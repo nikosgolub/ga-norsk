@@ -720,3 +720,22 @@ button.wem-c{cursor:pointer}
 .theme-light .emp-tabs span{opacity:.6}
 .emp-tabs button.on span{filter:none;opacity:1;background:var(--hub-tile)}
 .wem-row:has(#wem-rm){cursor:pointer}
+/* «Говорить» (SPEAK-SPEC 1.12): silent text, every line readable; a tapped line sounds once, its words fill; quiet mark on the last played line */
+#kh.spv .kl{margin-bottom:28px;padding:6px 0}
+#kh.spv .kl-no,#kh.spv .kl.on .kl-no{color:var(--ink)}
+#kh.spv .kl.on .kw{color:var(--ink-2)}
+#kh.spv .kl.on .kw.done{color:var(--ink)}
+#kh.spv .kl-tr{display:none}
+#kh.spv.tr-on .kl-tr{display:block;font-size:16px;line-height:22px;margin-top:6px;color:var(--ink-2)}
+#kh.spv .kl.played .kl-no{position:relative}
+#kh.spv .kl.played .kl-no::before{content:"";position:absolute;left:-12px;top:4px;bottom:4px;width:3px;border-radius:2px;background:var(--accent)}   /* 3 px accent tick at the left edge, outside the text column */
+#kh.spv .kl.nosnd{cursor:default}
+.sp-hint{margin:4px 0 20px}
+.sp-mid{display:flex;align-items:center}
+.sp-st{font-size:15px;line-height:20px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sp-st b{color:var(--ink);font-weight:700}
+.m-speak .mastered{display:none}   /* no full-width band on «Говорить»: there is no player behind the text */
+.m-speak .sheet-in{padding-bottom:calc(var(--dock-h,176px) + 24px + env(safe-area-inset-bottom))}   /* the last line scrolls clear of the dock */
+.m-speak .dock{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}   /* solid: text must not show through */
+#kh.spv .kl-no{text-wrap:pretty}
+:root:not(.theme-light) .m-speak.dlg > .dock{background:rgb(62,62,74)}   /* dark: same colour as the glass dock, fully opaque */

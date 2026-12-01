@@ -1,27 +1,30 @@
 // Task screen of a dialog (design-review/2026-12-01-hub/SPEC.md §2), opened from the hub: «Слушать» (cover, no text), «Следить» (karaoke),
-// «Говорить» (karaoke, translation off; «После диктора» pauses after each line for the person to repeat). No mode switch: the hub picks the task;
+// «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=d205744c25';
-import { cover } from '../data/covers.js?v=d205744c25';
-import { register, back, go } from '../core/router.js?v=d205744c25';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=d205744c25';
-import { state, update } from '../core/store.js?v=d205744c25';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=d205744c25';
-import * as P from '../core/player.js?v=d205744c25';
-import { karaoke } from '../features/karaoke.js?v=d205744c25';
-import { buzz, swipes } from '../core/tg.js?v=d205744c25';
-import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=d205744c25';
-import { toast } from '../features/toast.js?v=d205744c25';
-import { BUILD } from '../core/build.js?v=d205744c25';
-import { nbTitle, ruTitle } from './path.js?v=d205744c25';
-import { TASK_LABEL } from './hub.js?v=d205744c25';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=d205744c25';
-import { ringSVG, setRing } from '../core/ring.js?v=d205744c25';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=d205744c25';
+import { DIALOGS } from '../data/dialogs.js?v=e5008169d8';
+import { cover } from '../data/covers.js?v=e5008169d8';
+import { register, back, go } from '../core/router.js?v=e5008169d8';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=e5008169d8';
+import { state, update } from '../core/store.js?v=e5008169d8';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=e5008169d8';
+import * as P from '../core/player.js?v=e5008169d8';
+import { endBlock } from '../core/player.js?v=e5008169d8';
+import { karaoke } from '../features/karaoke.js?v=e5008169d8';
+import { speakView } from '../features/speakview.js?v=e5008169d8';
+import { buzz, swipes } from '../core/tg.js?v=e5008169d8';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=e5008169d8';
+import { toast } from '../features/toast.js?v=e5008169d8';
+import { BUILD } from '../core/build.js?v=e5008169d8';
+import { nbTitle, ruTitle } from './path.js?v=e5008169d8';
+import { TASK_LABEL } from './hub.js?v=e5008169d8';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=e5008169d8';
+import { ringSVG, setRing } from '../core/ring.js?v=e5008169d8';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=e5008169d8';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+const MIC = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const PAUSE = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
 const SW = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const ICON = {
@@ -32,7 +35,8 @@ register('dialog', (app, { i, task, autoplay }) => {
   const d = DIALOGS[i];
   const mode = ['listen', 'follow', 'speak'].includes(task) ? task : recTask(d.id);
   setLast(d.id, mode);                                             // the hub recommends the task after this one; Home shows it
-  let counted = false, showTr = false, timing = null, offline = false, kar = null, disposed = false, resume = false;
+  let counted = false, showTr = false, timing = null, offline = false, kar = null, sv = null, disposed = false, resume = false;
+  const speak = mode === 'speak';
   const player = P.load(i, mode);
   const audio = player.audio;
   swipes(false);
@@ -49,10 +53,11 @@ register('dialog', (app, { i, task, autoplay }) => {
   let animate = true;
   function draw(){
     if(kar){ kar.dispose(); kar = null; }
+    if(sv){ sv.dispose(); sv = null; }
     const total = dlgTotal(d.id);
     const txt = mode !== 'listen';                                 // Следить and Говорить share the text view
     app.innerHTML =
-      '<div class="dlg m-' + mode + (mode === 'speak' ? ' m-follow' : '') + (txt && focusOn() ? ' fxm' : '') + (animate ? '' : ' still') + '">' +
+      '<div class="dlg m-' + mode + (mode === 'speak' ? ' m-follow' : '') + (mode === 'follow' && focusOn() ? ' fxm' : '') + (animate ? '' : ' still') + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
         '<div class="dlg-top v3"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
           '<div class="dinfo"><p class="dinfo-l" id="binfo"></p><span class="top-slot" id="tring"></span></div>' +
@@ -60,29 +65,35 @@ register('dialog', (app, { i, task, autoplay }) => {
         (mode === 'listen' ? listenBody(total) : followBody()) +
         '<div class="dock glass" id="dock">' +
           '<button class="pill-rate" id="rate" aria-label="' + L('Скорость', 'Speed') + '">' + ((state.rate || 1) === 1 ? '1×' : '0.75×') + '</button>' +
-          '<div class="dmid"><div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div><div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div></div>' +
-          '<button class="play" id="play" aria-label="' + L('Играть', 'Play') + '">' + (audio.paused ? PLAY : PAUSE) + '</button>' +
+          (speak ? '<div class="dmid sp-mid"><p class="sp-st" id="spst"></p></div><button class="play sp-go" id="play"></button>'   // SPEAK-SPEC §4: session timer only, never audio
+            : '<div class="dmid"><div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div><div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div></div>' +
+              '<button class="play" id="play" aria-label="' + L('Играть', 'Play') + '">' + (audio.paused ? PLAY : PAUSE) + '</button>') +
         '</div></div>';
     const dock = app.querySelector('#dock'); app.querySelector('.dlg').style.setProperty('--dock-h', (dock.offsetHeight + parseFloat(getComputedStyle(dock).bottom || 0)) + 'px');   // card height + gap under it
     bind();
-    if(txt){
+    if(speak){
+      sv = speakView({ audio, host: app.querySelector('#kh'), lines: lines(), timing });
+      app.querySelector('#kh').classList.toggle('tr-on', showTr);
+      const sc = app.querySelector('#sc'), sh = app.querySelector('.sheet');
+      if(sc && sh){ const hl = () => sh.classList.toggle('scrolled', sc.scrollTop > 2); sc.addEventListener('scroll', hl, { passive: true }); hl(); }
+      swipes(false);
+    } else if(txt){
       kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing, focus: focusOn(),
         onSeek: t => { audio.currentTime = t; },
         onWord: (w, k, el) => {
           if(/^\d+$/.test(w.replace(/\W/g, ''))) return;
-          const holdTurn = !!(turn && turn.run !== null); if(holdTurn) freezeTurn();   // a word card freezes «твоя очередь» (AD edit 4)
           resume = !audio.paused; if(resume) audio.pause();                  // the word sheet pauses the audio while open
           if(kar) kar.stopScroll();
           const line = el && el.closest('.kl'); if(el) el.classList.add('sel'); if(line) line.classList.add('peek');   // WORD-SELECT.md (B): word highlighted, its line sharp while the sheet is open
-          openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(el) el.classList.remove('sel'); if(line) line.classList.remove('peek'); if(resume && !disposed) audio.play().catch(() => {}); resume = false; if(holdTurn) thawTurn(); }, line, { id: d.id, line: k });
+          openWordCard(w, d.lines[k].no.replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, ''), () => { if(el) el.classList.remove('sel'); if(line) line.classList.remove('peek'); if(resume && !disposed) audio.play().catch(() => {}); resume = false; }, line, { id: d.id, line: k });
         } });
       app.querySelector('#kh').classList.toggle('tr-on', showTr);
-      markRoles();
       const sc = app.querySelector('#sc'), sh = app.querySelector('.sheet');   // hairline at the top of the text once it is scrolled (AD hub step 2)
       if(sc && sh){ const hl = () => sh.classList.toggle('scrolled', sc.scrollTop > 2); sc.addEventListener('scroll', hl, { passive: true }); hl(); }
       swipes(false);
     }
-    tick(); animate = false;
+    if(speak) sync(); else tick();   // speak: the dock button label/icon come from the session state
+    animate = false;
   }
 
   function listenBody(total){                                     // SPEC: square cover, title + translation; the method hint only until 30 min on this dialog
@@ -95,13 +106,11 @@ register('dialog', (app, { i, task, autoplay }) => {
   function followBody(){
     const st = dlgState(d.id);
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
-    const hint = '';                                           // the «tap a word / a line» tip is gone (owner 30.11)
+    const hint = speak && (st.sec.s || 0) < 600 ? '<p class="hint1 sp-hint">' + L('Говори сам, вслух. Диктор — только по нажатию на строку.', 'Speak on your own, aloud. The speaker plays only when you tap a line.') + '</p>' : '';   // SPEAK-SPEC §6: first ~10 min
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
-      (mode === 'speak' ? '<div class="seg seg-s" role="radiogroup" aria-label="' + L('Как говорить', 'How to speak') + '"><button role="radio" data-s="along" aria-checked="' + (speakMode() === 'along') + '">' + L('Вместе', 'Together') + '</button><button role="radio" data-s="after" aria-checked="' + (speakMode() === 'after') + '">' + L('После диктора', 'After the speaker') + '</button><button role="radio" data-s="roles" aria-checked="' + (speakMode() === 'roles') + '">' + L('По ролям', 'Roles') + '</button></div>' +
-        (speakMode() === 'roles' ? '<div class="roles" role="radiogroup" aria-label="' + L('Ты говоришь за', 'You speak for') + '"><span class="roles-l">' + L('Ты говоришь за:', 'You speak for:') + '</span>' + SPK.map((n, x) => '<button class="role s' + Math.min(x + 1, 3) + '" role="radio" data-r="' + esc(n) + '" aria-checked="' + (n === role()) + '"><i class="role-dot" aria-hidden="true"></i>' + esc(n) + '</button>').join('') + '</div>' : '') : '') +   // AD edit 3: in the body, so the header is identical in all three modes
       '<div class="sh-row"><p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' +
-        '<div class="sh-act"><button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button><button class="more-btn" id="more" aria-label="' + L('Ещё', 'More') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>' +
-      (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
+        '<div class="sh-act"><button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button>' + (speak ? '' : '<button class="more-btn" id="more" aria-label="' + L('Ещё', 'More') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>') + '</div></div>' +
+      hint + (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') +
       '<div id="kh"></div>' +
       '<div class="mastered" aria-hidden="true"></div>' +   // the full-width band under the lines stays (it runs behind the player); its plate moved to the hub
       '</div></div>';
@@ -110,35 +119,22 @@ register('dialog', (app, { i, task, autoplay }) => {
   function bind(){
     const q = s => app.querySelector(s);
     q('#bk').onclick = back;
-    app.querySelectorAll('.roles .role').forEach(b => { b.onclick = () => {
-      if(b.dataset.r === role()) return;
-      update(s => { (s.speakRole || (s.speakRole = {}))[d.id] = b.dataset.r; }); endTurn(!!turn); buzz('select');   // switching role during a turn plays on
-      app.querySelectorAll('.roles .role').forEach(x => x.setAttribute('aria-checked', x.dataset.r === role())); markRoles();
-    }; });
-    app.querySelectorAll('.seg-s button').forEach(b => { b.onclick = () => {
-      if(b.dataset.s === speakMode()) return;
-      const was = speakMode();
-      update(s => { s.speakMode = b.dataset.s; }); endTurn(false); buzz('tap');
-      if(was === 'roles' || speakMode() === 'roles'){ draw(); return; }      // the role row appears / disappears
-      app.querySelectorAll('.seg-s button').forEach(x => x.setAttribute('aria-checked', x.dataset.s === speakMode()));
-    }; });
     const mb = q('#more'); if(mb) mb.onclick = () => {
       const sh = openSheet('<div class="set-row"><span><b>' + L('Фокус на строке', 'Focus on the line') + '</b><small>' + L('Звучащая строка чёткая, остальные размыты', 'The spoken line is sharp, the rest is blurred') + '</small></span><button class="sw" id="sw-focus" role="switch" aria-checked="' + focusOn() + '"><i></i></button></div>');
       sh.querySelector('#sw-focus').onclick = () => { update(s => { s.focusLines = !focusOn(); }); closeSheet(); draw(); };
-      if(turn && turn.run !== null){ freezeTurn(); onSheetClose(() => thawTurn()); }   // the «…» menu freezes the turn too
     };
     // «Перевод» only flips a class: no re-render of the lines (rebuilding 20 blurred lines froze iPhones)
     const trb = q('#tr'); if(trb) trb.onclick = () => { showTr = !showTr; trb.classList.toggle('on', showTr); trb.setAttribute('aria-pressed', showTr); const kh = app.querySelector('#kh'); if(kh) kh.classList.toggle('tr-on', showTr); };
-    q('#play').onclick = () => { if(turn){ turn.run === null ? thawTurn() : freezeTurn(); return; } P.toggle(); };   // during «твоя очередь» Play/Pause freezes the countdown (AD edit 1)
+    q('#play').onclick = () => { if(speak){ sessOn === null ? sessStart() : sessStop(); buzz('tap'); return; } P.toggle(); };
     q('#rate').onclick = () => { update(s => { s.rate = (s.rate || 1) === 1 ? 0.75 : 1; }); audio.playbackRate = state.rate; q('#rate').textContent = state.rate === 1 ? '1×' : '0.75×'; };
-    q('#trk').onclick = e => { if(!audio.duration) return; const r = q('#trk').getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
+    if(q('#trk')) q('#trk').onclick = e => { if(!audio.duration) return; const r = q('#trk').getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
   }
 
   // header block timer (R10 §14b): 20 px pie of the remaining time + m:ss countdown, no container
   function ringTick(){
     const el = app.querySelector('#tring'); if(!el) return;
     if(dayDone()){ el.hidden = true; return; }                  // no block countdown after the day goal
-    const left = Math.max(0, Math.ceil(remaining(P.pending()))), fr = left / blockLen();
+    const left = Math.max(0, Math.ceil(remaining(P.pending() + sessPending()))), fr = left / blockLen();
     const t = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
     if(!el.firstChild) el.innerHTML = ringSVG(24, 4, fr) + '<b></b>';
     setRing(el.firstChild, fr);
@@ -150,9 +146,10 @@ register('dialog', (app, { i, task, autoplay }) => {
     const c = app.querySelector('#cur'), rem = app.querySelector('#rem');
     if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration) rem.textContent = '−' + mmss(audio.duration - audio.currentTime); }
     const bi = app.querySelector('#binfo'); if(bi){ const h = '<b>' + L(...TASK_LABEL[mode]) + '</b> · <span>' + blockLabel(number()) + '</span>'; if(bi.innerHTML !== h) bi.innerHTML = h; }
+    if(speak) sessTick();
     ringTick();
   }
-  const sync = () => { const p = app.querySelector('#play'), on = !audio.paused || !!(turn && turn.run !== null); if(p){ p.innerHTML = on ? PAUSE : PLAY; p.setAttribute('aria-label', on ? L('Пауза', 'Pause') : L('Играть', 'Play')); } tick(); };   // the turn counts as «playing»
+  const sync = () => { const p = app.querySelector('#play'), on = speak ? sessOn !== null : !audio.paused; if(p){ p.innerHTML = on ? PAUSE : speak ? MIC : PLAY; p.classList.toggle('on', on); p.setAttribute('aria-label', on ? L('Пауза', 'Pause') : speak ? L('Я говорю', 'I am speaking') : L('Играть', 'Play')); } tick(); };
   const off = P.subscribe(sync);
   const iv = setInterval(() => {
     tick();
@@ -185,61 +182,32 @@ register('dialog', (app, { i, task, autoplay }) => {
   bRaf = requestAnimationFrame(barFrame);
   audio.addEventListener('error', () => toast(L('Звук не загрузился. Проверь сеть.', 'Audio failed to load. Check your connection.')), { once: true });
 
-  // «Говорить · После диктора»: after each line the audio pauses for the line's duration (1.5–8 s) — «Повтори вслух»
-  // with a draining 28 ring; at 0 (or on a tap / Play) the next line starts. The wait counts as active «Говорить» time.
-  const speakMode = () => state.speakMode === 'after' || state.speakMode === 'roles' ? state.speakMode : 'along';
-  // «По ролям» (hub SPEC §2): the person speaks for one role; the other speaker's lines play on (sharp, 55 % ink), a turn follows each own line
-  const who = k => { for(let x = k; x >= 0; x--){ const m = /^([^:]{1,24}):/.exec(d.lines[x].no); if(m) return m[1]; } return ''; };   // a line without a name continues the last named speaker
-  const SPK = d.lines.map((_, k) => who(k)).filter((n, k, a) => n && a.indexOf(n) === k);
-  const role = () => { const r = state.speakRole && state.speakRole[d.id]; return SPK.includes(r) ? r : SPK[0]; };   // default: the first speaker
-  const rolesOn = () => mode === 'speak' && speakMode() === 'roles' && SPK.length > 1;
-  function markRoles(){
-    const kh = app.querySelector('#kh'); if(!kh) return;
-    kh.classList.toggle('roles-on', rolesOn());
-    kh.querySelectorAll('.kl[data-k]').forEach(el => el.classList.toggle('oth', rolesOn() && who(+el.dataset.k) !== role()));
+  // «Говорить» session (SPEAK-SPEC §4): wall-clock time while «Я говорю» is on counts as «Проговаривание» for the day ring and the block;
+  // the tapped reference line is part of practice and does not pause it. Leaving the app (hidden) stops it, so it never runs on by itself.
+  let sessOn = null, sessCarry = 0, sessShown = 0, sessFl = 0;
+  const sessPending = () => (sessOn === null ? 0 : sessCarry + (performance.now() - sessOn) / 1000);
+  function sessFlush(){
+    if(sessOn === null) return;
+    const now = performance.now(); sessCarry += (now - sessOn) / 1000; sessShown += (now - sessOn) / 1000; sessOn = now;
+    const whole = Math.floor(sessCarry); if(whole > 0){ sessCarry -= whole; addTime(d.id, 's', whole); }
   }
-  let turn = null, pausedFor = -1, sRaf = 0, carry = 0, replayK = -1, selfSeek = false;   // replayK: «Ещё раз» — only that line may open the next turn
-  const lineSpan = k => { const w = timing && timing.l[k] && timing.l[k].w; return w && w.length ? [w[0][1], w[w.length - 1][2]] : null; };
-  const onSeeking = () => { pausedFor = -1; if(selfSeek) selfSeek = false; else replayK = -1; if(turn) endTurn(true); };   // a tap on another line cancels the turn and plays from there; a loop wrap re-arms
-  audio.addEventListener('seeking', onSeeking);
-  function speakFrame(){
-    if(disposed) return;
-    if(mode === 'speak' && (speakMode() === 'after' || rolesOn()) && kar && !turn && !audio.paused){
-      const t = audio.currentTime;                             // the line that just ended (the next one may already be «current» — lines start 0.12 s early)
-      for(let k = d.lines.length - 1; k >= 0; k--){ const sp = lineSpan(k); if(sp && t >= sp[1] - 0.04 && t < sp[1] + 0.8){ if(k !== pausedFor && (replayK < 0 || k === replayK) && (!rolesOn() || who(k) === role())) startTurn(k, sp); break; } }
+  function sessStart(){ if(sessOn !== null || disposed) return; sessOn = performance.now(); sync(); }
+  function sessStop(){ if(sessOn === null) return; sessFlush(); sessOn = null; sync(); }
+  function sessTick(){
+    if(sessOn !== null){
+      if(++sessFl >= 15){ sessFl = 0; sessFlush(); }
+      if(!dayDone() && remaining(sessPending()) <= 0){ sessStop(); if(sv) sv.stop(); endBlock(); return; }   // the block is over → break screen
     }
-    if(turn && turn.run !== null){
-      const left = turn.until - performance.now(), r = app.querySelector('#turn .rg');
-      if(r) setRing(r, left / turn.len);
-      if(left <= 0) endTurn(true);
-    }
-    sRaf = requestAnimationFrame(speakFrame);
+    const el = app.querySelector('#spst'); if(!el) return;
+    const t = sessShown + (sessOn === null ? 0 : (performance.now() - sessOn) / 1000);
+    const h = sessOn !== null ? L('Говоришь', 'Speaking') + ' · <b>' + mmss(t) + '</b>' : t >= 1 ? L('Пауза', 'Paused') + ' · <b>' + mmss(t) + '</b>' : L('Нажми, когда начнёшь говорить', 'Tap when you start speaking');
+    if(el.innerHTML !== h) el.innerHTML = h;
   }
-  function startTurn(k, sp){
-    pausedFor = k; replayK = -1; audio.pause();                             // no seek back to the line end: the pause lands within a frame of it
-    const len = Math.min(10, Math.max(2, (sp[1] - sp[0]) / (audio.playbackRate || 1) * 1.2)) * 1000;   // AD edit 4: ×1.2, 2–10 s, slower speed = more time
-    const now = performance.now();
-    turn = { k, len, run: now, until: now + len, left: len, acc: 0 };
-    const body = app.querySelector('#kh .kl[data-k="' + k + '"] .kl-body');
-    if(body) body.insertAdjacentHTML('beforeend', '<div class="turn" id="turn">' + ringSVG(28, 4, 1) + '<span class="turn-t">' + L('Повтори вслух', 'Say it aloud') + '</span>' +
-      '<button class="turn-again" id="again">' + L('↺\u00a0Ещё раз', '↺\u00a0Again') + '</button><button class="turn-go" id="tgo">' + L('Дальше\u00a0›', 'Next\u00a0›') + '</button></div>');
-    const tb = app.querySelector('#turn'); if(tb) tb.onclick = e => { e.stopPropagation(); buzz('tap'); endTurn(true); };   // a tap anywhere on the row (or «Дальше») skips the wait
-    const ag = app.querySelector('#again'); if(ag) ag.onclick = e => { e.stopPropagation(); buzz('tap'); const ln = turn.k; endTurn(false); const sp2 = lineSpan(ln); if(sp2){ replayK = ln; selfSeek = true; audio.currentTime = Math.max(0, sp2[0] - 0.05); audio.play().catch(() => {}); } };   // replay the line; the turn comes back at its end
-    sync();
-  }
-  function freezeTurn(){ if(!turn || turn.run === null) return; const now = performance.now(); turn.left = Math.max(0, turn.until - now); turn.acc += now - turn.run; turn.run = null; sync(); }
-  function thawTurn(){ if(!turn || turn.run !== null || disposed) return; const now = performance.now(); turn.run = now; turn.until = now + turn.left; sync(); }
-  function endTurn(play){
-    if(!turn) return;
-    if(turn.run !== null) turn.acc += Math.min(performance.now(), turn.until) - turn.run;
-    const sec = turn.acc / 1000 + carry, whole = Math.floor(sec);
-    carry = sec - whole; if(whole > 0) addTime(d.id, 's', whole);   // the wait counts as active «Говорить» time
-    turn = null; const tb = app.querySelector('#turn'); if(tb) tb.remove();
-    if(play && !disposed) audio.play().catch(() => {}); else sync();
-  }
-  sRaf = requestAnimationFrame(speakFrame);
+  const onHide = () => { if(document.hidden) sessStop(); };
+  document.addEventListener('visibilitychange', onHide);
+  if(speak && !audio.paused) audio.pause();                         // SPEAK-SPEC: silence on open, even if «Слушать» was still playing
 
   draw();
-  if(autoplay && audio.paused) audio.play().catch(() => {});
-  return () => { endTurn(false); cancelAnimationFrame(sRaf); audio.removeEventListener('seeking', onSeeking); disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
+  if(autoplay && !speak && audio.paused) audio.play().catch(() => {});
+  return () => { sessStop(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
 });

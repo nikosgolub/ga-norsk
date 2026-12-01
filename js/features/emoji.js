@@ -1,8 +1,8 @@
 // Own emoji per word «Свой значок» (design-review/2026-12-01-hub/EMOJI-SPEC.md, owner 1.12): only the person sets them; bound to the
 // dictionary form, so «våken» set once shows after every form in every dialogue and on its cards. state.emoji[key] = one grapheme;
 // state.emojiRecent = last used, most recent first (max 16). key = dictionary form without en/ei/et/å, lower-case; unknown word → its own form.
-import { state, update } from '../core/store.js?v=d205744c25';
-import { lookup, clean, base } from './lookup.js?v=d205744c25';
+import { state, update } from '../core/store.js?v=e5008169d8';
+import { lookup, clean, base } from './lookup.js?v=e5008169d8';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const emKey = n => base(String(n)).toLowerCase();
