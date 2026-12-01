@@ -362,3 +362,11 @@ h1,h2,.h1,.pg-t,.bscr-h,.lt,.stot,.dtx .num,.ob .h1,.sh2,.bs-t,.wcard-w{text-wra
 p,.bscr-p,.ob-p,.mut,.remind,.scmp,.sub,.tip,.cap,.empty-t{text-wrap:pretty}
 /* WORD-SELECT UPDATE 1.12 (A): scrim with a window over the tapped word's line (line stays sharp, full ink, chip in color) */
 .modal-bg.holed{--fe:28px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--ht) - var(--fe)),transparent var(--ht),transparent var(--hb),#000 calc(var(--hb) + var(--fe)));mask-image:linear-gradient(to bottom,#000 calc(var(--ht) - var(--fe)),transparent var(--ht),transparent var(--hb),#000 calc(var(--hb) + var(--fe)))}
+/* DAY-DONE-SCREEN.md: rest after the 3 h goal (Home view + «rest» screen) */
+.rest{padding:16px 0 32px}
+.rest .bscr-h{font-size:30px;line-height:34px}
+.rest-chip{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;margin-top:20px;border-radius:22px;background:var(--surface);font-size:15px;font-weight:600;color:var(--ink)}
+.rest-dot{width:20px;height:20px;border-radius:50%;background:#7D7AFF;flex:none}
+.bscr[data-k="rest"] .bscr-h{font-size:30px;line-height:34px}
+.theme-light .modal-bg.holed{--fe:12px}
+.modal.closing .modal-bg.holed{animation-duration:200ms}

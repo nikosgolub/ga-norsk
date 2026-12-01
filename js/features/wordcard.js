@@ -8,8 +8,9 @@ import { buzz } from '../core/tg.js?v=1ebfba5c2a';
 import { dismissToast } from './toast.js?v=1ebfba5c2a';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let root = null, onCloseCb = null, holeEl = null;
+let root = null, onCloseCb = null, holeEl = null, holeOff = null;
 export function closeSheet(){
+  if(holeOff){ holeOff(); holeOff = null; }
   if(root){ const r = root; root = null; r.classList.add('closing'); setTimeout(() => r.remove(), 220); }
   const f = onCloseCb; onCloseCb = null; if(f) f();
 }
@@ -19,16 +20,23 @@ export function openSheet(html){
   root = document.createElement('div');
   root.className = 'modal';
   root.innerHTML = '<div class="modal-bg"></div><div class="modal-sheet" role="dialog" aria-modal="true"><i class="grip2"></i>' + html + '</div>';
-  const hole = holeEl; holeEl = null;
-  if(hole){   // WORD-SELECT.md UPDATE 1.12 (A): the dim layer leaves the tapped word's line undimmed — a window cut out of the scrim over that line
-    const r = hole.getBoundingClientRect(), bg = root.querySelector('.modal-bg');
-    bg.classList.add('holed'); bg.style.setProperty('--ht', (r.top - 12) + 'px'); bg.style.setProperty('--hb', (r.bottom + 12) + 'px');   // full-width band with soft edges (mask), no card look
-  }
   root.querySelector('.modal-bg').onclick = closeSheet;
+  const hole = holeEl; holeEl = null;
+  if(hole){   // WORD-SELECT.md UPDATE 1.12 (A) + AD review 1.12: the dim layer leaves a soft-edged full-width band over the tapped line (no card look)
+    const bg = root.querySelector('.modal-bg'), sc = hole.closest('#sc') || document.scrollingElement;
+    const place = () => { const r = hole.getBoundingClientRect(); bg.style.setProperty('--ht', (r.top - 8) + 'px'); bg.style.setProperty('--hb', (r.bottom + 8) + 'px'); };
+    bg.classList.add('holed'); place();
+    sc.addEventListener('scroll', place, { passive: true }); holeOff = () => sc.removeEventListener('scroll', place);
+    hole._lift = () => {   // tapped line low on the screen: scroll it so the band ends 24 px above the sheet (no scroll back on close)
+      const top = innerHeight - root.querySelector('.modal-sheet').offsetHeight, bot = hole.getBoundingClientRect().bottom + 8;
+      if(bot > top - 16) sc.scrollBy({ top: bot - (top - 24), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+  }
   let y0 = null; const sh = root.querySelector('.modal-sheet');
   sh.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
   sh.addEventListener('touchmove', e => { if(y0 !== null && e.touches[0].clientY - y0 > 60){ y0 = null; closeSheet(); } }, { passive: true });
   document.body.appendChild(root);
+  if(hole){ hole._lift(); delete hole._lift; }
   return sh;
 }
 

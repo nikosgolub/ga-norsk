@@ -12,6 +12,15 @@ run('wordsel', async ({ ok, page }) => {
     ok(scheme + ': scrim leaves the tapped line undimmed (UPDATE 1.12 A)', h.cover && h.mask);
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/wordsel-' + scheme + '.png' });
     await p.mouse.click(10, 60); await p.waitForTimeout(600);
+    // AD 1.12 edit 3: a line low on the screen is scrolled up so the band ends ≥ 16 px above the sheet
+    const k = await p.evaluate(() => { const ls = [...document.querySelectorAll('#kh .kl')].filter(l => { const r = l.getBoundingClientRect(); return r.top > innerHeight * .55 && r.bottom < innerHeight - 20; }); const l = ls.pop(); if(!l) return null; l.querySelector('.kw').click(); return l.dataset.k; });
+    if(k !== null){
+      await p.waitForSelector('.modal-sheet'); await p.waitForTimeout(1200);
+      const g = await p.evaluate(k => { const l = document.querySelector('#kh .kl[data-k="' + k + '"]').getBoundingClientRect(), sh = document.querySelector('.modal-sheet').getBoundingClientRect(), bg = document.querySelector('.modal-bg'); return { gap: sh.top - (l.bottom + 8), band: Math.abs(parseFloat(bg.style.getPropertyValue('--hb')) - (l.bottom + 8)) < 2 }; }, k);
+      ok(scheme + ': low line scrolled above the sheet, band follows (gap ' + Math.round(g.gap) + ')', g.gap >= 16 && g.band);
+      if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/wordsel-low-' + scheme + '.png' });
+      await p.mouse.click(10, 60); await p.waitForTimeout(600);
+    } else ok(scheme + ': found a low line to tap', false);
     const a = await p.evaluate(() => { const w = document.querySelector('#kh .kl[data-k="2"] .kw'); return { sel: w.classList.contains('sel'), peek: w.closest('.kl').classList.contains('peek') }; });
     ok(scheme + ': highlight removed when the sheet closes', !a.sel && !a.peek);
     await ctx.close();

@@ -121,5 +121,5 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
-  return { dispose(){ cancelAnimationFrame(raf); }, current: () => cur };
+  return { dispose(){ cancelAnimationFrame(raf); }, current: () => cur, stopScroll(){ cancelAnimationFrame(tween); } };   // stopScroll: word sheet lifts the tapped line itself
 }
