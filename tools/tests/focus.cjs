@@ -4,7 +4,7 @@ const { chromium } = require(process.env.PW || require('path').resolve(__dirname
 const st={v:1,imported:true,onboarded:true,knownWords:[],cards:{list:[],sets:[]},days:{},path:{'01nor':{stage:'follow',sec:{l:900,f:100,s:0},heard:[],rec:{}}}};
 for(const sc of ['light','dark'])for(const [w,h] of [[393,852],[375,667]]){const T=sc+' '+w;const ctx=await b.newContext({viewport:{width:w,height:h},colorScheme:sc,deviceScaleFactor:2});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
 await p.addInitScript(s=>{if(!localStorage.getItem('ga2_state'))localStorage.setItem('ga2_state',JSON.stringify(s))},st);
-await p.goto('http://localhost:8765/');await p.waitForSelector('#go');await p.click('#go');await p.waitForSelector('#kh .kl');await p.waitForTimeout(300);
+await p.goto('http://localhost:8765/');await p.waitForSelector('#go');await p.click('#go');await p.waitForSelector('.hub');await p.click('[data-task="follow"]');await p.waitForSelector('#kh .kl');await p.waitForTimeout(300);
 ok(T+': focus is ON by default',await p.evaluate(()=>document.querySelector('#kh').classList.contains('focus')));
 await p.waitForSelector('#kh .kl.on',{state:'attached',timeout:15000});await p.waitForTimeout(1500);
 const r=await p.evaluate(()=>{const ls=[...document.querySelectorAll('#kh .kl')],cur=ls.findIndex(l=>l.classList.contains('on'));return {cur,fil:ls.map(l=>getComputedStyle(l).filter),fs:ls.map(l=>getComputedStyle(l.querySelector('.kl-no')).fontSize),tr:ls.map(l=>getComputedStyle(l.querySelector('.kl-tr')).display),k:ls[cur]&&ls[cur].querySelector('.kln').style.getPropertyValue('--k'),top:ls[cur]&&Math.round(ls[cur].getBoundingClientRect().top-document.querySelector('#sc').getBoundingClientRect().top)};});

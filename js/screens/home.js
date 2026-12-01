@@ -1,20 +1,20 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=527d6b0a84';
-import { cover } from '../data/covers.js?v=527d6b0a84';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=527d6b0a84';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal } from '../core/path.js?v=527d6b0a84';
-import { ringSVG, setRing } from '../core/ring.js?v=527d6b0a84';
-import { GA_LOGO } from '../core/logo.js?v=527d6b0a84';
-import * as P from '../core/player.js?v=527d6b0a84';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, STAGE_LABEL } from './path.js?v=527d6b0a84';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=527d6b0a84';
-import { number, dayDone } from '../core/blocks.js?v=527d6b0a84';
-import { register, go, rerender } from '../core/router.js?v=527d6b0a84';
-import { toggleTheme } from '../core/theme.js?v=527d6b0a84';
-import { state, update } from '../core/store.js?v=527d6b0a84';
-import * as cards from '../features/cards.js?v=527d6b0a84';
+import { DIALOGS } from '../data/dialogs.js?v=084bd26ce7';
+import { cover } from '../data/covers.js?v=084bd26ce7';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=084bd26ce7';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, tasksDone, nextTask } from '../core/path.js?v=084bd26ce7';
+import { TASK_LABEL } from './hub.js?v=084bd26ce7';
+import { ringSVG, setRing } from '../core/ring.js?v=084bd26ce7';
+import { GA_LOGO } from '../core/logo.js?v=084bd26ce7';
+import * as P from '../core/player.js?v=084bd26ce7';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle } from './path.js?v=084bd26ce7';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak } from './blocks.js?v=084bd26ce7';
+import { number, dayDone } from '../core/blocks.js?v=084bd26ce7';
+import { register, go, rerender } from '../core/router.js?v=084bd26ce7';
+import { toggleTheme } from '../core/theme.js?v=084bd26ce7';
+import { state, update } from '../core/store.js?v=084bd26ce7';
+import * as cards from '../features/cards.js?v=084bd26ce7';
 
-const PLAYI = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
 // Day line (owner 30.11): goal 3 h, minimum 1.5 h; the streak still counts from 10 min
@@ -35,12 +35,12 @@ function noteHTML(){
 }
 function curCard(i){
   const d = DIALOGS[i], s = dlgState(d.id), tot = dlgTotal(d.id);
-  const verb = s.stage === 'follow' ? L('Следить', 'Follow') : s.stage === 'speak' ? L('Говорить', 'Speak') : s.stage === 'exam' ? L('Экзамен', 'Exam') : tot ? L('Продолжить', 'Continue') : L('Слушать', 'Listen');
+  const k = tasksDone(d.id), verb = tot || k ? L('Продолжить', 'Continue') : L('Начать', 'Start');   // opens the hub (SPEC §1), no autoplay
   return '<div class="ti cur"><span class="nd ring"></span><div class="ccard"><img class="cv" src="' + cover(d.id) + '" alt="" width="309" height="193">' +
-    '<div class="cbody"><p class="lab">' + L('Диалог ', 'Dialogue ') + (i + 1) + ' · ' + L(...STAGE_LABEL[s.stage]) + '</p><h2 class="ct" lang="nb">' + nbTitle(d) + '</h2>' +
+    '<div class="cbody"><p class="lab">' + L('Диалог ', 'Dialogue ') + (i + 1) + ' · ' + L(...TASK_LABEL[nextTask(d.id)]) + '</p><h2 class="ct" lang="nb">' + nbTitle(d) + '</h2>' +
     (onBreak() ? '<p class="cap">' + L('слушать после перерыва', 'listen after the break') + '</p></div></div></div>'   // BREAK-COLLAPSE.md: no Play during a break
-    : '<p class="cap">' + (tot ? fmtDur(tot) + L(' на диалоге', ' on this dialogue') : ruTitle(d)) + '</p>' +
-    '<button class="btn" id="go">' + PLAYI + verb + '</button></div></div></div>');
+    : '<p class="cap">' + (tot || k ? k + L('\u00a0из\u00a03 заданий', '\u00a0of\u00a03 tasks') + (tot ? ' · ' + fmtDur(tot) + L(' на диалоге', ' on this dialogue') : '') : ruTitle(d)) + '</p>' +
+    '<button class="btn" id="go">' + verb + '</button></div></div></div>');
 }
 register('home', app => {
   if(dayDone()){                                   // DAY-DONE-SCREEN.md: day finished → rest view; back to normal at local midnight
@@ -59,7 +59,7 @@ register('home', app => {
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>';
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
   app.querySelector('#how').onclick = () => go('onboarding');
-  const gob = app.querySelector('#go'); if(gob) gob.onclick = () => go('dialog', { i: cur, autoplay: true });
+  const gob = app.querySelector('#go'); if(gob) gob.onclick = () => go('hub', { i: cur });
   else app.querySelector('.ccard').onclick = () => go('break');     // the button starts the sound right away
   bindThread(app);
   const live = () => {

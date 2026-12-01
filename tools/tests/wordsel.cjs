@@ -1,9 +1,9 @@
 // Tapped word highlighted (#7D7AFF dark / #5A57E0 light, underline 3) while the sheet is open; its blurred line becomes sharp; both reset on close.
-const { run, base, SCHEMES } = require('./lib.cjs');
+const { run, base, SCHEMES, toTask } = require('./lib.cjs');
 run('wordsel', async ({ ok, page }) => {
   for(const scheme of SCHEMES){
     const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'follow', sec: { l: 900, f: 100, s: 0 }, heard: [], rec: {} } } }), { scheme });
-    await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(800);
+    await p.waitForSelector('#go'); await toTask(p); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(800);
     await p.evaluate(() => { const w = document.querySelector('#kh .kl[data-k="2"] .kw'); w.click(); });
     await p.waitForSelector('.modal-sheet'); await p.waitForTimeout(1300);
     const r = await p.evaluate(() => { const w = document.querySelector('#kh .kl[data-k="2"] .kw'), cs = getComputedStyle(w); return { c: cs.webkitTextFillColor || cs.color, u: cs.textDecorationLine, f: getComputedStyle(w.closest('.kl')).filter }; });

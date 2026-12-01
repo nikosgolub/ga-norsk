@@ -13,6 +13,7 @@ run('daydone', async ({ ok, page }) => {
     ok(scheme + ': Home = rest view (picture, heading, chip), no Play / dialog card / bar / mini-player, header + footer stay', h.img && /День закончен\./.test(h.h) && /Приходи завтра/.test(N(h.h)) && N(h.chip) === '3 ч · цель выполнена' && !h.go && !h.bar && h.hdr && h.ftr && !h.mini && h.sx);
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/rest-home-' + scheme + '.png' });
     await p.click('.tab[data-tab="path"]'); await p.waitForSelector('.ti[data-i]'); await p.click('.ti[data-i]');
+    await p.waitForSelector('.hub'); await p.click('[data-task="listen"]');   // the hub opens; its task screens are guarded (hub SPEC 1.12)
     await p.waitForSelector('.bscr[data-k="rest"]'); await p.waitForTimeout(400);
     const r = await p.evaluate(() => ({ dlg: !!document.querySelector('.dlg'), h: document.querySelector('.bscr-h').innerText, btn: document.querySelector('#rest-cards').textContent }));
     ok(scheme + ': dialog row → rest screen «На сегодня всё. Отдыхай» with «Повторить карточки», no dialog', !r.dlg && /На сегодня всё/.test(N(r.h)) && r.btn === 'Повторить карточки');

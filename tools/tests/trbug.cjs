@@ -1,7 +1,7 @@
-const { run, base } = require('./lib.cjs');
+const { run, base, toTask } = require('./lib.cjs');
 run('tr-toggle', async ({ ok, page }) => {
   const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'follow', sec: { l: 900, f: 100, s: 0 }, heard: [], rec: {} } } }), { scheme: 'dark' });
-  await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(800);
+  await p.waitForSelector('#go'); await toTask(p); await p.waitForSelector('#kh .kl.on', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(800);
   for(let i = 0; i < 4; i++){ await p.click('#tr', { timeout: 5000 }); await p.waitForTimeout(400); }
   const s = await p.evaluate(() => ({ on: document.querySelectorAll('#kh .kl.on').length, focus: document.querySelector('#kh').classList.contains('focus'), free: document.querySelector('#kh').classList.contains('free'), play: document.querySelector('#play').getAttribute('aria-label'), modal: document.querySelectorAll('.modal,.modal-bg').length, top: document.elementFromPoint(200, 600) && document.elementFromPoint(200, 600).className }));
   console.log(JSON.stringify(s));

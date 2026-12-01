@@ -1,22 +1,24 @@
-// Dialog screen, three modes (design-review/2026-12-01-three-modes/SPEC.md): «Слушать» (cover, no text), «Следить» (karaoke),
-// «Говорить» (karaoke, translation off; «После диктора» pauses after each line for the person to repeat). «Экзамен» — later.
+// Task screen of a dialog (design-review/2026-12-01-hub/SPEC.md §2), opened from the hub: «Слушать» (cover, no text), «Следить» (karaoke),
+// «Говорить» (karaoke, translation off; «После диктора» pauses after each line for the person to repeat). No mode switch: the hub picks the task;
+// «Готово» at the bottom closes the task (after 30 s of activity in this visit) and returns to the hub.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=527d6b0a84';
-import { cover } from '../data/covers.js?v=527d6b0a84';
-import { register, back, go } from '../core/router.js?v=527d6b0a84';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=527d6b0a84';
-import { state, update } from '../core/store.js?v=527d6b0a84';
-import { dlgState, DAY_GOAL_SEC, toggleHeard, setStage, dlgTotal, addTime } from '../core/path.js?v=527d6b0a84';
-import * as P from '../core/player.js?v=527d6b0a84';
-import { karaoke } from '../features/karaoke.js?v=527d6b0a84';
-import { buzz, swipes } from '../core/tg.js?v=527d6b0a84';
-import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=527d6b0a84';
-import { toast } from '../features/toast.js?v=527d6b0a84';
-import { BUILD } from '../core/build.js?v=527d6b0a84';
-import { nbTitle, ruTitle } from './path.js?v=527d6b0a84';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=527d6b0a84';
-import { ringSVG, setRing } from '../core/ring.js?v=527d6b0a84';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=527d6b0a84';
+import { DIALOGS } from '../data/dialogs.js?v=084bd26ce7';
+import { cover } from '../data/covers.js?v=084bd26ce7';
+import { register, back, go, prev } from '../core/router.js?v=084bd26ce7';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=084bd26ce7';
+import { state, update } from '../core/store.js?v=084bd26ce7';
+import { dlgState, DAY_GOAL_SEC, toggleHeard, dlgTotal, addTime, tasksOf, nextTask, setTask } from '../core/path.js?v=084bd26ce7';
+import * as P from '../core/player.js?v=084bd26ce7';
+import { karaoke } from '../features/karaoke.js?v=084bd26ce7';
+import { buzz, swipes } from '../core/tg.js?v=084bd26ce7';
+import { openWordCard, openSheet, closeSheet, onSheetClose } from '../features/wordcard.js?v=084bd26ce7';
+import { toast } from '../features/toast.js?v=084bd26ce7';
+import { BUILD } from '../core/build.js?v=084bd26ce7';
+import { nbTitle, ruTitle } from './path.js?v=084bd26ce7';
+import { markClosed, TASK_LABEL } from './hub.js?v=084bd26ce7';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=084bd26ce7';
+import { ringSVG, setRing } from '../core/ring.js?v=084bd26ce7';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=084bd26ce7';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -26,10 +28,10 @@ const ICON = {
   back: '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '><path d="m15 18-6-6 6-6"/></svg>',
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-register('dialog', (app, { i, autoplay }) => {
+register('dialog', (app, { i, task, autoplay }) => {
   const d = DIALOGS[i];
-  const st0 = dlgState(d.id).stage;
-  let mode = st0 === 'listen' || st0 === 'speak' ? st0 : 'follow';   // stage = last chosen mode
+  const mode = ['listen', 'follow', 'speak'].includes(task) ? task : nextTask(d.id);
+  let visit = 0;                                                   // active seconds in this visit → «Готово» after 30 s
   let counted = false, showTr = false, timing = null, offline = false, kar = null, disposed = false, resume = false;
   const player = P.load(i, mode);
   const audio = player.audio;
@@ -49,15 +51,14 @@ register('dialog', (app, { i, autoplay }) => {
     if(kar){ kar.dispose(); kar = null; }
     const total = dlgTotal(d.id);
     const txt = mode !== 'listen';                                 // Следить and Говорить share the text view
-    const tab = (m, ru, en) => '<button role="tab" data-m="' + m + '" aria-selected="' + (mode === m) + '">' + L(ru, en) + '</button>';
     app.innerHTML =
       '<div class="dlg m-' + mode + (mode === 'speak' ? ' m-follow' : '') + (txt && focusOn() ? ' fxm' : '') + (animate ? '' : ' still') + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
         '<div class="dlg-top v3"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
-          '<div class="seg seg3" role="tablist">' + tab('listen', 'Слушать', 'Listen') + tab('follow', 'Следить', 'Follow') + tab('speak', 'Говорить', 'Speak') + '</div>' +
           '<div class="dinfo"><p class="dinfo-l" id="binfo"></p><span class="top-slot" id="tring"></span></div>' +
         '</div>' +
         (mode === 'listen' ? listenBody(total) : followBody()) +
+        '<button class="done-btn" id="done"' + (doneShown() ? '' : ' hidden') + '>' + L('Готово', 'Done') + '</button>' +
         '<div class="dock glass" id="dock">' +
           '<button class="pill-rate" id="rate" aria-label="' + L('Скорость', 'Speed') + '">' + ((state.rate || 1) === 1 ? '1×' : '0.75×') + '</button>' +
           '<div class="dmid"><div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div><div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div></div>' +
@@ -93,30 +94,28 @@ register('dialog', (app, { i, autoplay }) => {
     const st = dlgState(d.id);
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
     const hint = '';                                           // the «tap a word / a line» tip is gone (owner 30.11)
-    const next = DIALOGS[i + 1];
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
-      (mode === 'speak' ? '<div class="seg seg-s" role="radiogroup" aria-label="' + L('Как говорить', 'How to speak') + '"><button role="radio" data-s="along" aria-checked="' + (speakMode() === 'along') + '">' + L('Вместе с\u00a0диктором', 'Along with the speaker') + '</button><button role="radio" data-s="after" aria-checked="' + (speakMode() === 'after') + '">' + L('После диктора', 'After the speaker') + '</button></div>' : '') +   // AD edit 3: in the body, so the header is identical in all three modes
+      (mode === 'speak' ? '<div class="seg seg-s" role="radiogroup" aria-label="' + L('Как говорить', 'How to speak') + '"><button role="radio" data-s="along" aria-checked="' + (speakMode() === 'along') + '">' + L('Вместе', 'Together') + '</button><button role="radio" data-s="after" aria-checked="' + (speakMode() === 'after') + '">' + L('После диктора', 'After the speaker') + '</button></div>' : '') +   // AD edit 3: in the body, so the header is identical in all three modes
       '<div class="sh-row"><p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' +
         '<div class="sh-act"><button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button><button class="more-btn" id="more" aria-label="' + L('Ещё', 'More') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>' +
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') + hint +
       '<div id="kh"></div>' +
-      '<div class="mastered">' + (next ? '<p class="m-lab">' + L('Диалог освоен?', 'Dialogue mastered?') + '</p><button class="m-plate" id="mnext" aria-label="' + L('Дальше', 'Next') + '"><img src="' + cover(next.id) + '" alt="" width="56" height="56"><span class="m-tx"><small>' + L('Диалог ', 'Dialogue ') + (i + 2) + '</small><b lang="nb">' + nbTitle(next).replace(/ · /g, '\u00a0·\u00a0') + '</b></span><span class="m-go" id="mpill" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>' : '') +
-      '<button class="link-row chips-link" id="chips">' + L('Собрать реплики по словам ›', 'Build the lines from words ›') + '</button></div>' +
+      '<div class="mastered" aria-hidden="true"></div>' +   // the full-width band under the lines stays (it runs behind the player); its plate moved to the hub
       '</div></div>';
   }
 
-  function master(){
-    setStage(d.id, 'done'); P.unload(); buzz('win');
-    toast(L('Диалог ', 'Dialogue ') + (i + 1) + L(' пройден', ' done'), { action: L('Отменить', 'Undo'), onAction: () => setStage(d.id, 'follow') });
-    back();
+  const doneShown = () => visit >= 30 || !!tasksOf(d.id)[mode];
+  function finish(){                                               // «Готово»: the task is closed, back to the hub
+    endTurn(false); audio.pause(); buzz('win');
+    const closed = setTask(d.id, mode); markClosed(i, mode);
+    if(closed) P.unload();   // no toast: the hub itself says «Диалог пройден» (AD R2-1)
+    const pv = prev();
+    if(pv && pv.name === 'hub' && pv.params.i === i) back(); else go('hub', { i }, { replace: true });
   }
   function bind(){
     const q = s => app.querySelector(s);
     q('#bk').onclick = back;
-    app.querySelectorAll('.seg button').forEach(b => { b.onclick = () => {
-      if(b.dataset.m === mode) return;
-      endTurn(false); mode = b.dataset.m; P.setMode(mode); setStage(d.id, mode); buzz('tap'); animate = true; draw();
-    }; });
+    q('#done').onclick = finish;
     app.querySelectorAll('.seg-s button').forEach(b => { b.onclick = () => {
       if(b.dataset.s === speakMode()) return;
       update(s => { s.speakMode = b.dataset.s; }); endTurn(false); buzz('tap');
@@ -132,8 +131,6 @@ register('dialog', (app, { i, autoplay }) => {
     q('#play').onclick = () => { if(turn){ turn.run === null ? thawTurn() : freezeTurn(); return; } P.toggle(); };   // during «твоя очередь» Play/Pause freezes the countdown (AD edit 1)
     q('#rate').onclick = () => { update(s => { s.rate = (s.rate || 1) === 1 ? 0.75 : 1; }); audio.playbackRate = state.rate; q('#rate').textContent = state.rate === 1 ? '1×' : '0.75×'; };
     q('#trk').onclick = e => { if(!audio.duration) return; const r = q('#trk').getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
-    const mn = q('#mnext'); if(mn) mn.onclick = master;
-    const ch = q('#chips'); if(ch) ch.onclick = () => go('chips', { i });
   }
 
   // header block timer (R10 §14b): 20 px pie of the remaining time + m:ss countdown, no container
@@ -147,16 +144,19 @@ register('dialog', (app, { i, autoplay }) => {
     if(el.lastChild.textContent !== t) el.lastChild.textContent = t;
     el.setAttribute('role', 'timer'); el.setAttribute('aria-label', L('До конца блока: ', 'Left in the block: ') + t);
   }
-  // live counters: day total, «on this dialogue», position — every second and on player events
+  // live counters (the info row names the task: AD hub step 1, edit 2): day total, «on this dialogue», position — every second and on player events
   function tick(){
     const c = app.querySelector('#cur'), rem = app.querySelector('#rem');
     if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration) rem.textContent = '−' + mmss(audio.duration - audio.currentTime); }
-    const bi = app.querySelector('#binfo'); if(bi){ const h = '<b>' + blockLabel(number()) + '</b> · ' + leftText(P.pending()); if(bi.innerHTML !== h) bi.innerHTML = h; }
+    const bi = app.querySelector('#binfo'); if(bi){ const h = '<b>' + L(...TASK_LABEL[mode]) + '</b> · <span>' + blockLabel(number()) + '</span>'; if(bi.innerHTML !== h) bi.innerHTML = h; }
     ringTick();
   }
   const sync = () => { const p = app.querySelector('#play'), on = !audio.paused || !!(turn && turn.run !== null); if(p){ p.innerHTML = on ? PAUSE : PLAY; p.setAttribute('aria-label', on ? L('Пауза', 'Pause') : L('Играть', 'Play')); } tick(); };   // the turn counts as «playing»
   const off = P.subscribe(sync);
-  const iv = setInterval(tick, 1000);
+  const iv = setInterval(() => {
+    if(!audio.paused || (turn && turn.run !== null)){ visit++; if(visit === 30){ const b = app.querySelector('#done'); if(b) b.hidden = false; } }
+    tick();
+  }, 1000);
   // Progress bar: driven every frame (timeupdate fires ~4×/s and iOS reports currentTime in coarse steps → the bar moved in jerks).
   // Between reports the position is extrapolated by wall time × rate (capped at one step, monotonic, reset on seek); transform only, no layout.
   let bRaf = 0, bEl = null, bCT = -1, bBase = 0, bWall = 0, bLast = -1, bShown = -1;
@@ -188,15 +188,15 @@ register('dialog', (app, { i, autoplay }) => {
   // «Говорить · После диктора»: after each line the audio pauses for the line's duration (1.5–8 s) — «Твоя очередь: повтори вслух»
   // with a draining 28 ring; at 0 (or on a tap / Play) the next line starts. The wait counts as active «Говорить» time.
   const speakMode = () => state.speakMode === 'after' ? 'after' : 'along';
-  let turn = null, pausedFor = -1, sRaf = 0, carry = 0;
+  let turn = null, pausedFor = -1, sRaf = 0, carry = 0, replayK = -1, selfSeek = false;   // replayK: «Ещё раз» — only that line may open the next turn
   const lineSpan = k => { const w = timing && timing.l[k] && timing.l[k].w; return w && w.length ? [w[0][1], w[w.length - 1][2]] : null; };
-  const onSeeking = () => { pausedFor = -1; if(turn) endTurn(true); };   // a tap on another line cancels the turn and plays from there; a loop wrap re-arms
+  const onSeeking = () => { pausedFor = -1; if(selfSeek) selfSeek = false; else replayK = -1; if(turn) endTurn(true); };   // a tap on another line cancels the turn and plays from there; a loop wrap re-arms
   audio.addEventListener('seeking', onSeeking);
   function speakFrame(){
     if(disposed) return;
     if(mode === 'speak' && speakMode() === 'after' && kar && !turn && !audio.paused){
       const t = audio.currentTime;                             // the line that just ended (the next one may already be «current» — lines start 0.12 s early)
-      for(let k = d.lines.length - 1; k >= 0; k--){ const sp = lineSpan(k); if(sp && t >= sp[1] - 0.04 && t < sp[1] + 0.8){ if(k !== pausedFor) startTurn(k, sp); break; } }
+      for(let k = d.lines.length - 1; k >= 0; k--){ const sp = lineSpan(k); if(sp && t >= sp[1] - 0.04 && t < sp[1] + 0.8){ if(k !== pausedFor && (replayK < 0 || k === replayK)) startTurn(k, sp); break; } }
     }
     if(turn && turn.run !== null){
       const left = turn.until - performance.now(), r = app.querySelector('#turn .rg');
@@ -206,13 +206,15 @@ register('dialog', (app, { i, autoplay }) => {
     sRaf = requestAnimationFrame(speakFrame);
   }
   function startTurn(k, sp){
-    pausedFor = k; audio.pause();                             // no seek back to the line end: the pause lands within a frame of it
+    pausedFor = k; replayK = -1; audio.pause();                             // no seek back to the line end: the pause lands within a frame of it
     const len = Math.min(10, Math.max(2, (sp[1] - sp[0]) / (audio.playbackRate || 1) * 1.2)) * 1000;   // AD edit 4: ×1.2, 2–10 s, slower speed = more time
     const now = performance.now();
     turn = { k, len, run: now, until: now + len, left: len, acc: 0 };
     const body = app.querySelector('#kh .kl[data-k="' + k + '"] .kl-body');
-    if(body) body.insertAdjacentHTML('beforeend', '<button class="turn" id="turn">' + ringSVG(28, 4, 1) + '<span class="turn-t">' + L('Твоя очередь: повтори вслух', 'Your turn: say it aloud') + '</span><span class="turn-go">' + L('Дальше\u00a0›', 'Next\u00a0›') + '</span></button>');
-    const tb = app.querySelector('#turn'); if(tb) tb.onclick = e => { e.stopPropagation(); buzz('tap'); endTurn(true); };
+    if(body) body.insertAdjacentHTML('beforeend', '<div class="turn" id="turn">' + ringSVG(28, 4, 1) + '<span class="turn-t">' + L('Твоя очередь: повтори вслух', 'Your turn: say it aloud') + '</span>' +
+      '<button class="turn-again" id="again">' + L('↺\u00a0Ещё раз', '↺\u00a0Again') + '</button><button class="turn-go" id="tgo">' + L('Дальше\u00a0›', 'Next\u00a0›') + '</button></div>');
+    const tb = app.querySelector('#turn'); if(tb) tb.onclick = e => { e.stopPropagation(); buzz('tap'); endTurn(true); };   // a tap anywhere on the row (or «Дальше») skips the wait
+    const ag = app.querySelector('#again'); if(ag) ag.onclick = e => { e.stopPropagation(); buzz('tap'); const ln = turn.k; endTurn(false); const sp2 = lineSpan(ln); if(sp2){ replayK = ln; selfSeek = true; audio.currentTime = Math.max(0, sp2[0] - 0.05); audio.play().catch(() => {}); } };   // replay the line; the turn comes back at its end
     sync();
   }
   function freezeTurn(){ if(!turn || turn.run === null) return; const now = performance.now(); turn.left = Math.max(0, turn.until - now); turn.acc += now - turn.run; turn.run = null; sync(); }

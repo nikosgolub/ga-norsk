@@ -1,13 +1,13 @@
 // Blocks UI: strip (Home/Listen), «Блок N готов» sheet, break screen (5 / 20 min) and «Готово» state.
-import { L } from '../core/i18n.js?v=527d6b0a84';
-import { state, update, subscribe } from '../core/store.js?v=527d6b0a84';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=527d6b0a84';
-import { currentIndex } from '../core/path.js?v=527d6b0a84';
-import { register, go, goRoot, setGuard } from '../core/router.js?v=527d6b0a84';
-import * as P from '../core/player.js?v=527d6b0a84';
-import { ringSVG, setRing } from '../core/ring.js?v=527d6b0a84';
-import { confetti } from '../features/confetti.js?v=527d6b0a84';
-import { buzz } from '../core/tg.js?v=527d6b0a84';
+import { L } from '../core/i18n.js?v=084bd26ce7';
+import { state, update, subscribe } from '../core/store.js?v=084bd26ce7';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=084bd26ce7';
+import { currentIndex } from '../core/path.js?v=084bd26ce7';
+import { register, go, goRoot, setGuard } from '../core/router.js?v=084bd26ce7';
+import * as P from '../core/player.js?v=084bd26ce7';
+import { ringSVG, setRing } from '../core/ring.js?v=084bd26ce7';
+import { confetti } from '../features/confetti.js?v=084bd26ce7';
+import { buzz } from '../core/tg.js?v=084bd26ce7';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок\u00a0', 'Block\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Блок\u00a0', 'Block\u00a0') + n);
 
@@ -93,7 +93,7 @@ register('break', app => {
           long ? L('Прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'Take a walk, move around or sit in silence. Twenty minutes off the screen.') : L('Потянись, пройдись по комнате или просто посмотри вдаль.', 'Stretch, walk around the room or just look into the distance.')) +
         '') +
       '<div class="bscr-btns">' + (done ? '<button class="btn bscr-main" id="brk-go">' + L('Начать блок ', 'Start block ') + (n + 1) + '</button>' : '<button class="bscr-sec" id="brk-skip">' + L('Пропустить перерыв', 'Skip the break') + '</button>') + '</div></div>';
-    const go1 = app.querySelector('#brk-go'); if(go1) go1.onclick = () => { finish(); goRoot('home'); setTimeout(() => go('dialog', { i: currentIndex(), autoplay: true }), 0); };
+    const go1 = app.querySelector('#brk-go'); if(go1) go1.onclick = () => { finish(); goRoot('home'); setTimeout(() => { const c = P.current(), k = currentIndex(); go('dialog', { i: k, task: c && c.i === k ? c.mode : undefined, autoplay: true }); }, 0); };
     const fo = app.querySelector('#brk-fold'); if(fo) fo.onclick = () => {   // BREAK-COLLAPSE.md: the break keeps running, a bar above the footer reopens it
       update(s => { ensureBlocks(s).breakMin = true; }); buzz('tap');
       const sc = app.querySelector('.bscr'); sc.classList.add('folding'); setTimeout(() => goRoot('home'), 250);

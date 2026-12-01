@@ -1,12 +1,12 @@
 // Мини-плеер на главной и в карточках: звук не гаснет при выходе из диалога.
-import { DIALOGS } from '../data/dialogs.js?v=527d6b0a84';
-import { cover } from '../data/covers.js?v=527d6b0a84';
-import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=527d6b0a84';
-import { go } from '../core/router.js?v=527d6b0a84';
-import { state } from '../core/store.js?v=527d6b0a84';
-import { dayDone, remaining, blockLen } from '../core/blocks.js?v=527d6b0a84';
-import { L } from '../core/i18n.js?v=527d6b0a84';
-import { nbTitle } from '../screens/path.js?v=527d6b0a84';
+import { DIALOGS } from '../data/dialogs.js?v=084bd26ce7';
+import { cover } from '../data/covers.js?v=084bd26ce7';
+import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=084bd26ce7';
+import { go } from '../core/router.js?v=084bd26ce7';
+import { state } from '../core/store.js?v=084bd26ce7';
+import { dayDone, remaining, blockLen } from '../core/blocks.js?v=084bd26ce7';
+import { L } from '../core/i18n.js?v=084bd26ce7';
+import { nbTitle } from '../screens/path.js?v=084bd26ce7';
 
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
@@ -22,7 +22,7 @@ export function mountMini(name, app){
     const d = DIALOGS[P.i];
     if(!el){
       el = document.createElement('div'); el.className = 'mini glass'; document.body.appendChild(el); app.classList.add('has-mini');
-      el.onclick = e => { if(e.target.closest('.mini-pp')) toggle(); else go('dialog', { i: P.i }); };
+      el.onclick = e => { if(e.target.closest('.mini-pp')) toggle(); else go('dialog', { i: P.i, task: P.mode }); };
     }
     // MINI-PLAY UPDATE 1.12 (B): title on top, caption under it; time left of the block + Play/Pause inside a draining ring
     el.innerHTML = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t" lang="nb">' + nbTitle(d) + '</b><small>' + L('Диалог ', 'Dialogue ') + (P.i + 1) + ' · ' + (P.mode === 'follow' ? L('Следить', 'Follow') : P.mode === 'speak' ? L('Говорить', 'Speak') : L('Слушать', 'Listen')) + '</small></span>' +

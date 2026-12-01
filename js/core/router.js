@@ -1,5 +1,5 @@
 // Мини-роутер: стек экранов, кнопка «Назад» Telegram, рендер в #app.
-import { TG } from './tg.js?v=527d6b0a84';
+import { TG } from './tg.js?v=084bd26ce7';
 const screens = {};
 const stack = [];
 let current = null, cleanup = null, hook = null, hookCleanup = null, guard = null;
@@ -24,6 +24,7 @@ export function back(){
   stack.pop(); show();
 }
 export const rerender = () => show();
+export const prev = () => stack[stack.length - 2] || null;   // the screen under the current one (e.g. «Готово» returns to the hub only if it is there)
 function show(){
   const top = stack[stack.length - 1];
   if(!top) return;

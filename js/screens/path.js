@@ -1,9 +1,9 @@
 // Path as a vertical thread (direction C): done = collapsed line with a check, current = ring node + expanded card, next = thumb + title.
-import { DIALOGS } from '../data/dialogs.js?v=527d6b0a84';
-import { cover } from '../data/covers.js?v=527d6b0a84';
-import { L, fmtDur } from '../core/i18n.js?v=527d6b0a84';
-import { dlgState, dlgTotal } from '../core/path.js?v=527d6b0a84';
-import { register, go, back } from '../core/router.js?v=527d6b0a84';
+import { DIALOGS } from '../data/dialogs.js?v=084bd26ce7';
+import { cover } from '../data/covers.js?v=084bd26ce7';
+import { L, fmtDur } from '../core/i18n.js?v=084bd26ce7';
+import { dlgState, dlgTotal } from '../core/path.js?v=084bd26ce7';
+import { register, go, back } from '../core/router.js?v=084bd26ce7';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const nbTitle = d => esc(d.title.replace(/\s+[-–—]\s+(\d+)$/, ' · $1'));
@@ -15,7 +15,7 @@ export const doneItem = i => { const d = DIALOGS[i], tot = dlgTotal(d.id);
   return '<button class="ti done" data-i="' + i + '"><span class="nd ok" aria-label="' + L('Пройден', 'Done') + '">' + CHECK + '</span><span class="tl"><b lang="nb">' + nbTitle(d) + '</b>' + (tot ? '<i> · ' + fmtDur(tot) + '</i>' : '') + '</span></button>'; };
 export const nextItem = (i, current = false) => { const d = DIALOGS[i];
   return '<button class="ti nx' + (current ? ' is-cur' : '') + '" data-i="' + i + '"><span class="nd ' + (current ? 'ring' : 'hol') + '"></span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx"><b lang="nb">' + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
-export const bindThread = app => app.querySelectorAll('.ti[data-i]').forEach(b => { b.onclick = () => go('dialog', { i: +b.dataset.i }); });
+export const bindThread = app => app.querySelectorAll('.ti[data-i]').forEach(b => { b.onclick = () => go('hub', { i: +b.dataset.i }); });
 
 register('path', app => {
   const cur = DIALOGS.findIndex(d => dlgState(d.id).stage !== 'done');

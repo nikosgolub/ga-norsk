@@ -1,6 +1,6 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=527d6b0a84';
+import { TG, hasCloud } from './tg.js?v=084bd26ce7';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 40;       // Telegram allows 1024 keys per bot user; 40 × 3.8 KB is plenty even with all 662 words graded
@@ -13,6 +13,11 @@ let saveTimer = null, sent = {}, nChunks = 0;
 function migrate(s){
   const d = Object.assign(DEFAULT(), s || {});
   if(!d.cards || !Array.isArray(d.cards.list)) d.cards = { list: [], sets: [] };
+  for(const id in d.path || {}){                 // dialog hub (1.12): old stage → task flags, once
+    const p = d.path[id]; if(!p || p.tasks) continue;
+    const i = ['listen', 'follow', 'speak', 'exam', 'done'].indexOf(p.stage);
+    p.tasks = { listen: i >= 1, follow: i >= 2, speak: i >= 3 };
+  }
   d.v = 1;          // здесь — будущие миграции по номеру версии
   return d;
 }
@@ -70,6 +75,9 @@ function mergeStates(a, b){                       // a, b: whole states; returns
     const base = tot(o) > tot(n) ? JSON.parse(JSON.stringify(o)) : n;
     base.sec = { l: mx(n.sec && n.sec.l, o.sec && o.sec.l), f: mx(n.sec && n.sec.f, o.sec && o.sec.f), s: mx(n.sec && n.sec.s, o.sec && o.sec.s) };
     if(o.stage === 'done' || n.stage === 'done') base.stage = 'done';
+    const ta = o.tasks || {}, tb = n.tasks || {};               // hub tasks: done on either device = done
+    base.tasks = { listen: !!(ta.listen || tb.listen), follow: !!(ta.follow || tb.follow), speak: !!(ta.speak || tb.speak) };
+    if(base.stage === 'done') base.tasks = { listen: true, follow: true, speak: true };
     m.path[id] = base;
   }
   const key = w => String(w.n).toLowerCase();

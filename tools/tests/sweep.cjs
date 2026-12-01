@@ -1,9 +1,9 @@
 // Karaoke sweep on a wrapped current line: rows fill one after another, not at the same time.
-const { run, base } = require('./lib.cjs');
+const { run, base, toTask } = require('./lib.cjs');
 run('sweep', async ({ ok, page }) => {
   for(const scheme of ['light', 'dark']){
     const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'follow', sec: { l: 900, f: 100, s: 0 }, heard: [], rec: {} } } }), { w: 393, h: 852, scheme });
-    await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('#kh .kl');
+    await p.waitForSelector('#go'); await toTask(p); await p.waitForSelector('#kh .kl');
     // line 8 «Jeg synes at du skal lære å vaske deg selv.» wraps on 393; seek into its middle and pause
     const t = await p.evaluate(async () => { const j = await (await fetch('audio/01nor.json')).json(); const w = j.l[8].w; return (w[0][1] + w[w.length - 1][2]) / 2; });
     await p.evaluate(t => { const a = document.querySelector('audio') || window.__audio; }, t);

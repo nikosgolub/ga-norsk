@@ -1,7 +1,7 @@
 // Модель пути: этап диалога, секунды по этапам. Этапы переключает человек, не таймер.
-import { state, update } from './store.js?v=527d6b0a84';
-import { ensureBlocks } from './blocks.js?v=527d6b0a84';
-import { DIALOGS } from '../data/dialogs.js?v=527d6b0a84';
+import { state, update } from './store.js?v=084bd26ce7';
+import { ensureBlocks } from './blocks.js?v=084bd26ce7';
+import { DIALOGS } from '../data/dialogs.js?v=084bd26ce7';
 
 export const STAGES = ['listen', 'follow', 'speak', 'exam', 'done'];
 export const DAY_GOAL_SEC = 3 * 3600;
@@ -72,5 +72,26 @@ export function setStage(id, stage){
     const MODES = ['listen', 'follow', 'speak'];   // the three dialog modes (three-modes SPEC 1.12); «done» is set by «Диалог освоен»
     if(MODES.includes(p.stage) || stage === 'done' || MODES.includes(stage)) p.stage = stage;
   });
+}
+// Dialog hub (design-review/2026-12-01-hub/SPEC.md): three mandatory tasks per dialog, closed by the person with «Готово».
+// path[id].tasks = {listen, follow, speak}; all three → stage 'done' (the next dialog opens). A done task stays done.
+export const TASKS = ['listen', 'follow', 'speak'];
+export const tasksOf = id => Object.assign({ listen: false, follow: false, speak: false }, dlgState(id).tasks || tasksFromStage(dlgState(id).stage));
+export const tasksDone = id => { const t = tasksOf(id); return TASKS.filter(k => t[k]).length; };
+export const nextTask = id => { const t = tasksOf(id); return TASKS.find(k => !t[k]) || 'listen'; };   // recommended: first not done, in order
+export function tasksFromStage(stage){                      // one-time migration of the old stage (store.migrate)
+  const i = ['listen', 'follow', 'speak', 'exam', 'done'].indexOf(stage);
+  return { listen: i >= 1, follow: i >= 2, speak: i >= 3 };
+}
+// returns true when this closed the dialog (3/3)
+export function setTask(id, task){
+  let closed = false;
+  update(s => {
+    const p = s.path[id] || (s.path[id] = { stage: 'listen', sec: { l: 0, f: 0, s: 0 }, heard: [], rec: {} });
+    p.tasks = Object.assign({ listen: false, follow: false, speak: false }, p.tasks || tasksFromStage(p.stage));
+    p.tasks[task] = true;
+    if(TASKS.every(k => p.tasks[k]) && p.stage !== 'done'){ p.stage = 'done'; closed = true; }
+  });
+  return closed;
 }
 export const dlgTotal = id => { const s = dlgState(id).sec; return s.l + s.f + s.s; };
