@@ -1,14 +1,14 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=7e34041f3f';
-import { state } from '../core/store.js?v=7e34041f3f';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=7e34041f3f';
-import * as cards from './cards.js?v=7e34041f3f';
-import { aiAsk } from './ai.js?v=7e34041f3f';
-import { buzz } from '../core/tg.js?v=7e34041f3f';
-import { GRAMMAR } from '../data/grammar.js?v=7e34041f3f';
-import { typo } from '../core/typo.js?v=7e34041f3f';
-import { dismissToast } from './toast.js?v=7e34041f3f';
-import { emKey, emojiOf, setEmoji, removeEmoji, recent, firstEmoji } from './emoji.js?v=7e34041f3f';
+import { L, } from '../core/i18n.js?v=58cc5ad2cc';
+import { state } from '../core/store.js?v=58cc5ad2cc';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=58cc5ad2cc';
+import * as cards from './cards.js?v=58cc5ad2cc';
+import { aiAsk } from './ai.js?v=58cc5ad2cc';
+import { buzz } from '../core/tg.js?v=58cc5ad2cc';
+import { GRAMMAR } from '../data/grammar.js?v=58cc5ad2cc';
+import { typo } from '../core/typo.js?v=58cc5ad2cc';
+import { dismissToast } from './toast.js?v=58cc5ad2cc';
+import { emKey, emojiOf, setEmoji, removeEmoji, recent, firstEmoji } from './emoji.js?v=58cc5ad2cc';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;
@@ -97,13 +97,14 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
     const e = emojiOf(ek);
     if(emPick){
       const rs = recent();
-      return (rs.length ? '<p class="wem-l">' + L('Твои значки', 'Your icons') + '</p>' : '') +
-        '<div class="wem-pick">' + rs.map(x => '<button class="wem-e" data-e="' + esc(x) + '" aria-label="' + esc(x) + '">' + esc(x) + '</button>').join('') +
+      return '<div class="wem-hd"><b>' + L('Свой значок', 'Your icon') + '</b><button class="wem-b" id="wem-x">' + L('Отмена', 'Cancel') + '</button></div>' +
+        (rs.length ? '<p class="wem-l">' + L('Твои значки', 'Your icons') + '</p>' : '') +
+        '<div class="wem-pick">' + rs.map(x => '<button class="wem-e' + (x === e ? ' on' : '') + '" data-e="' + esc(x) + '" aria-label="' + esc(x) + '">' + esc(x) + '</button>').join('') +
         '<button class="wem-other" id="wem-other">' + L('Другой…', 'Other…') + '</button></div>' +
         (emHint ? '<p class="wem-hint">' + L('Выбери эмодзи на клавиатуре', 'Pick an emoji on the keyboard') + '</p>' : '') +
         '<input class="wem-in" id="wem-in" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="' + L('Эмодзи', 'Emoji') + '">';
     }
-    if(emUndo) return '<div class="wem-row"><span class="wem-c">' + esc(emUndo) + '</span><span class="wem-tx"><b>' + L('Значок убран', 'Icon removed') + '</b></span><button class="wem-b" id="wem-undo">' + L('Вернуть', 'Undo') + '</button></div>';
+    if(emUndo) return '<div class="wem-row"><span class="wem-c off">' + esc(emUndo) + '</span><span class="wem-tx"><b>' + L('Значок убран', 'Icon removed') + '</b></span><button class="wem-b" id="wem-undo">' + L('Вернуть', 'Undo') + '</button></div>';
     if(e) return '<div class="wem-row"><span class="wem-c">' + esc(e) + '</span><span class="wem-tx"><b>' + L('Свой значок', 'Your icon') + '</b><small>' + L('Стоит у слова во всех диалогах', 'Shown with the word in every dialogue') + '</small></span>' +
       '<button class="wem-b" id="wem-chg">' + L('Сменить', 'Change') + '</button><button class="wem-b" id="wem-rm">' + L('Убрать', 'Remove') + '</button></div>';
     return '<button class="wem-row wem-add" id="wem-add"><span class="wem-tx"><b>' + L('Свой значок', 'Your icon') + '</b><small>' + L('Картинка, которая напомнит слово', 'A picture that reminds you of the word') + '</small></span><span class="wem-c dash">' + PLUS + '</span></button>';
@@ -121,6 +122,7 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
     if($('#wem-undo')) $('#wem-undo').onclick = () => { const e = emUndo; emUndo = null; clearTimeout(emUndoT); setEmoji(ek, e); buzz('ok'); emDraw(); };
     box.querySelectorAll('.wem-e').forEach(b => { b.onclick = () => pick(b.dataset.e); });
     if($('#wem-other')) $('#wem-other').onclick = focusIn;
+    if($('#wem-x')) $('#wem-x').onclick = () => { emPick = false; emHint = false; const i = $('#wem-in'); if(i) i.blur(); buzz('tap'); emDraw(); };
     const inp = $('#wem-in');
     if(inp) inp.oninput = () => { const e = firstEmoji(inp.value); if(e) return pick(e); if(inp.value){ inp.value = ''; if(!emHint){ emHint = true; const h = document.createElement('p'); h.className = 'wem-hint'; h.textContent = L('Выбери эмодзи на клавиатуре', 'Pick an emoji on the keyboard'); inp.before(h); } } };
   };
@@ -164,8 +166,8 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
     // cap = 85 % of the screen, and lower if needed so header + tapped line (+ band) + 24 px always fit above the sheet (AD live check 1.12: line 0 was hidden)
     let cap = Math.floor((window.Telegram && Telegram.WebApp && Telegram.WebApp.viewportStableHeight || innerHeight) * 0.85);
     if(liftLine && liftLine.isConnected){ const hd = document.querySelector('.dlg-top'), lim = hd ? hd.getBoundingClientRect().bottom : 0; cap = Math.min(cap, Math.floor(innerHeight - lim - liftLine.getBoundingClientRect().height - 16 - 24)); }
-    const avail = cap - (sh.offsetHeight - bd.offsetHeight);
-    bd.style.minHeight = Math.min(bodyMin, avail) + 'px'; bd.style.maxHeight = Math.max(avail, 120) + 'px';
+    const avail = Math.max(cap - (sh.offsetHeight - bd.offsetHeight), 72);   // 72: small phones with the emoji row — body scrolls, same height on both tabs
+    bd.style.minHeight = Math.min(bodyMin, avail) + 'px'; bd.style.maxHeight = avail + 'px';
   };
   const wire = () => {
     const wa = sh.querySelector('#wg-ai'); if(wa) wa.onclick = askWhy;

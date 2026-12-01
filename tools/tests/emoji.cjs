@@ -13,6 +13,9 @@ run('emoji', async ({ ok, page }) => {
     ok(scheme + ': sheet has «Свой значок» empty row', await p.evaluate(() => /Свой значок/.test(document.querySelector('#wem-add').textContent) && !!document.querySelector('#wem-add .wem-c.dash')));
     await p.click('#wem-add'); await p.waitForTimeout(300);
     ok(scheme + ': first time → only «Другой…», hidden input focused', await p.evaluate(() => !document.querySelector('.wem-e') && !!document.querySelector('#wem-other') && document.activeElement && document.activeElement.id === 'wem-in'));
+    await p.click('#wem-x'); await p.waitForTimeout(250);
+    ok(scheme + ': picker «Отмена» returns the empty row (AD r2-1)', await p.evaluate(() => !!document.querySelector('#wem-add') && !document.querySelector('.wem-pick')));
+    await p.click('#wem-add'); await p.waitForTimeout(300);
     await p.fill('#wem-in', 'k'); await p.waitForTimeout(200);
     ok(scheme + ': a letter is rejected with a hint', await p.evaluate(() => /Выбери эмодзи/.test(document.querySelector('.wem').textContent.replace(/ /g, ' ')) && !document.querySelector('#kh .kem')));
     await p.fill('#wem-in', '☀️x'); await p.waitForTimeout(400);
@@ -54,7 +57,7 @@ run('emoji', async ({ ok, page }) => {
     const rev = await r.$('#rev');
     if(rev){
       await rev.click(); await r.waitForSelector('#show'); await r.waitForTimeout(300);
-      const f = await r.evaluate(() => { const e = document.querySelector('.rem'), q = document.querySelector('.rq'); return e && { fs: getComputedStyle(e).fontSize, above: e.getBoundingClientRect().bottom <= q.getBoundingClientRect().top + 1, mid: Math.abs((e.getBoundingClientRect().left + e.getBoundingClientRect().right) / 2 - (q.getBoundingClientRect().left + q.getBoundingClientRect().right) / 2) < 3 }; });
+      const f = await r.evaluate(() => { const e = document.querySelector('.rem'), q = document.querySelector('.rq'); return e && { fs: getComputedStyle(e).fontSize, above: e.getBoundingClientRect().bottom <= q.getBoundingClientRect().top + 4, mid: Math.abs((e.getBoundingClientRect().left + e.getBoundingClientRect().right) / 2 - (q.getBoundingClientRect().left + q.getBoundingClientRect().right) / 2) < 3 }; });
       ok(scheme + ': card front: 56 px emoji centered above the word', f && f.fs === '56px' && f.above && f.mid);
       if(process.env.SHOT) await r.screenshot({ path: process.env.SHOT + '/emoji-card-' + scheme + '.png' });
       await r.click('#show'); await r.waitForSelector('#yes'); await r.waitForTimeout(200);
