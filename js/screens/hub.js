@@ -1,15 +1,15 @@
 // Dialog hub (design-review/2026-12-01-hub/SPEC.md §1, EXAM-SPEC §0–1 — owner 1.12 option Б): cover, exam status line (no «k из 3», no bar, no per-dialog
 // time), three practice tasks without a done state, two optional ones. Any task opens in any order; the one after the task used last is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=b1a619ee54';
-import { cover } from '../data/covers.js?v=b1a619ee54';
-import { register, go, back } from '../core/router.js?v=b1a619ee54';
-import { L } from '../core/i18n.js?v=b1a619ee54';
-import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=b1a619ee54';
-import { replN } from './exam.js?v=b1a619ee54';
-import * as cards from '../features/cards.js?v=b1a619ee54';
-import { buzz } from '../core/tg.js?v=b1a619ee54';
-import { nbTitle, ruTitle, numTitle, dnum, dnSpan } from './path.js?v=b1a619ee54';
-import { icon } from '../core/icons.js?v=b1a619ee54';
+import { DIALOGS } from '../data/dialogs.js?v=927af058e5';
+import { cover } from '../data/covers.js?v=927af058e5';
+import { register, go, back } from '../core/router.js?v=927af058e5';
+import { L } from '../core/i18n.js?v=927af058e5';
+import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=927af058e5';
+import { replN } from './exam.js?v=927af058e5';
+import * as cards from '../features/cards.js?v=927af058e5';
+import { buzz } from '../core/tg.js?v=927af058e5';
+import { nbTitle, ruTitle, numTitle, dnum, dnSpan } from './path.js?v=927af058e5';
+import { icon } from '../core/icons.js?v=927af058e5';
 
 const IC = {
   listen: icon('headphones'),
@@ -23,7 +23,7 @@ const BACK = icon('chevron-left');
 const CHK = '<span class="hb-chk">' + icon('check', 16) + '</span>';
 const CHEV = '<span class="hb-chev" aria-hidden="true">' + icon('chevron-right', 20) + '</span>';
 export const TASK_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'] };
-const HINT = { listen: ['Пока губы сами не начнут повторять', 'Until your lips repeat it by themselves'], follow: ['Читай текст, слыша каждое слово', 'Read the text, hearing every word'], speak: ['Говори вслух. Нажми строку — услышишь, как звучит.', 'Speak aloud. Tap a line to hear how it sounds.'] };
+const HINT = { listen: ['Пока губы сами не начнут повторять', 'Until your lips repeat it by themselves'], follow: ['Читай текст, слыша каждое слово', 'Read the text, hearing every word'], speak: ['Повторяй вслух за диктором.', 'Repeat aloud after the speaker.'] };
 
 const newWords = n => { const k = n % 10, h = n % 100; return n + (h >= 11 && h <= 14 ? ' новых слов' : k === 1 ? ' новое слово' : k >= 2 && k <= 4 ? ' новых слова' : ' новых слов'); };
 
