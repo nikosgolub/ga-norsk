@@ -1,24 +1,24 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=823892e559';
-import { cover } from '../data/covers.js?v=823892e559';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=823892e559';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=823892e559';
-import { TASK_LABEL } from './hub.js?v=823892e559';
-import { ringSVG, setRing } from '../core/ring.js?v=823892e559';
-import { GA_LOGO } from '../core/logo.js?v=823892e559';
-import * as P from '../core/player.js?v=823892e559';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=823892e559';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=823892e559';
-import { number, dayDone } from '../core/blocks.js?v=823892e559';
-import { register, go, rerender } from '../core/router.js?v=823892e559';
-import { toggleTheme } from '../core/theme.js?v=823892e559';
-import { state, update } from '../core/store.js?v=823892e559';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=823892e559';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=823892e559';
-import * as cards from '../features/cards.js?v=823892e559';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=823892e559';
-import { typo } from '../core/typo.js?v=823892e559';
-import { icon } from '../core/icons.js?v=823892e559';
+import { DIALOGS } from '../data/dialogs.js?v=6f9152607f';
+import { cover } from '../data/covers.js?v=6f9152607f';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=6f9152607f';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=6f9152607f';
+import { TASK_LABEL } from './hub.js?v=6f9152607f';
+import { ringSVG, setRing } from '../core/ring.js?v=6f9152607f';
+import { GA_LOGO } from '../core/logo.js?v=6f9152607f';
+import * as P from '../core/player.js?v=6f9152607f';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=6f9152607f';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=6f9152607f';
+import { number, dayDone } from '../core/blocks.js?v=6f9152607f';
+import { register, go, rerender } from '../core/router.js?v=6f9152607f';
+import { toggleTheme } from '../core/theme.js?v=6f9152607f';
+import { state, update } from '../core/store.js?v=6f9152607f';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=6f9152607f';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=6f9152607f';
+import * as cards from '../features/cards.js?v=6f9152607f';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=6f9152607f';
+import { typo } from '../core/typo.js?v=6f9152607f';
+import { icon } from '../core/icons.js?v=6f9152607f';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
@@ -66,9 +66,9 @@ function whatsNew(force){
   const seen = () => update(s => { (s.news || (s.news = {}))[NEWS] = true; });
   const p = popup({ k: 'wn', title: L('Что нового', 'What\'s new'),
     extra: '<div class="wn">' +
-      newsRow(icon('smile-plus', 20), L('Значок к слову', 'Icon for a word'), L('Поставь картинку-напоминалку в карточке слова. Она появится в тексте и в карточках.', 'Pick a reminder picture in the word card. It shows up in the text and in cards.')) +
-      newsRow(icon('volume-2', 20), L('Слово голосом', 'Hear the word'), L('В карточке слова — динамик: слово или вся фраза голосом диктора.', 'The speaker in the word card plays the word or the whole phrase.')) +
-      newsRow(icon('languages', 20), L('Перевод внизу', 'Translation moved'), L('Кнопка перевода теперь на\u00a0панели плеера,\u00a0слева.', 'The translate button is now on the player bar, on the left.')) + '</div>',
+      newsRow(icon('smile-plus', 16), L('Значок к слову', 'Icon for a word'), L('Картинка-напоминалка в карточке слова: видна в тексте и в карточках.', 'A reminder picture in the word card: you see it in the text and in cards.')) +
+      newsRow(icon('volume-2', 16), L('Слово голосом', 'Hear the word'), L('В карточке слова — динамик: слово или вся фраза голосом диктора.', 'The speaker in the word card plays the word or the whole phrase.')) +
+      newsRow(icon('languages', 16), L('Перевод внизу', 'Translation moved'), L('Кнопка перевода теперь слева на панели плеера.', 'The translate button now sits on the left of the player bar.')) + '</div>',
     primary: { label: L('Понятно', 'Got it'), on: () => { seen(); closePopup(); } },
     onClose: () => { seen(); closePopup(); } });
   typo(p.el);
