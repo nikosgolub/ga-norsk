@@ -2,20 +2,20 @@
 // no text on screen; scored per line (≥ 80 % of words or ≤ 1 missed word); only failed lines are retried, one at a time, with the
 // previous line as an audible cue and the Russian translation of the target line. All lines passed → the dialog is «пройден».
 // Phases inside one screen: start → live → (checking, fallback engine only) → result → retry → result.
-import { DIALOGS } from '../data/dialogs.js?v=6f9152607f';
-import { register, back, trapBack } from '../core/router.js?v=6f9152607f';
-import { L } from '../core/i18n.js?v=6f9152607f';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=6f9152607f';
-import { BUILD } from '../core/build.js?v=6f9152607f';
-import { addTime, examOf, saveExam } from '../core/path.js?v=6f9152607f';
-import { playing, toggle } from '../core/player.js?v=6f9152607f';
-import { confetti } from '../features/confetti.js?v=6f9152607f';
-import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=6f9152607f';
-import { engine, take, once, micDenied } from '../exam/live.js?v=6f9152607f';
-import { emojisFor } from '../features/emoji.js?v=6f9152607f';
-import { clean } from '../features/lookup.js?v=6f9152607f';
-import { dnum } from './path.js?v=6f9152607f';
-import { icon } from '../core/icons.js?v=6f9152607f';
+import { DIALOGS } from '../data/dialogs.js?v=8f66899ac5';
+import { register, back, trapBack } from '../core/router.js?v=8f66899ac5';
+import { L } from '../core/i18n.js?v=8f66899ac5';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=8f66899ac5';
+import { BUILD } from '../core/build.js?v=8f66899ac5';
+import { addTime, examOf, saveExam } from '../core/path.js?v=8f66899ac5';
+import { playing, toggle } from '../core/player.js?v=8f66899ac5';
+import { confetti } from '../features/confetti.js?v=8f66899ac5';
+import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=8f66899ac5';
+import { engine, take, once, micDenied } from '../exam/live.js?v=8f66899ac5';
+import { emojisFor, keysOf, penOf } from '../features/emoji.js?v=8f66899ac5';
+import { clean } from '../features/lookup.js?v=8f66899ac5';
+import { dnum } from './path.js?v=8f66899ac5';
+import { icon } from '../core/icons.js?v=8f66899ac5';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const BACK = icon('chevron-left');
@@ -48,10 +48,10 @@ register('exam', (app, { i }) => {
     return L(', за ' + acc.slice(0, -1).join(', за ') + ' и за ' + acc[acc.length - 1], ', for ' + SPK.join(' and '));
   };
   const tokensOf = k => stripSpeaker(LINES[k]).split(/\s+/).filter(Boolean);
-  const lineHTML = (k, miss) => { const ts = tokensOf(k), es = emojisFor(ts.map(clean)); return ts.map((t, x) => {
+  const lineHTML = (k, miss) => { const ts = tokensOf(k), cs = ts.map(clean), es = emojisFor(cs), ks = es.some(Boolean) ? keysOf(cs) : []; return ts.map((t, x) => {
     const m = /^(.*?)([.,!?:;…»"]*)$/.exec(t), em = es[x] ? '<span class="kem" aria-hidden="true">' + esc(es[x]) + '</span>' : '';   // own emoji (EMOJI-SPEC §3)
     let w = miss && miss.includes(x) && m[1] ? '<span class="ex-m">' + esc(m[1]) + '</span>' + em + esc(m[2]) : esc(m[1]) + em + esc(m[2]);
-    if(em) w = '<span class="kwn">' + w + '</span>';
+    if(em) w = '<span class="kwn"><span class="pen ' + penOf(ks[x] || m[1]) + '">' + w.slice(0, w.length - esc(m[2]).length) + '</span>' + esc(m[2]) + '</span>';   // pen underline (HOW-TO §4); punctuation outside
     return w + (/^\p{L}$/u.test(m[1]) ? '\u00a0' : ' ');         // «å hjelpe», «i vann» never split (AD exam review 7)
   }).join('').trim(); };
 

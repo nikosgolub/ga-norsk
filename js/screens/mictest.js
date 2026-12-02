@@ -1,11 +1,11 @@
 // Exam probe (owner 1.12): can the Telegram webview record the microphone, and how well does the recognizer hear
 // Norwegian? Opened only by the link t.me/ganorsk_app?startapp=mic (or ?mic in the URL). Not part of the course yet.
-import { DIALOGS } from '../data/dialogs.js?v=6f9152607f';
-import { register, back } from '../core/router.js?v=6f9152607f';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=6f9152607f';
-import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=6f9152607f';
-import { score, scoreLines, stripSpeaker } from '../exam/score.js?v=6f9152607f';
-import { icon } from '../core/icons.js?v=6f9152607f';
+import { DIALOGS } from '../data/dialogs.js?v=8f66899ac5';
+import { register, back } from '../core/router.js?v=8f66899ac5';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=8f66899ac5';
+import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=8f66899ac5';
+import { score, scoreLines, stripSpeaker } from '../exam/score.js?v=8f66899ac5';
+import { icon } from '../core/icons.js?v=8f66899ac5';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LINES = DIALOGS.slice(0, 3).flatMap(d => d.lines.map(l => ({ no: stripSpeaker(l.no), ru: stripSpeaker(l.ru) })));

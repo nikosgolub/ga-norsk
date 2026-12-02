@@ -1,15 +1,15 @@
 // Dialog hub (design-review/2026-12-01-hub/SPEC.md §1, EXAM-SPEC §0–1 — owner 1.12 option Б): cover, exam status line (no «k из 3», no bar, no per-dialog
 // time), three practice tasks without a done state, two optional ones. Any task opens in any order; the one after the task used last is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=6f9152607f';
-import { cover } from '../data/covers.js?v=6f9152607f';
-import { register, go, back } from '../core/router.js?v=6f9152607f';
-import { L } from '../core/i18n.js?v=6f9152607f';
-import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=6f9152607f';
-import { replN } from './exam.js?v=6f9152607f';
-import * as cards from '../features/cards.js?v=6f9152607f';
-import { buzz } from '../core/tg.js?v=6f9152607f';
-import { nbTitle, ruTitle, numTitle, dnum, dnSpan } from './path.js?v=6f9152607f';
-import { icon } from '../core/icons.js?v=6f9152607f';
+import { DIALOGS } from '../data/dialogs.js?v=8f66899ac5';
+import { cover } from '../data/covers.js?v=8f66899ac5';
+import { register, go, back } from '../core/router.js?v=8f66899ac5';
+import { L } from '../core/i18n.js?v=8f66899ac5';
+import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=8f66899ac5';
+import { replN } from './exam.js?v=8f66899ac5';
+import * as cards from '../features/cards.js?v=8f66899ac5';
+import { buzz } from '../core/tg.js?v=8f66899ac5';
+import { nbTitle, ruTitle, numTitle, dnum, dnSpan } from './path.js?v=8f66899ac5';
+import { icon } from '../core/icons.js?v=8f66899ac5';
 
 const IC = {
   listen: icon('headphones'),

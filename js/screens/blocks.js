@@ -1,26 +1,26 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=6f9152607f';
-import { state, update, subscribe } from '../core/store.js?v=6f9152607f';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=6f9152607f';
-import { currentIndex } from '../core/path.js?v=6f9152607f';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=6f9152607f';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=6f9152607f';
-import * as P from '../core/player.js?v=6f9152607f';
-import { ringSVG, setRing } from '../core/ring.js?v=6f9152607f';
-import { confetti } from '../features/confetti.js?v=6f9152607f';
-import { buzz } from '../core/tg.js?v=6f9152607f';
-import { seen, markSeen } from '../features/hints.js?v=6f9152607f';
-import { icon } from '../core/icons.js?v=6f9152607f';
+import { L } from '../core/i18n.js?v=8f66899ac5';
+import { state, update, subscribe } from '../core/store.js?v=8f66899ac5';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=8f66899ac5';
+import { currentIndex } from '../core/path.js?v=8f66899ac5';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=8f66899ac5';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=8f66899ac5';
+import * as P from '../core/player.js?v=8f66899ac5';
+import { ringSVG, setRing } from '../core/ring.js?v=8f66899ac5';
+import { confetti } from '../features/confetti.js?v=8f66899ac5';
+import { buzz } from '../core/tg.js?v=8f66899ac5';
+import { seen, markSeen } from '../features/hints.js?v=8f66899ac5';
+import { icon } from '../core/icons.js?v=8f66899ac5';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Полчаса\u00a0', 'Half-hour\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Полчаса\u00a0', 'Half-hour\u00a0') + n);   // NO-BLOCK SPEC 2.12: screen-reader only, the unit has no visible name
 
 // Six segments, an extra gap between the cycles 1–3 and 4–6; done = accent ring color, current partly filled.
-// One continuous 3 h bar with 5 thin gaps (BLOCKS.md update 30.11, variant C). labels = «0 · 1 ч 30 · 3 ч» row under it (Home, break screens).
+// One continuous 3 h bar with 5 thin gaps (BLOCKS.md update 30.11, variant C). labels = «0 · 1,5 ч · 3 ч» (AD no-block r1: same format as the Home caption) row under it (Home, break screens).
 const stripPct = (pending = 0) => blk().done >= BLOCKS_PER_DAY ? 100 : Math.min(100, (blk().done * blockLen() + blk().cur + pending) / (BLOCKS_PER_DAY * blockLen()) * 100);
 export function stripHTML(pending = 0, labels = false){
   return '<div class="bstrip-w" id="bstrip"><div class="bstrip" role="img" aria-label="' + blockLabel(number()) + '"><i class="f" style="width:' + stripPct(pending).toFixed(2) + '%"></i>' +
     [1, 2, 3, 4, 5].map(k => '<s style="left:' + (k / BLOCKS_PER_DAY * 100).toFixed(3) + '%"></s>').join('') + '</div>' +
-    (labels ? '<div class="bs-lab"><span>0</span><span>' + L('1 ч 30', '1 h 30') + '</span><span>' + L('3 ч', '3 h') + '</span></div>' : '') + '</div>';
+    (labels ? '<div class="bs-lab"><span>0</span><span>' + L('1,5 ч', '1.5 h') + '</span><span>' + L('3 ч', '3 h') + '</span></div>' : '') + '</div>';
 }
 export function updateStrip(root, pending = 0){
   const f = root.querySelector('#bstrip .f'); if(f) f.style.width = stripPct(pending).toFixed(2) + '%';
