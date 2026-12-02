@@ -1,17 +1,17 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=f1f1044eb8';
-import { L, wordsN } from '../core/i18n.js?v=f1f1044eb8';
-import * as cards from '../features/cards.js?v=f1f1044eb8';
-import { buzz } from '../core/tg.js?v=f1f1044eb8';
-import { toast } from '../features/toast.js?v=f1f1044eb8';
-import { update } from '../core/store.js?v=f1f1044eb8';
-import { DIALOGS } from '../data/dialogs.js?v=f1f1044eb8';
-import { cover } from '../data/covers.js?v=f1f1044eb8';
-import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=f1f1044eb8';
-import { playWord, stopWord } from '../features/wordaudio.js?v=f1f1044eb8';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=f1f1044eb8';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=f1f1044eb8';
-import { emKey, emojiOf } from '../features/emoji.js?v=f1f1044eb8';
+import { register, go, back, rerender } from '../core/router.js?v=49f20d0204';
+import { L, wordsN } from '../core/i18n.js?v=49f20d0204';
+import * as cards from '../features/cards.js?v=49f20d0204';
+import { buzz } from '../core/tg.js?v=49f20d0204';
+import { toast } from '../features/toast.js?v=49f20d0204';
+import { update } from '../core/store.js?v=49f20d0204';
+import { DIALOGS } from '../data/dialogs.js?v=49f20d0204';
+import { cover } from '../data/covers.js?v=49f20d0204';
+import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=49f20d0204';
+import { playWord, stopWord } from '../features/wordaudio.js?v=49f20d0204';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=49f20d0204';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=49f20d0204';
+import { emKey, emojiOf } from '../features/emoji.js?v=49f20d0204';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts

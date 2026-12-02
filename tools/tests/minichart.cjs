@@ -4,7 +4,7 @@ run('minichart', async ({ ok, page }) => {
   for(const scheme of SCHEMES){
     const days = {}; [0, -1, -2].forEach((o, i) => { days[dk(o)] = { l: [3600, 10800, 14000][i], f: 0, s: 0 }; });
     const [ctx, p] = await page(Object.assign(base(), { days, path: { '01nor': { stage: 'listen', sec: { l: 900, f: 0, s: 0 }, heard: [], rec: {} } } }), { scheme });
-    await p.waitForSelector('#go'); await toTask(p); await p.waitForSelector('#dock'); await p.waitForTimeout(500); await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForSelector('.mini'); await p.waitForTimeout(800);
+    await p.waitForSelector('#go'); await toTask(p, 'listen'); await p.waitForSelector('#dock'); await p.waitForTimeout(500); await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForSelector('.mini'); await p.waitForTimeout(800);
     const m = await p.evaluate(() => { const b = document.querySelector('.mini-pp'), r = b.getBoundingClientRect(), cs = getComputedStyle(b, '::before'); return { w: Math.round(r.width), h: Math.round(r.height), fw: parseFloat(cs.width), bg: cs.backgroundColor }; });
     ok(scheme + ': mini Play/Pause: 52 tap area, 40 round neutral fill (AD 1.12)', m.w === 52 && m.h === 52 && m.fw === 40 && m.bg === (scheme === 'light' ? 'rgb(236, 233, 242)' : 'rgb(74, 74, 90)'));
     const g = await p.evaluate(() => { const m = document.querySelector('.mini'), tx = m.querySelector('.mini-tx'), t = tx.children[0], c = tx.children[1], ring = m.querySelector('.mini-ring').getBoundingClientRect(), pp = m.querySelector('.mini-pp').getBoundingClientRect(), off = parseFloat(m.querySelector('.arc').getAttribute('stroke-dashoffset'));
@@ -26,9 +26,10 @@ run('minichart', async ({ ok, page }) => {
     await p.waitForSelector('#go'); await toTask(p, 'follow'); await p.waitForSelector('#kh .kl', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(500);
     if(await p.evaluate(() => document.querySelector('#play').dataset.st !== 'true')){ await p.click('#play'); await p.waitForTimeout(400); }
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForSelector('.mini'); await p.waitForTimeout(500);
-    await p.click('.mini-pp'); await p.waitForTimeout(400);
-    ok('Follow: mini Pause pauses and stays on Home', await p.evaluate(() => !document.querySelector('.dlg') && document.querySelector('.mini-pp').getAttribute('aria-label') === 'Играть'));
+    ok('Follow: leaving the screen pauses — mini on Home shows Play', await p.evaluate(() => !document.querySelector('.dlg') && document.querySelector('.mini-pp').getAttribute('aria-label') === 'Играть'));
     await p.click('.mini-pp'); await p.waitForSelector('.dlg.m-follow #kh .kl', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(800);
     ok('Follow: mini Play opens the Follow screen with the text and plays there', await p.evaluate(() => !!document.querySelector('.dlg.m-follow') && document.querySelector('#play').dataset.st === 'true'));
+    await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(400);
+    ok('Follow: app hidden → audio paused', await p.evaluate(() => document.querySelector('#play').dataset.st === 'false'));
     await ctx.close(); }
 });

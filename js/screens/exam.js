@@ -2,19 +2,19 @@
 // no text on screen; scored per line (≥ 80 % of words or ≤ 1 missed word); only failed lines are retried, one at a time, with the
 // previous line as an audible cue and the Russian translation of the target line. All lines passed → the dialog is «пройден».
 // Phases inside one screen: start → live → (checking, fallback engine only) → result → retry → result.
-import { DIALOGS } from '../data/dialogs.js?v=f1f1044eb8';
-import { register, back, trapBack } from '../core/router.js?v=f1f1044eb8';
-import { L } from '../core/i18n.js?v=f1f1044eb8';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=f1f1044eb8';
-import { BUILD } from '../core/build.js?v=f1f1044eb8';
-import { addTime, examOf, saveExam } from '../core/path.js?v=f1f1044eb8';
-import { playing, toggle } from '../core/player.js?v=f1f1044eb8';
-import { confetti } from '../features/confetti.js?v=f1f1044eb8';
-import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=f1f1044eb8';
-import { engine, take, once, micDenied } from '../exam/live.js?v=f1f1044eb8';
-import { emojisFor } from '../features/emoji.js?v=f1f1044eb8';
-import { clean } from '../features/lookup.js?v=f1f1044eb8';
-import { dnum } from './path.js?v=f1f1044eb8';
+import { DIALOGS } from '../data/dialogs.js?v=49f20d0204';
+import { register, back, trapBack } from '../core/router.js?v=49f20d0204';
+import { L } from '../core/i18n.js?v=49f20d0204';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=49f20d0204';
+import { BUILD } from '../core/build.js?v=49f20d0204';
+import { addTime, examOf, saveExam } from '../core/path.js?v=49f20d0204';
+import { playing, toggle } from '../core/player.js?v=49f20d0204';
+import { confetti } from '../features/confetti.js?v=49f20d0204';
+import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=49f20d0204';
+import { engine, take, once, micDenied } from '../exam/live.js?v=49f20d0204';
+import { emojisFor } from '../features/emoji.js?v=49f20d0204';
+import { clean } from '../features/lookup.js?v=49f20d0204';
+import { dnum } from './path.js?v=49f20d0204';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';

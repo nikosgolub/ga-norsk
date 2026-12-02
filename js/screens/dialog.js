@@ -2,26 +2,26 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=f1f1044eb8';
-import { cover } from '../data/covers.js?v=f1f1044eb8';
-import { register, back, go } from '../core/router.js?v=f1f1044eb8';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=f1f1044eb8';
-import { state, update } from '../core/store.js?v=f1f1044eb8';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=f1f1044eb8';
-import * as P from '../core/player.js?v=f1f1044eb8';
-import { endBlock } from '../core/player.js?v=f1f1044eb8';
-import { karaoke } from '../features/karaoke.js?v=f1f1044eb8';
-import { speakView } from '../features/speakview.js?v=f1f1044eb8';
-import { buzz, swipes } from '../core/tg.js?v=f1f1044eb8';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=f1f1044eb8';
-import { toast } from '../features/toast.js?v=f1f1044eb8';
-import { hint, seen, markSeen } from '../features/hints.js?v=f1f1044eb8';
-import { BUILD } from '../core/build.js?v=f1f1044eb8';
-import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=f1f1044eb8';
-import { TASK_LABEL } from './hub.js?v=f1f1044eb8';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=f1f1044eb8';
-import { ringSVG, setRing } from '../core/ring.js?v=f1f1044eb8';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=f1f1044eb8';
+import { DIALOGS } from '../data/dialogs.js?v=49f20d0204';
+import { cover } from '../data/covers.js?v=49f20d0204';
+import { register, back, go } from '../core/router.js?v=49f20d0204';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=49f20d0204';
+import { state, update } from '../core/store.js?v=49f20d0204';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=49f20d0204';
+import * as P from '../core/player.js?v=49f20d0204';
+import { endBlock } from '../core/player.js?v=49f20d0204';
+import { karaoke } from '../features/karaoke.js?v=49f20d0204';
+import { speakView } from '../features/speakview.js?v=49f20d0204';
+import { buzz, swipes } from '../core/tg.js?v=49f20d0204';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=49f20d0204';
+import { toast } from '../features/toast.js?v=49f20d0204';
+import { hint, seen, markSeen } from '../features/hints.js?v=49f20d0204';
+import { BUILD } from '../core/build.js?v=49f20d0204';
+import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=49f20d0204';
+import { TASK_LABEL } from './hub.js?v=49f20d0204';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=49f20d0204';
+import { ringSVG, setRing } from '../core/ring.js?v=49f20d0204';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=49f20d0204';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -208,11 +208,12 @@ register('dialog', (app, { i, task, autoplay }) => {
     const h = sessOn !== null ? L('Говоришь', 'Speaking') + ' · <b>' + mmss(t) + '</b>' : t >= 1 ? L('Пауза', 'Paused') + ' · <b>' + mmss(t) + '</b>' : L('Нажми, когда начнёшь говорить', 'Tap when you start speaking');
     if(el.innerHTML !== h) el.innerHTML = h;
   }
-  const onHide = () => { if(document.hidden) sessStop(); };
+  // owner 2.12: Follow needs the text on screen — app hidden or screen left → pause (no Follow time without the text); Listen keeps playing
+  const onHide = () => { if(!document.hidden) return; sessStop(); if(mode === 'follow' && !audio.paused) audio.pause(); };
   document.addEventListener('visibilitychange', onHide);
   if(speak && !audio.paused) audio.pause();                         // SPEAK-SPEC: silence on open, even if «Слушать» was still playing
 
   draw();
   if(autoplay && !speak && audio.paused) audio.play().catch(() => {});
-  return () => { sessStop(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
+  return () => { sessStop(); if(mode === 'follow' && !audio.paused) audio.pause(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
 });
