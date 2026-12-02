@@ -18,6 +18,8 @@ run('wordaudio', async ({ ok, page }) => {
     const on = await p.evaluate(() => window.__lit);
     ok(T + ': «Слово» requests audio/w/<hash of «' + c.word + '»>.mp3 and turns blue', reqs.some(u => u.includes('audio/w/' + hash + '.mp3')) && /^rgb\(125, 122, 255\)\|true$/.test(on));
     ok(T + ': card stays on the front (chip tap does not flip)', !!(await p.$('#show')));
+    await p.waitForTimeout(600); const air = await p.evaluate(() => { const t = document.querySelector('.toast'), b = document.querySelector('#show'); return t && b ? Math.round(b.getBoundingClientRect().top - t.getBoundingClientRect().bottom) : 99; });
+    ok(T + ': hint toast keeps ≥16 px above «Показать перевод» (got ' + air + ')', air >= 16 || air === 99 && !(await p.$('.toast')));
     await p.click('.sndc[data-ctx]'); await p.waitForTimeout(400);
     const ph = await p.evaluate(() => ({ ctx: document.querySelector('.sndc[data-ctx]').classList.contains('on'), word: document.querySelector('.sndc[data-word]').classList.contains('on') }));
     ok(T + ': «Фраза» turns blue and stops the word', ph.ctx && !ph.word);

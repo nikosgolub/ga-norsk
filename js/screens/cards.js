@@ -1,17 +1,17 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=a13d0f5427';
-import { L, wordsN } from '../core/i18n.js?v=a13d0f5427';
-import * as cards from '../features/cards.js?v=a13d0f5427';
-import { buzz } from '../core/tg.js?v=a13d0f5427';
-import { toast } from '../features/toast.js?v=a13d0f5427';
-import { update } from '../core/store.js?v=a13d0f5427';
-import { DIALOGS } from '../data/dialogs.js?v=a13d0f5427';
-import { cover } from '../data/covers.js?v=a13d0f5427';
-import { nbTitle } from './path.js?v=a13d0f5427';
-import { playWord, stopWord } from '../features/wordaudio.js?v=a13d0f5427';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=a13d0f5427';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=a13d0f5427';
-import { emKey, emojiOf } from '../features/emoji.js?v=a13d0f5427';
+import { register, go, back, rerender } from '../core/router.js?v=a3db6abc71';
+import { L, wordsN } from '../core/i18n.js?v=a3db6abc71';
+import * as cards from '../features/cards.js?v=a3db6abc71';
+import { buzz } from '../core/tg.js?v=a3db6abc71';
+import { toast } from '../features/toast.js?v=a3db6abc71';
+import { update } from '../core/store.js?v=a3db6abc71';
+import { DIALOGS } from '../data/dialogs.js?v=a3db6abc71';
+import { cover } from '../data/covers.js?v=a3db6abc71';
+import { nbTitle } from './path.js?v=a3db6abc71';
+import { playWord, stopWord } from '../features/wordaudio.js?v=a3db6abc71';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=a3db6abc71';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=a3db6abc71';
+import { emKey, emojiOf } from '../features/emoji.js?v=a3db6abc71';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts

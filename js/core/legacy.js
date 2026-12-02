@@ -1,7 +1,7 @@
 // Одноразовый импорт прогресса из старого приложения (ключи ro_*). Только чтение: ro_* не меняем и не удаляем.
 // Уроки (ro_progress) не импортируем — их в новом приложении пока нет; данные остаются нетронутыми.
-import { state, update } from './store.js?v=a13d0f5427';
-import { hasCloud, TG } from './tg.js?v=a13d0f5427';
+import { state, update } from './store.js?v=a3db6abc71';
+import { hasCloud, TG } from './tg.js?v=a3db6abc71';
 
 const OLD_DONE_SEC = 9 * 3600;   // в старом приложении диалог считался пройденным после 9 ч
 
