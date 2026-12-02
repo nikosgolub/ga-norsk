@@ -51,6 +51,20 @@
 .chip.ok{animation:win 260ms var(--ease) backwards}
 .chip.ok:nth-child(2){animation-delay:70ms}.chip.ok:nth-child(3){animation-delay:140ms}.chip.ok:nth-child(4){animation-delay:210ms}.chip.ok:nth-child(5){animation-delay:280ms}.chip.ok:nth-child(n+6){animation-delay:350ms}
 .chip.bad{animation:shake 280ms ease-in-out}
-/* press feedback */
-button,.ti,.chip{transition:transform 100ms var(--ease)}
-button:active:not([disabled]),.ti:active,.chip:active:not([disabled]){transform:scale(.97)}
+/* press feedback v2 (owner 2.12 via AD, review design-review/2026-12-02-press): round controls .92 + darker with a slight
+   overshoot on release; pills/text buttons .97 + darker; rows/cards .985, no darkening. 80 ms in, ~180 ms out.
+   A container never scales with a button pressed inside it. Reduced motion keeps only the brightness change. */
+button,.chip{transition:transform 180ms cubic-bezier(.3,1.4,.6,1),filter 180ms ease,background-color .15s,color .15s,opacity .1s}
+button:active:not([disabled]),.chip:active:not([disabled]){transform:scale(.97);filter:brightness(.95);transition-duration:80ms;transition-timing-function:ease-out}
+:is(#play,.play,.mini-pp,.pill-rate,.ex-mic,.wc-snd,.sndc){transition:transform 180ms cubic-bezier(.3,1.4,.6,1),filter 180ms ease,background-color .15s,color .15s,opacity .1s}
+:is(#play,.play,.mini-pp,.pill-rate,.ex-mic,.wc-snd):active:not([disabled]){transform:scale(.92);filter:brightness(.92);transition-duration:80ms;transition-timing-function:ease-out}
+.sndc:active:not([disabled]){transform:scale(.97);filter:brightness(.95);transition-duration:80ms;transition-timing-function:ease-out}
+.pop-x:active:not([disabled]){transform:none;filter:none}
+.pop-x i{transition:transform 180ms cubic-bezier(.3,1.4,.6,1),filter 180ms ease,opacity .1s}
+.pop-x:active i{transform:scale(.92);filter:brightness(.92);transition-duration:80ms}
+:is(.ti,.ccard,.hb-task){transition:transform 180ms cubic-bezier(.3,1.4,.6,1)}
+:is(.ti,.ccard,.hb-task):active:not([disabled]){transform:scale(.985);filter:none;transition-duration:80ms;transition-timing-function:ease-out}
+:is(.ti,.ccard,.hb-task):active:has(button:active){transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){
+  button:active,.chip:active,:is(#play,.play,.mini-pp,.pill-rate,.ex-mic,.wc-snd,.sndc):active,.pop-x:active i,:is(.ti,.ccard,.hb-task):active{transform:none!important}
+}

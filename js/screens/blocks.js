@@ -1,14 +1,14 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=e4162cae84';
-import { state, update, subscribe } from '../core/store.js?v=e4162cae84';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=e4162cae84';
-import { currentIndex } from '../core/path.js?v=e4162cae84';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=e4162cae84';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=e4162cae84';
-import * as P from '../core/player.js?v=e4162cae84';
-import { ringSVG, setRing } from '../core/ring.js?v=e4162cae84';
-import { confetti } from '../features/confetti.js?v=e4162cae84';
-import { buzz } from '../core/tg.js?v=e4162cae84';
+import { L } from '../core/i18n.js?v=f905028ec4';
+import { state, update, subscribe } from '../core/store.js?v=f905028ec4';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=f905028ec4';
+import { currentIndex } from '../core/path.js?v=f905028ec4';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=f905028ec4';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=f905028ec4';
+import * as P from '../core/player.js?v=f905028ec4';
+import { ringSVG, setRing } from '../core/ring.js?v=f905028ec4';
+import { confetti } from '../features/confetti.js?v=f905028ec4';
+import { buzz } from '../core/tg.js?v=f905028ec4';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок\u00a0', 'Block\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Блок\u00a0', 'Block\u00a0') + n);
 
