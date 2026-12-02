@@ -2,18 +2,19 @@
 // no text on screen; scored per line (≥ 80 % of words or ≤ 1 missed word); only failed lines are retried, one at a time, with the
 // previous line as an audible cue and the Russian translation of the target line. All lines passed → the dialog is «пройден».
 // Phases inside one screen: start → live → (checking, fallback engine only) → result → retry → result.
-import { DIALOGS } from '../data/dialogs.js?v=26a406671a';
-import { register, back, trapBack } from '../core/router.js?v=26a406671a';
-import { L } from '../core/i18n.js?v=26a406671a';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=26a406671a';
-import { BUILD } from '../core/build.js?v=26a406671a';
-import { addTime, examOf, saveExam } from '../core/path.js?v=26a406671a';
-import { playing, toggle } from '../core/player.js?v=26a406671a';
-import { confetti } from '../features/confetti.js?v=26a406671a';
-import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=26a406671a';
-import { engine, take, once, micDenied } from '../exam/live.js?v=26a406671a';
-import { emojisFor } from '../features/emoji.js?v=26a406671a';
-import { clean } from '../features/lookup.js?v=26a406671a';
+import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
+import { register, back, trapBack } from '../core/router.js?v=14e1cf6a3a';
+import { L } from '../core/i18n.js?v=14e1cf6a3a';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=14e1cf6a3a';
+import { BUILD } from '../core/build.js?v=14e1cf6a3a';
+import { addTime, examOf, saveExam } from '../core/path.js?v=14e1cf6a3a';
+import { playing, toggle } from '../core/player.js?v=14e1cf6a3a';
+import { confetti } from '../features/confetti.js?v=14e1cf6a3a';
+import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=14e1cf6a3a';
+import { engine, take, once, micDenied } from '../exam/live.js?v=14e1cf6a3a';
+import { emojisFor } from '../features/emoji.js?v=14e1cf6a3a';
+import { clean } from '../features/lookup.js?v=14e1cf6a3a';
+import { dnum } from './path.js?v=14e1cf6a3a';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -61,7 +62,7 @@ register('exam', (app, { i }) => {
   try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { lock = l; wakeOk = true; const n = app.querySelector('#wnote'); if(n) n.remove(); }).catch(() => {}); }catch(e){}
 
   const head = info => '<div class="ex-top"><button class="hb round ex-bk" id="bk" aria-label="' + L('Назад', 'Back') + '">' + BACK + '</button><p class="ex-info">' + info + '</p><span class="ex-sp"></span></div>';
-  const examInfo = () => '<b>' + L('Экзамен', 'Exam') + '</b> · ' + L('Диалог ', 'Dialogue ') + (i + 1);
+  const examInfo = () => '<b>' + L('Экзамен', 'Exam') + '</b> · ' + dnum(i);
   const micBtn = (live, label) => '<button class="ex-mic' + (live ? ' live' : '') + '" id="mic" aria-label="' + label + '"><i class="ex-r1"></i><i class="ex-r2"></i>' + MIC + '</button>';
   const micInd = () => '<div class="ex-mic live" aria-hidden="true"><i class="ex-r1"></i><i class="ex-r2"></i>' + MIC + '</div>';   // during the take the mic only shows that it listens; «Готово» is the one action
   // Telegram's own close (swipe down / ✕) asks first while something is being recorded (AD exam review 13)

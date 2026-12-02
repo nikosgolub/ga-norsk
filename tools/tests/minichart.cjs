@@ -21,4 +21,14 @@ run('minichart', async ({ ok, page }) => {
     await p.locator('.schart').screenshot({ path: '/tmp/chart-' + scheme + '.png' });
     await ctx.close();
   }
+  // owner bug 2.12: in Follow the mini Play opens the Follow screen and plays there (no Follow time without the text); Pause stays on Home
+  { const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'follow', sec: { l: 900, f: 100, s: 0 }, heard: [], rec: {} } } }));
+    await p.waitForSelector('#go'); await toTask(p, 'follow'); await p.waitForSelector('#kh .kl', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(500);
+    if(await p.evaluate(() => document.querySelector('#play').dataset.st !== 'true')){ await p.click('#play'); await p.waitForTimeout(400); }
+    await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForSelector('.mini'); await p.waitForTimeout(500);
+    await p.click('.mini-pp'); await p.waitForTimeout(400);
+    ok('Follow: mini Pause pauses and stays on Home', await p.evaluate(() => !document.querySelector('.dlg') && document.querySelector('.mini-pp').getAttribute('aria-label') === 'Играть'));
+    await p.click('.mini-pp'); await p.waitForSelector('.dlg.m-follow #kh .kl', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(800);
+    ok('Follow: mini Play opens the Follow screen with the text and plays there', await p.evaluate(() => !!document.querySelector('.dlg.m-follow') && document.querySelector('#play').dataset.st === 'true'));
+    await ctx.close(); }
 });

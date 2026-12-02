@@ -2,26 +2,26 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=26a406671a';
-import { cover } from '../data/covers.js?v=26a406671a';
-import { register, back, go } from '../core/router.js?v=26a406671a';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=26a406671a';
-import { state, update } from '../core/store.js?v=26a406671a';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=26a406671a';
-import * as P from '../core/player.js?v=26a406671a';
-import { endBlock } from '../core/player.js?v=26a406671a';
-import { karaoke } from '../features/karaoke.js?v=26a406671a';
-import { speakView } from '../features/speakview.js?v=26a406671a';
-import { buzz, swipes } from '../core/tg.js?v=26a406671a';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=26a406671a';
-import { toast } from '../features/toast.js?v=26a406671a';
-import { hint, seen, markSeen } from '../features/hints.js?v=26a406671a';
-import { BUILD } from '../core/build.js?v=26a406671a';
-import { nbTitle, ruTitle } from './path.js?v=26a406671a';
-import { TASK_LABEL } from './hub.js?v=26a406671a';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=26a406671a';
-import { ringSVG, setRing } from '../core/ring.js?v=26a406671a';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=26a406671a';
+import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
+import { cover } from '../data/covers.js?v=14e1cf6a3a';
+import { register, back, go } from '../core/router.js?v=14e1cf6a3a';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=14e1cf6a3a';
+import { state, update } from '../core/store.js?v=14e1cf6a3a';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=14e1cf6a3a';
+import * as P from '../core/player.js?v=14e1cf6a3a';
+import { endBlock } from '../core/player.js?v=14e1cf6a3a';
+import { karaoke } from '../features/karaoke.js?v=14e1cf6a3a';
+import { speakView } from '../features/speakview.js?v=14e1cf6a3a';
+import { buzz, swipes } from '../core/tg.js?v=14e1cf6a3a';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=14e1cf6a3a';
+import { toast } from '../features/toast.js?v=14e1cf6a3a';
+import { hint, seen, markSeen } from '../features/hints.js?v=14e1cf6a3a';
+import { BUILD } from '../core/build.js?v=14e1cf6a3a';
+import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=14e1cf6a3a';
+import { TASK_LABEL } from './hub.js?v=14e1cf6a3a';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=14e1cf6a3a';
+import { ringSVG, setRing } from '../core/ring.js?v=14e1cf6a3a';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=14e1cf6a3a';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -61,7 +61,7 @@ register('dialog', (app, { i, task, autoplay }) => {
       '<div class="dlg m-' + mode + (mode === 'speak' ? ' m-follow' : '') + (animate ? '' : ' still') + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
         '<div class="dlg-top v3 v4' + (mode === 'listen' ? '' : ' tt') + '"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
-          (mode === 'listen' ? '' : '<div class="dt-ttl" id="dtt"><b lang="nb">' + nbTitle(d).replace(/ · \d+$/, '') + '</b><small>' + L('Диалог ', 'Dialogue ') + (i + 1) + '</small></div>') +   // TITLE-ROW SPEC 2.12: static title + «Диалог N»; the timer sits on the title's baseline
+          (mode === 'listen' ? '' : '<div class="dt-ttl" id="dtt"><b lang="nb">' + nbTitle(d) + '</b><small>' + dnum(i) + ' · ' + ruTitle(d) + '</small></div>') +   // TITLE-ROW SPEC 2.12: static title + «Диалог N»; the timer sits on the title's baseline
           '<h1 class="vh" id="binfo"></h1><span class="top-slot" id="tring"></span>' +   // owner 2.12: no visible info row; ring + timer sit in the Back row (the label stays for screen readers)
         '</div>' +
         (mode === 'listen' ? listenBody(total) : followBody()) +
@@ -101,7 +101,7 @@ register('dialog', (app, { i, task, autoplay }) => {
   function listenBody(total){                                     // SPEC: square cover, title + translation; the method hint only until 30 min on this dialog
     const first = (dlgState(d.id).sec.l || 0) < 1800;
     return '<div class="listen"><img class="art" src="' + cover(d.id) + '" alt="" width="640" height="640">' +
-      '<h2 class="lt" lang="nb">' + nbTitle(d) + '</h2><p class="sub">' + ruTitle(d) + '</p>' +
+      '<h2 class="lt">' + numTitle(i) + '</h2><p class="sub">' + ruTitle(d) + '</p>' +
       (first ? '<p class="hint1">' + L('Слушай, пока губы сами не\u00a0начнут повторять.', 'Listen until your lips start repeating it by\u00a0themselves.') + '</p>' : '') + '</div>';
   }
 

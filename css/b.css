@@ -833,3 +833,15 @@ button.ab-v:active{opacity:.55}
 .m-follow .sheet-in > #kh:first-child{margin-top:0}
 /* AD 2.12 (2.24 follow-up): on task screens the scrolled sheet top = 24 px surface→transparent fade (replaces the hairline), none at rest */
 .m-follow .sheet::before{height:24px;background:linear-gradient(to bottom,var(--surface),transparent)}
+/* NUMBERS SPEC 2.12: dialog ordinal before every title — same size/weight as the title, muted, tabular, 0.4em gap; not part of the nb text */
+.dn{font-family:var(--f-no);color:var(--ink-3);font-variant-numeric:tabular-nums;margin-right:.4em}
+/* AD numbers review: in list rows the number is its own grid cell, so a wrapped title (and the subtitle) keep one left edge */
+.ti .hang,.crow .hang{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.4em;align-items:baseline}
+.ti .hang > :not(.dn),.crow .hang > :not(.dn){grid-column:2}
+.ti .hang > .dn,.crow .hang > .dn{grid-column:1;grid-row:1;margin:0}
+.ti.nx .tx.hang,.ti.done .tl.hang{display:grid}
+.ti.nx .tx.hang{row-gap:var(--sp-1)}
+.ctx-b.hang{row-gap:2px}
+.ti.nx .tx > .dn{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.crow.fold .ctx-b > .dn{font-size:17px;font-weight:600;line-height:1.15;color:var(--ink-3)}
+.ti.done .tl > .dn{font-size:var(--fs-16);font-weight:600}

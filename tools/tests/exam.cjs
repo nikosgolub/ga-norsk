@@ -33,7 +33,7 @@ run('exam', async ({ ok, page }) => {
     const S = await p.evaluate(() => ({ info: document.querySelector('.ex-info').textContent, h: document.querySelector('.ex-h').textContent, lead: document.querySelector('.ex-lead').textContent,
       cap: document.querySelector('#cap').textContent, mic: document.querySelector('#mic').getBoundingClientRect().width, sx: document.documentElement.scrollWidth <= innerWidth,
       fits: document.querySelector('#cap').getBoundingClientRect().bottom <= innerHeight }));
-    ok(T + ': start screen: «Экзамен · Диалог 1», title, «за Сандро и за Карлоса», mic 96, «Нажми и начинай», fits the screen', N(S.info) === 'Экзамен · Диалог 1' && N(S.h) === 'Скажи диалог целиком' && /По памяти, за Сандро и за Карлоса\. Не останавливайся/.test(N(S.lead)) && S.mic === 96 && N(S.cap) === 'Нажми и начинай' && S.sx && S.fits);
+    ok(T + ': start screen: «Экзамен · 01», title, «за Сандро и за Карлоса», mic 96, «Нажми и начинай», fits the screen', N(S.info) === 'Экзамен · 01' && N(S.h) === 'Скажи диалог целиком' && /По памяти, за Сандро и за Карлоса\. Не останавливайся/.test(N(S.lead)) && S.mic === 96 && N(S.cap) === 'Нажми и начинай' && S.sx && S.fits);
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/ex-start-' + scheme + '.png' });
     await p.evaluate(t => { window.__say = [t]; }, TAKE);
     await p.click('#mic'); await p.waitForSelector('#done'); await p.waitForTimeout(600);
@@ -84,7 +84,7 @@ run('exam', async ({ ok, page }) => {
     const W = await p.evaluate(() => ({ ex: document.querySelector('.hub-ex').textContent, nx: document.querySelector('#hnext') && document.querySelector('#hnext').textContent,
       card: [...document.querySelectorAll('.hb-task[data-task="exam"] .hb-chk')].length, st: JSON.parse(localStorage.getItem('ga2_state')).path['01nor'] }));
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/hub-passed-' + scheme + '.png', fullPage: true });
-    ok('all lines passed → back on the hub: «Диалог пройден», exam card checked, «Диалог 2 ›», stage done', N(W.ex) === 'Диалог пройден' && W.card === 1 && N(W.nx) === 'Диалог 2 ›' && W.st.stage === 'done' && W.st.exam.passed);
+    ok('all lines passed → back on the hub: «Диалог пройден», exam card checked, «Диалог 02 ›», stage done', N(W.ex) === 'Диалог пройден' && W.card === 1 && N(W.nx) === 'Диалог 02 ›' && W.st.stage === 'done' && W.st.exam.passed);
     await ctx.close();
   }
   // partially passed exam reopened from the hub: status «Осталось пересдать 2 реплики», card pill «Дальше», opens the saved result

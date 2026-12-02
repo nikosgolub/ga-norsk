@@ -1,14 +1,14 @@
 // Dialog hub (design-review/2026-12-01-hub/SPEC.md §1, EXAM-SPEC §0–1 — owner 1.12 option Б): cover, exam status line (no «k из 3», no bar, no per-dialog
 // time), three practice tasks without a done state, two optional ones. Any task opens in any order; the one after the task used last is outlined with «Дальше».
-import { DIALOGS } from '../data/dialogs.js?v=26a406671a';
-import { cover } from '../data/covers.js?v=26a406671a';
-import { register, go, back } from '../core/router.js?v=26a406671a';
-import { L } from '../core/i18n.js?v=26a406671a';
-import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=26a406671a';
-import { replN } from './exam.js?v=26a406671a';
-import * as cards from '../features/cards.js?v=26a406671a';
-import { buzz } from '../core/tg.js?v=26a406671a';
-import { nbTitle, ruTitle } from './path.js?v=26a406671a';
+import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
+import { cover } from '../data/covers.js?v=14e1cf6a3a';
+import { register, go, back } from '../core/router.js?v=14e1cf6a3a';
+import { L } from '../core/i18n.js?v=14e1cf6a3a';
+import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=14e1cf6a3a';
+import { replN } from './exam.js?v=14e1cf6a3a';
+import * as cards from '../features/cards.js?v=14e1cf6a3a';
+import { buzz } from '../core/tg.js?v=14e1cf6a3a';
+import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=14e1cf6a3a';
 
 const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {
@@ -38,7 +38,7 @@ register('hub', (app, { i }) => {
   app.innerHTML = '<div class="hub">' +
     '<div class="top hub-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '">' + BACK + '</button></div>' +
     '<img class="hub-cv" src="' + cover(d.id) + '" alt="" width="640" height="400">' +
-    '<h1 class="hub-t" lang="nb">' + nbTitle(d) + '</h1><p class="hub-s">' + L('Диалог ', 'Dialogue ') + (i + 1) + ' · ' + ruTitle(d) + '</p>' +
+    '<h1 class="hub-t">' + numTitle(i) + '</h1><p class="hub-s">' + ruTitle(d) + '</p>' +
     (passed ? '<p class="hub-ex ok">' + CHK + L('Диалог пройден', 'Dialogue done') + '</p>'
       : '<p class="hub-ex">' + (left ? L('Осталось пересдать ', 'Left to retake: ') + replN(left) : L('Экзамен впереди', 'Exam ahead')) + '</p>') +
     '<p class="hub-sec">' + L('Занятия', 'Practice') + '</p>' +
@@ -46,7 +46,7 @@ register('hub', (app, { i }) => {
     '<p class="hub-sec">' + L('Экзамен', 'Exam') + '</p>' +
     row('exam', L('Сдай диалог', 'Pass the dialogue'), left ? L('Осталось пересдать ', 'Left to retake: ') + replN(left) : L('Скажи его целиком по памяти', 'Say it all from memory'),
       passed ? CHK : examRec ? '<span class="hub-pill">' + (left ? L('Дальше', 'Next') : L('Начать', 'Start')) + '</span>' : CHEV, examRec ? ' rec' : '') +
-    (passed && nx ? '<button class="hub-next" id="hnext">' + L('Диалог ', 'Dialogue ') + (i + 2) + '\u00a0›</button>' : '') +
+    (passed && nx ? '<button class="hub-next" id="hnext">' + L('Диалог ', 'Dialogue ') + dnum(i + 1) + '\u00a0›</button>' : '') +
     '<p class="hub-sec">' + L('Дополнительно', 'Extra') + '</p>' +
     row('words', L('Слова диалога', 'Dialogue words'), fresh ? L(newWords(fresh) + ' в\u00a0карточки', fresh + (fresh === 1 ? ' new word' : ' new words') + ' for the cards') : L('Все слова отмечены как знакомые', 'All words are marked as known'), CHEV) +
     row('chips', L('Собери реплику', 'Build a line'), L('Предложения из новых слов', 'Sentences from the new words'), CHEV) +

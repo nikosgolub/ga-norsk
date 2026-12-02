@@ -1,12 +1,12 @@
 // Мини-плеер на главной и в карточках: звук не гаснет при выходе из диалога.
-import { DIALOGS } from '../data/dialogs.js?v=26a406671a';
-import { cover } from '../data/covers.js?v=26a406671a';
-import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=26a406671a';
-import { go } from '../core/router.js?v=26a406671a';
-import { state } from '../core/store.js?v=26a406671a';
-import { dayDone, remaining, blockLen } from '../core/blocks.js?v=26a406671a';
-import { L } from '../core/i18n.js?v=26a406671a';
-import { nbTitle } from '../screens/path.js?v=26a406671a';
+import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
+import { cover } from '../data/covers.js?v=14e1cf6a3a';
+import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=14e1cf6a3a';
+import { go } from '../core/router.js?v=14e1cf6a3a';
+import { state } from '../core/store.js?v=14e1cf6a3a';
+import { dayDone, remaining, blockLen } from '../core/blocks.js?v=14e1cf6a3a';
+import { L } from '../core/i18n.js?v=14e1cf6a3a';
+import { nbTitle, numTitle } from '../screens/path.js?v=14e1cf6a3a';
 
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
@@ -22,10 +22,13 @@ export function mountMini(name, app){
     const d = DIALOGS[P.i];
     if(!el){ lastH = '';
       el = document.createElement('div'); el.className = 'mini glass'; document.body.appendChild(el); app.classList.add('has-mini');
-      el.onclick = e => { if(e.target.closest('.mini-pp')) toggle(); else go('dialog', { i: P.i, task: P.mode }); };
+      el.onclick = e => { const C = current() || P;
+        // owner bug 2.12: Play in Follow/Speak must not run without the text on screen (time counted as Follow) → open the task screen and play there
+        if(e.target.closest('.mini-pp') && (playing() || C.mode === 'listen')) toggle();
+        else go('dialog', { i: C.i, task: C.mode, autoplay: !playing() && e.target.closest('.mini-pp') ? true : undefined }); };
     }
     // MINI-PLAY UPDATE 1.12 (B): title on top, caption under it; time left of the block + Play/Pause inside a draining ring
-    const h = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t" lang="nb">' + nbTitle(d) + '</b><small>' + L('Диалог ', 'Dialogue ') + (P.i + 1) + ' · ' + (P.mode === 'follow' ? L('Следить', 'Follow') : P.mode === 'speak' ? L('Говорить', 'Speak') : L('Слушать', 'Listen')) + '</small></span>' +
+    const h = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t">' + numTitle(P.i) + '</b><small>' + (P.mode === 'follow' ? L('Следить', 'Follow') : P.mode === 'speak' ? L('Говорить', 'Speak') : L('Слушать', 'Listen')) + '</small></span>' +
       '<span class="mini-left num"></span><span class="mini-ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="trk" cx="26" cy="26" r="' + RR + '"/><circle class="arc" cx="26" cy="26" r="' + RR + '" stroke-dasharray="' + RC.toFixed(2) + '"/></svg>' +
       '<button class="mini-pp" aria-label="' + (playing() ? L('Пауза', 'Pause') : L('Играть', 'Play')) + '">' + (playing() ? PAUSE : PLAY) + '</button></span>';
     if(lastH !== h){ lastH = h; el.innerHTML = h; }   // rebuild only on a real change: a per-tick rebuild replaced the button mid-press (AD 2.12)

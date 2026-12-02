@@ -1,12 +1,12 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=26a406671a';
-import { state } from '../core/store.js?v=26a406671a';
-import { L } from '../core/i18n.js?v=26a406671a';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=26a406671a';
-import { blk, BLOCKS_PER_DAY } from '../core/blocks.js?v=26a406671a';
-import { DIALOGS } from '../data/dialogs.js?v=26a406671a';
-import { nbTitle } from './path.js?v=26a406671a';
-import { rerender } from '../core/router.js?v=26a406671a';
+import { register } from '../core/router.js?v=14e1cf6a3a';
+import { state } from '../core/store.js?v=14e1cf6a3a';
+import { L } from '../core/i18n.js?v=14e1cf6a3a';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=14e1cf6a3a';
+import { blk, BLOCKS_PER_DAY } from '../core/blocks.js?v=14e1cf6a3a';
+import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
+import { nbTitle, numTitle } from './path.js?v=14e1cf6a3a';
+import { rerender } from '../core/router.js?v=14e1cf6a3a';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];
@@ -42,7 +42,7 @@ function build(p){
       label: L('Прослушано сегодня', 'Listened today'), total, bars, goalLine: false, hourly: true,
       cmp: prev ? L('Вчера было ', 'Yesterday: ') + dur(prev) : L('Вчера занятий не было', 'No sessions yesterday'),
       rows: [[L('Блоков по 30 минут', 'Blocks of 30 minutes'), blk().done + L(' из ', ' of ') + BLOCKS_PER_DAY], [L('Дней подряд', 'Day streak'), String(streak())], [L('До цели дня', 'To the day goal'), total >= goal ? L('цель достигнута', 'goal reached') : dur(goal - total)]],
-      below: { title: L('По диалогам', 'By dialogue'), list: Object.keys(td).sort((a, b) => td[b] - td[a]).map(id => { const d = DIALOGS.find(x => x.id === id); return d ? [nbTitle(d), dur(td[id])] : null; }).filter(Boolean) }
+      below: { title: L('По диалогам', 'By dialogue'), list: Object.keys(td).sort((a, b) => td[b] - td[a]).map(id => { const d = DIALOGS.find(x => x.id === id); return d ? [numTitle(DIALOGS.indexOf(d)), dur(td[id])] : null; }).filter(Boolean) }
     };
   }
   if(p === 'week' || p === 'month'){
@@ -91,7 +91,7 @@ register('stats', app => {
   const rows = c.rows.map(r => '<div class="srow"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
   let below = '';
   if(c.below){
-    below = '<h2 class="sh2">' + c.below.title + '</h2>' + (c.below.list.length ? c.below.list.map(r => '<div class="srow"><span lang="nb" class="nbt">' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') : '<p class="mut">' + L('Сегодня ещё ничего не слушали', 'Nothing yet today') + '</p>');
+    below = '<h2 class="sh2">' + c.below.title + '</h2>' + (c.below.list.length ? c.below.list.map(r => '<div class="srow"><span class="nbt">' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') : '<p class="mut">' + L('Сегодня ещё ничего не слушали', 'Nothing yet today') + '</p>');
   } else if(c.modes){
     const mx = Math.max(1, c.modes.l, c.modes.f, c.modes.s);
     const line = (name, v, col) => '<div class="smode"><div class="smt"><span>' + name + '</span><b>' + dur(v) + '</b></div><div class="smbar"><i style="width:' + (v / mx * 100) + '%;background:var(' + col + ')"></i></div></div>';

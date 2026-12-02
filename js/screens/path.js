@@ -1,20 +1,24 @@
 // Path as a vertical thread (direction C): done = collapsed line with a check, current = ring node + expanded card, next = thumb + title.
-import { DIALOGS } from '../data/dialogs.js?v=26a406671a';
-import { cover } from '../data/covers.js?v=26a406671a';
-import { L } from '../core/i18n.js?v=26a406671a';
-import { dlgState, currentIndex } from '../core/path.js?v=26a406671a';
-import { register, go, back } from '../core/router.js?v=26a406671a';
+import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
+import { cover } from '../data/covers.js?v=14e1cf6a3a';
+import { L } from '../core/i18n.js?v=14e1cf6a3a';
+import { dlgState, currentIndex } from '../core/path.js?v=14e1cf6a3a';
+import { register, go, back } from '../core/router.js?v=14e1cf6a3a';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const nbTitle = d => esc(d.title.replace(/\s+[-–—]\s+(\d+)$/, ' · $1'));
+export const nbTitleRaw = d => d.title.replace(/\s+[-–—]\s+\d+$/, '');
+export const nbTitle = d => esc(nbTitleRaw(d));   // NUMBERS SPEC 2.12: no part suffix — the part lives only in ruTitle («…, часть 1»)
+export const dnum = i => String(i + 1).padStart(2, '0');   // the only place that builds the dialog ordinal 01…30
+export const dnSpan = i => '<span class="dn">' + dnum(i) + '</span>';   // list rows: a separate grid cell → the number hangs, wrapped titles keep one left edge (AD numbers review)
+export const numTitle = i => '<span class="dn">' + dnum(i) + '</span><span lang="nb">' + nbTitle(DIALOGS[i]) + '</span>';   // ordinal (muted, tabular) + nb title
 export const ruTitle = d => esc(d.sub.split(' · ')[0].replace(/^(.*?)(\s+[-–—]\s+(\d+))$/, (m, t, _x, n) => t + (/[?!]$/.test(t) ? ' · часть ' : ', часть ') + n));
 const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>';
 export const STAGE_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'], exam: ['Экзамен', 'Exam'], done: ['Пройден', 'Done'] };
 
 export const doneItem = i => { const d = DIALOGS[i];   // no time on done rows (owner 1.12: hours must not read as a norm)
-  return '<button class="ti done" data-i="' + i + '"><span class="nd ok" aria-label="' + L('Пройден', 'Done') + '">' + CHECK + '</span><span class="tl"><b lang="nb">' + nbTitle(d) + '</b></span></button>'; };
+  return '<button class="ti done" data-i="' + i + '"><span class="nd ok" aria-label="' + L('Пройден', 'Done') + '">' + CHECK + '</span><span class="tl hang">' + dnSpan(i) + '<b lang="nb">' + nbTitle(d) + '</b></span></button>'; };
 export const nextItem = (i, current = false) => { const d = DIALOGS[i];
-  return '<button class="ti nx' + (current ? ' is-cur' : '') + '" data-i="' + i + '"><span class="nd ' + (current ? 'ring' : 'hol') + '"></span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx"><b lang="nb">' + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
+  return '<button class="ti nx' + (current ? ' is-cur' : '') + '" data-i="' + i + '"><span class="nd ' + (current ? 'ring' : 'hol') + '"></span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx hang">' + dnSpan(i) + '<b lang="nb">' + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
 // The rail ends at the centre of the last row's dot (was a bg-coloured mask that painted over «Как это работает», owner bug 1.12).
 // Both ends are measured: the rail starts at the first dot's centre (it poked out through the ring's halo, owner bug 1.12).
 const dotC = row => { const nd = row && row.querySelector(':scope > .nd'); return nd ? row.offsetTop + nd.offsetTop + nd.offsetHeight / 2 : null; };   // layout offsets: not shifted by the rows' rise animation

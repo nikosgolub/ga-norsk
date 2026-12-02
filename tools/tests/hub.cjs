@@ -10,7 +10,7 @@ run('hub', async ({ ok, page }) => {
     const [ctx, p] = await page(ST({ stage: 'follow', sec: { l: 4000, f: 0, s: 0 }, heard: [], rec: {}, last: 'listen', at: 1 }), { scheme, w, h });
     await p.waitForSelector('#go'); await p.waitForTimeout(300);
     const H = await p.evaluate(() => ({ lab: document.querySelector('.ccard .lab').textContent + ' | ' + document.querySelector('.ccard .cap').textContent, btn: document.querySelector('#go').textContent }));
-    ok(T + ': Home card «Диалог 1 · Слушать» (last used task), no «из 3 заданий», button «Продолжить» (' + N(H.lab) + ')', /^Диалог 1 · Слушать \| /.test(N(H.lab)) && !/из 3/.test(N(H.lab)) && H.btn === 'Продолжить');
+    ok(T + ': Home card «Слушать» (last used task), title «01 Vekkerklokka…», no «из 3 заданий», button «Продолжить» (' + N(H.lab) + ')', /^Слушать \| /.test(N(H.lab)) && /^01 ?Vekkerklokka/.test(N(await p.evaluate(() => document.querySelector('.ccard .ct').textContent))) && !/из 3/.test(N(H.lab)) && H.btn === 'Продолжить');
     await p.click('.ccard .ct'); await p.waitForSelector('.hub'); await p.waitForTimeout(400);
     const U = await p.evaluate(() => { const ts = [...document.querySelectorAll('.hb-task')], cv = document.querySelector('.hub-cv').getBoundingClientRect();
       return { audio: !document.querySelector('.mini'), ex: document.querySelector('.hub-ex') && document.querySelector('.hub-ex').textContent, noBar: !document.querySelector('.hub-bar') && !document.querySelector('.hub-prog') && !document.querySelector('.hb-chk'), noH: !/\d\s*(ч|мин)/.test(document.querySelector('.hub').textContent),
@@ -28,7 +28,7 @@ run('hub', async ({ ok, page }) => {
     const A = await p.evaluate(() => ({ rec: document.querySelector('.hb-task.rec').dataset.task, st: JSON.parse(localStorage.getItem('ga2_state')).path['01nor'] }));
     ok(T + ': after Говорить → Слушать recommended (cycle), last saved, dialog not done', A.rec === 'listen' && A.st.last === 'speak' && A.st.stage !== 'done');
     await p.click('#bk'); await p.waitForSelector('.ccard'); await p.waitForTimeout(300);
-    ok(T + ': Home card follows: «Диалог 1 · Говорить»', /^Диалог 1 · Говорить/.test(N(await p.evaluate(() => document.querySelector('.ccard .lab').textContent))));
+    ok(T + ': Home card follows: «Говорить»', /^Говорить/.test(N(await p.evaluate(() => document.querySelector('.ccard .lab').textContent))));
     if(scheme === 'dark' && w === 393){                 // mini-player → the task it plays; Path row → hub
       await p.click('.ccard .ct'); await p.waitForSelector('.hub'); await p.click('[data-task="follow"]'); await p.waitForSelector('#kh .kl');
       await p.evaluate(() => { const a = document.querySelector('#play'); if(a.getAttribute('aria-label') === 'Играть') a.click(); }); await p.waitForTimeout(500);
@@ -42,7 +42,7 @@ run('hub', async ({ ok, page }) => {
       ok('Слушать from the hub: square cover, no switch, no «Готово»', await p.evaluate(() => !document.querySelector('.seg3') && !!document.querySelector('.m-listen .art') && !document.querySelector('#done')));
       await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForTimeout(400);
       if(!(await p.$('.ccard'))){ await p.click('.tab[data-tab="home"]'); await p.waitForSelector('.ccard'); }
-      ok('Home follows the dialog used last (dialog 2 opened from the path)', /^Диалог 2/.test(N(await p.evaluate(() => document.querySelector('.ccard .lab').textContent))));
+      ok('Home follows the dialog used last (dialog 2 opened from the path)', /^02/.test(N(await p.evaluate(() => document.querySelector('.ccard .ct').textContent))));
     }
     await ctx.close();
   }
@@ -50,6 +50,6 @@ run('hub', async ({ ok, page }) => {
   const [c2, p2] = await page(ST({ stage: 'done', sec: { l: 100, f: 0, s: 0 }, heard: [], rec: {} }));
   await p2.waitForSelector('.ccard'); await p2.click('.tab[data-tab="path"]'); await p2.waitForSelector('.ti[data-i="0"]'); await p2.click('.ti[data-i="0"]'); await p2.waitForSelector('.hub');
   const D = await p2.evaluate(() => ({ ex: document.querySelector('.hub-ex').textContent, chk: !!document.querySelector('.hub-ex .hb-chk'), nx: document.querySelector('#hnext') && document.querySelector('#hnext').textContent }));
-  ok('passed dialog: «Диалог пройден» with a check, «Диалог 2 ›»', N(D.ex) === 'Диалог пройден' && D.chk && N(D.nx) === 'Диалог 2 ›');
+  ok('passed dialog: «Диалог пройден» with a check, «Диалог 02 ›»', N(D.ex) === 'Диалог пройден' && D.chk && N(D.nx) === 'Диалог 02 ›');
   await c2.close();
 });

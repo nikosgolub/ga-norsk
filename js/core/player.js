@@ -1,14 +1,15 @@
 // Аудио-синглтон: звук живёт вне экрана — «Назад» его не гасит, на главной и в карточках остаётся мини-плеер.
 // Остановка — только по паузе или при смене диалога (ревью 28.11, правка 2).
-import { DIALOGS } from '../data/dialogs.js?v=26a406671a';
-import { cover } from '../data/covers.js?v=26a406671a';
-import { L } from './i18n.js?v=26a406671a';
-import { state } from './store.js?v=26a406671a';
-import { trackAudio } from './clock.js?v=26a406671a';
-import { daySec } from './path.js?v=26a406671a';
-import { remaining, blk, ensureBlocks, isLongAfter, BLOCKS_PER_DAY } from './blocks.js?v=26a406671a';
-import { update } from './store.js?v=26a406671a';
-import { setMediaSession } from '../features/mediasession.js?v=26a406671a';
+import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
+import { cover } from '../data/covers.js?v=14e1cf6a3a';
+import { L } from './i18n.js?v=14e1cf6a3a';
+import { state } from './store.js?v=14e1cf6a3a';
+import { trackAudio } from './clock.js?v=14e1cf6a3a';
+import { daySec } from './path.js?v=14e1cf6a3a';
+import { dnum, nbTitleRaw } from '../screens/path.js?v=14e1cf6a3a';
+import { remaining, blk, ensureBlocks, isLongAfter, BLOCKS_PER_DAY } from './blocks.js?v=14e1cf6a3a';
+import { update } from './store.js?v=14e1cf6a3a';
+import { setMediaSession } from '../features/mediasession.js?v=14e1cf6a3a';
 
 let P = null;
 const subs = new Set();
@@ -28,7 +29,7 @@ export function load(i, mode){
   audio.playbackRate = 1;   // owner 2.12: always the speaker's own speed
   P = { i, id: d.id, audio, mode: mode || 'listen' };
   P.clock = trackAudio(audio, d.id, () => (P && P.mode === 'listen' ? 'l' : P && P.mode === 'speak' ? null : 'f'));   // Говорить: the reference line is not counted, the session button is (SPEAK-SPEC §4)
-  P.off = setMediaSession(audio, { title: d.title, artist: 'Gå! · ' + L('Диалог ', 'Dialogue ') + (i + 1), cover: cover(d.id) });
+  P.off = setMediaSession(audio, { title: nbTitleRaw(d), artist: 'Gå! · ' + dnum(i), cover: cover(d.id) });
   ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'error'].forEach(e => audio.addEventListener(e, notify));
   audio.addEventListener('timeupdate', blockTick);
   notify();
