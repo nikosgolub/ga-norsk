@@ -66,7 +66,7 @@
 .seg button[aria-selected=true]{background:var(--ink);color:var(--on-ink)}
 .listen{padding:var(--sp-8) var(--sp-5) calc(var(--dock-h,160px) + var(--sp-2));gap:var(--sp-1);max-width:none}
 .listen .art{aspect-ratio:16/10;max-height:min(221px,30dvh);border-radius:var(--r-sheet);margin:0 0 var(--sp-4);width:100%;object-fit:cover}
-.listen .lt{font-size:var(--t-h1);font-weight:800;line-height:var(--t-h1-lh)}
+.listen .lt{font-size:var(--t-h2);font-weight:800;line-height:var(--t-h2-lh)}
 .listen .one{font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2)}
 .lday{display:flex;align-items:center;gap:var(--sp-4);margin-top:var(--sp-5)}
 .lday svg{flex-shrink:0}

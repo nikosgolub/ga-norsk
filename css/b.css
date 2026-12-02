@@ -38,7 +38,7 @@ body{font-weight:400}
 /* Listen */
 .listen{padding:var(--m) var(--m) calc(var(--dock-h,160px) + 16px);gap:0}
 .listen .art{aspect-ratio:16/10;max-height:none;border-radius:24px;margin:0;width:100%;object-fit:cover}
-.listen .lt{font-size:var(--t-h1);line-height:var(--t-h1-lh);margin-top:24px}
+.listen .lt{font-size:var(--t-h2);line-height:var(--t-h2-lh);margin-top:24px;text-wrap:balance}
 .listen .sub{font-size:var(--t-ui);line-height:var(--t-ui-lh);color:var(--ink-2);margin-top:8px}
 .listen .stat{font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2);margin-top:12px}
 .nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border-radius:24px;min-height:60px;padding:8px 8px 8px 20px;margin-top:24px;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:500}
@@ -72,7 +72,7 @@ body{font-weight:400}
 .nudge .pill-btn{background:var(--accent-btn);color:var(--on-accent)}
 @media (max-height:720px){
   .listen .art{max-height:20dvh}
-  .listen .lt{font-size:var(--t-h1);line-height:var(--t-h1-lh);margin-top:16px}
+  .listen .lt{font-size:var(--t-h2);line-height:var(--t-h2-lh);margin-top:16px}
 }
 /* Cards, review, onboarding, sheets */
 .crow{border-radius:24px;padding:20px 24px}
@@ -232,7 +232,7 @@ html.has-ftr .rwrap{min-height:calc(100dvh - var(--hdr-h) - var(--ftr-h) - 96px)
 /* Round 9: cards = folders per dialog */
 .crow.fold{gap:16px;padding:16px 20px}
 .crow.fold img{width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none;background:var(--paper)}
-.crow.fold .ctx-b b{font-size:var(--t-row);line-height:var(--t-row-lh);font-weight:600}
+.crow.fold .ctx-b b{font-size:var(--t-row);line-height:var(--t-row-lh);font-weight:600;text-wrap:balance}
 .crow.fold .chev{color:var(--ink-3);flex:none;display:grid;place-items:center}
 .crow.fold.soon{opacity:1;background:none;border:2px dashed var(--line);padding:12px 16px;cursor:default}
 .crow.fold.soon img{filter:grayscale(1);opacity:.45}
@@ -446,7 +446,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 /* Слушать: square cover r32, title 28/32, translation 16, first-visit one-liner */
 .m-listen .listen .art{aspect-ratio:1/1;border-radius:32px;max-height:none;height:auto;width:min(100%,calc(100dvh - 505px));min-width:160px;flex:none}
 .tg-native .m-listen .listen .art{width:min(100%,calc(100dvh - 450px))}   /* no own Back row in Telegram */   /* AD edit 6: title + hint stay above the player on short screens */
-.m-listen .listen .lt{font-size:var(--t-h1);line-height:var(--t-h1-lh);letter-spacing:-.03em;margin-top:20px;text-wrap:balance}
+.m-listen .listen .lt{font-size:var(--t-h2);line-height:var(--t-h2-lh);letter-spacing:-.03em;margin-top:20px;text-wrap:balance}
 .m-listen .listen .sub{font-size:var(--t-ui);line-height:var(--t-ui-lh);margin-top:4px}
 .hint1{margin-top:20px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-3)}   /* AD edit 7 */
 /* Говорить · После диктора: «Твоя очередь» row under the current line */
@@ -462,7 +462,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .tg-native .hub-top{display:none}
 .hub-cv{display:block;width:100%;aspect-ratio:16/10;height:auto;object-fit:cover;border-radius:28px;margin-top:8px;background:var(--surface)}
 .theme-light .hub-cv{box-shadow:inset 0 0 0 1px rgba(20,20,20,.06);outline:1px solid rgba(20,20,20,.06);outline-offset:-1px}
-.hub-t{font-size:var(--t-h1);line-height:var(--t-h1-lh);font-weight:600;letter-spacing:-.03em;margin:16px 0 2px}
+.hub-t{font-size:var(--t-h2);line-height:var(--t-h2-lh);text-wrap:balance;font-weight:600;letter-spacing:-.03em;margin:16px 0 2px}
 .hub-s{font-size:var(--t-ui);line-height:var(--t-ui-lh);color:var(--ink-2);text-wrap:pretty}
 .hub-prog{display:flex;justify-content:space-between;gap:12px;margin:16px 0 8px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600;color:var(--ink-2)}
 .hub-ex{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600;color:var(--ink-2)}
@@ -588,7 +588,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .tg-native .ex-bk{visibility:hidden}
 .ex-info{grid-column:2;text-align:center;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2)}
 .ex-info b{color:var(--ink);font-weight:600}
-.ex-h{font-size:var(--t-h1);line-height:var(--t-h1-lh);font-weight:700;letter-spacing:-.02em;margin:8px 0 8px;text-wrap:balance}
+.ex-h{font-size:var(--t-h2);line-height:var(--t-h2-lh);font-weight:700;letter-spacing:-.02em;margin:8px 0 8px;text-wrap:balance}
 .ex-h.c,.ex-lead.c{text-align:center}
 .ex-lead{font-size:var(--t-body);line-height:var(--t-body-lh);color:var(--ink-2);margin:0 0 20px;text-wrap:pretty}
 .ex-note{background:var(--surface);border-radius:18px;padding:12px 16px;font-size:var(--t-sm);line-height:var(--t-sm-lh);text-wrap:wrap}
@@ -611,7 +611,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .ex-mic.live .ex-r2{transform:scale(calc(1 + var(--lv) * .16))}
 .ex-btn{align-self:center;display:flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:24px;background:#7D7AFF;color:#141414;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:700}
 .ex-link{align-self:center;height:44px;padding:0 16px;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:600;color:var(--ink-2)}
-.ex-timer{text-align:center;font-size:var(--t-word);line-height:var(--t-word-lh);font-weight:700;font-variant-numeric:tabular-nums;margin:24px 0 0}
+.ex-timer{text-align:center;font-size:var(--t-num);line-height:var(--t-num-lh);font-weight:700;font-variant-numeric:tabular-nums;margin:24px 0 0}
 .ex-k{text-align:center;font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2);margin:4px 0 24px;text-wrap:balance}
 .ex-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:calc(12 * 28px);margin:0 auto}
 .ex-dots i{width:22px;height:8px;border-radius:4px;background:var(--ring-track);transition:background-color .2s,opacity .2s}
