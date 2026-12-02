@@ -1,25 +1,25 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=4eeab39851';
-import { cover } from '../data/covers.js?v=4eeab39851';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=4eeab39851';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=4eeab39851';
-import { TASK_LABEL } from './hub.js?v=4eeab39851';
-import { ringSVG, setRing } from '../core/ring.js?v=4eeab39851';
-import { GA_LOGO } from '../core/logo.js?v=4eeab39851';
-import * as P from '../core/player.js?v=4eeab39851';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle } from './path.js?v=4eeab39851';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=4eeab39851';
-import { number, dayDone } from '../core/blocks.js?v=4eeab39851';
-import { register, go, rerender } from '../core/router.js?v=4eeab39851';
-import { toggleTheme } from '../core/theme.js?v=4eeab39851';
-import { state, update } from '../core/store.js?v=4eeab39851';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=4eeab39851';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=4eeab39851';
-import * as cards from '../features/cards.js?v=4eeab39851';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=4eeab39851';
-import { TR_ICON } from './dialog.js?v=4eeab39851';
-import { SND } from '../features/wordcard.js?v=4eeab39851';
-import { typo } from '../core/typo.js?v=4eeab39851';
+import { DIALOGS } from '../data/dialogs.js?v=eccbbe1f7f';
+import { cover } from '../data/covers.js?v=eccbbe1f7f';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=eccbbe1f7f';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=eccbbe1f7f';
+import { TASK_LABEL } from './hub.js?v=eccbbe1f7f';
+import { ringSVG, setRing } from '../core/ring.js?v=eccbbe1f7f';
+import { GA_LOGO } from '../core/logo.js?v=eccbbe1f7f';
+import * as P from '../core/player.js?v=eccbbe1f7f';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle } from './path.js?v=eccbbe1f7f';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=eccbbe1f7f';
+import { number, dayDone } from '../core/blocks.js?v=eccbbe1f7f';
+import { register, go, rerender } from '../core/router.js?v=eccbbe1f7f';
+import { toggleTheme } from '../core/theme.js?v=eccbbe1f7f';
+import { state, update } from '../core/store.js?v=eccbbe1f7f';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=eccbbe1f7f';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=eccbbe1f7f';
+import * as cards from '../features/cards.js?v=eccbbe1f7f';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=eccbbe1f7f';
+import { TR_ICON } from './dialog.js?v=eccbbe1f7f';
+import { SND } from '../features/wordcard.js?v=eccbbe1f7f';
+import { typo } from '../core/typo.js?v=eccbbe1f7f';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
@@ -55,21 +55,21 @@ function aboutHTML(){
   const [y, m, d] = PUBLISHED.split('-').map(Number), yr = y !== new Date().getFullYear() ? '\u00a0' + y : '';
   const date = L(d + '\u00a0' + MON.ru[m - 1] + (m === 5 ? '' : '.') + yr, MON.en[m - 1] + '\u00a0' + d + yr);
   const v = L('Версия', 'Version') + '\u00a0' + VERSION;
-  return '<div class="about"><p class="ab-v" title="' + BUILD + '" aria-label="' + v + ', ' + date + ', ' + L('сборка', 'build') + ' ' + BUILD + '">' + v + '\u00a0·\u00a0' + date + '</p>' +
+  return '<div class="about"><button class="ab-v" id="abv" title="' + BUILD + '" aria-label="' + v + ', ' + date + ', ' + L('сборка', 'build') + ' ' + BUILD + '. ' + L('Что нового', 'What\'s new') + '">' + v + '\u00a0·\u00a0' + date + '</button>' +   // AD 2.12: reopens «Что нового»
     '<a class="ab-l" id="author" href="' + AUTHOR + '" target="_blank" rel="noopener">' + L('Связаться с автором', 'Contact the author') + '</a></div>';
 }
 // «Что нового» (HOW-TO SPEC §2): once per key for existing users; new users get w1 marked at the end of the method intro.
 // Next release = a new key + new rows (max 3). The «Как пользоваться ›» link joins when the guide screen ships (§3).
 const NEWS = 'w1';
-const newsRow = (ic, t, b) => '<div class="wn-r"><span class="wn-i" aria-hidden="true">' + ic + '</span><span><b>' + t + '</b><small>' + b + '</small></span></div>';
-function whatsNew(){
-  if(!state.onboarded || (state.news && state.news[NEWS]) || popupOpen() || document.querySelector('.modal') || document.documentElement.classList.contains('is-ob')) return;
+const newsRow = (ic, t, b) => '<div class="wn-r"><span class="wn-i" aria-hidden="true">' + ic + '</span><span class="wn-t"><b>' + t + '</b><small>' + b + '</small></span></div>';
+function whatsNew(force){
+  if(!force && !state.onboarded || (!force && state.news && state.news[NEWS]) || popupOpen() || document.querySelector('.modal') || document.documentElement.classList.contains('is-ob')) return;
   const seen = () => update(s => { (s.news || (s.news = {}))[NEWS] = true; });
   const p = popup({ k: 'wn', title: L('Что нового', 'What\'s new'),
     extra: '<div class="wn">' +
       newsRow('🙂', L('Значок к слову', 'Icon for a word'), L('Поставь картинку-напоминалку в карточке слова. Она появится в тексте и в карточках.', 'Pick a reminder picture in the word card. It shows up in the text and in cards.')) +
       newsRow(SND, L('Слово голосом', 'Hear the word'), L('В карточке слова — динамик: слово или вся фраза голосом диктора.', 'The speaker in the word card plays the word or the whole phrase.')) +
-      newsRow(TR_ICON, L('Перевод внизу', 'Translation moved'), L('Кнопка перевода теперь на панели\u00a0плеера, слева.', 'The translate button is now on the player bar, on the left.')) + '</div>',
+      newsRow(TR_ICON, L('Перевод внизу', 'Translation moved'), L('Кнопка перевода теперь на\u00a0панели плеера,\u00a0слева.', 'The translate button is now on the player bar, on the left.')) + '</div>',
     primary: { label: L('Понятно', 'Got it'), on: () => { seen(); closePopup(); } },
     onClose: () => { seen(); closePopup(); } });
   typo(p.el);
@@ -92,6 +92,7 @@ register('home', app => {
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>' + aboutHTML();
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
   app.querySelector('#how').onclick = () => go('onboarding');
+  app.querySelector('#abv').onclick = () => { buzz('tap'); whatsNew(true); };
   app.querySelector('#author').onclick = e => { buzz('tap'); if(inTelegram && TG.openTelegramLink){ e.preventDefault(); try{ TG.openTelegramLink(AUTHOR); }catch(x){ location.href = AUTHOR; } } };
   const gob = app.querySelector('#go');
   app.querySelector('.ccard').onclick = () => gob ? go('hub', { i: cur }) : openBreak();   // the whole card (and its button) opens the hub (AD live check 1.12)     // the button starts the sound right away

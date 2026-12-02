@@ -2,26 +2,26 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=4eeab39851';
-import { cover } from '../data/covers.js?v=4eeab39851';
-import { register, back, go } from '../core/router.js?v=4eeab39851';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=4eeab39851';
-import { state, update } from '../core/store.js?v=4eeab39851';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=4eeab39851';
-import * as P from '../core/player.js?v=4eeab39851';
-import { endBlock } from '../core/player.js?v=4eeab39851';
-import { karaoke } from '../features/karaoke.js?v=4eeab39851';
-import { speakView } from '../features/speakview.js?v=4eeab39851';
-import { buzz, swipes } from '../core/tg.js?v=4eeab39851';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=4eeab39851';
-import { toast } from '../features/toast.js?v=4eeab39851';
-import { hint, seen, markSeen } from '../features/hints.js?v=4eeab39851';
-import { BUILD } from '../core/build.js?v=4eeab39851';
-import { nbTitle, ruTitle } from './path.js?v=4eeab39851';
-import { TASK_LABEL } from './hub.js?v=4eeab39851';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=4eeab39851';
-import { ringSVG, setRing } from '../core/ring.js?v=4eeab39851';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=4eeab39851';
+import { DIALOGS } from '../data/dialogs.js?v=eccbbe1f7f';
+import { cover } from '../data/covers.js?v=eccbbe1f7f';
+import { register, back, go } from '../core/router.js?v=eccbbe1f7f';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=eccbbe1f7f';
+import { state, update } from '../core/store.js?v=eccbbe1f7f';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=eccbbe1f7f';
+import * as P from '../core/player.js?v=eccbbe1f7f';
+import { endBlock } from '../core/player.js?v=eccbbe1f7f';
+import { karaoke } from '../features/karaoke.js?v=eccbbe1f7f';
+import { speakView } from '../features/speakview.js?v=eccbbe1f7f';
+import { buzz, swipes } from '../core/tg.js?v=eccbbe1f7f';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=eccbbe1f7f';
+import { toast } from '../features/toast.js?v=eccbbe1f7f';
+import { hint, seen, markSeen } from '../features/hints.js?v=eccbbe1f7f';
+import { BUILD } from '../core/build.js?v=eccbbe1f7f';
+import { nbTitle, ruTitle } from './path.js?v=eccbbe1f7f';
+import { TASK_LABEL } from './hub.js?v=eccbbe1f7f';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=eccbbe1f7f';
+import { ringSVG, setRing } from '../core/ring.js?v=eccbbe1f7f';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=eccbbe1f7f';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -37,7 +37,7 @@ register('dialog', (app, { i, task, autoplay }) => {
   const d = DIALOGS[i];
   const mode = ['listen', 'follow', 'speak'].includes(task) ? task : recTask(d.id);
   setLast(d.id, mode);                                             // the hub recommends the task after this one; Home shows it
-  let counted = false, showTr = false, timing = null, offline = false, kar = null, sv = null, disposed = false, resume = false;
+  let io = null, counted = false, showTr = false, timing = null, offline = false, kar = null, sv = null, disposed = false, resume = false;
   const speak = mode === 'speak';
   const player = P.load(i, mode);
   const audio = player.audio;
@@ -60,8 +60,9 @@ register('dialog', (app, { i, task, autoplay }) => {
     app.innerHTML =
       '<div class="dlg m-' + mode + (mode === 'speak' ? ' m-follow' : '') + (animate ? '' : ' still') + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
-        '<div class="dlg-top v3"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
-          '<div class="dinfo"><p class="dinfo-l" id="binfo"></p><span class="top-slot" id="tring"></span></div>' +
+        '<div class="dlg-top v3 v4"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
+          (mode === 'listen' ? '' : '<button class="dt-ttl" id="dtt" lang="nb" tabindex="-1" aria-hidden="true">' + nbTitle(d).replace(/ · \d+$/, '') + '</button>') +   // COLLAPSE SPEC 2.12: compact title once the sheet header scrolled away
+          '<h1 class="vh" id="binfo"></h1><span class="top-slot" id="tring"></span>' +   // owner 2.12: no visible info row; ring + timer sit in the Back row (the label stays for screen readers)
         '</div>' +
         (mode === 'listen' ? listenBody(total) : followBody()) +
         '<div class="dock glass" id="dock">' +
@@ -127,6 +128,15 @@ register('dialog', (app, { i, task, autoplay }) => {
 
   function bind(){
     const q = s => app.querySelector(s);
+    // collapsing sheet header (COLLAPSE SPEC 2.12): the header scrolls with the lines; once its title is under the sheet's top edge
+    // the compact title fades into the Back row; tap → back to the top. Not while a hint is open.
+    if(io){ io.disconnect(); io = null; }
+    const dtt = q('#dtt'), sc = q('#sc'), nb = q('.sh-nb');
+    if(dtt && sc && nb && window.IntersectionObserver){
+      io = new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.bottom <= e.rootBounds.top + 1 && !document.querySelector('.hint.on'); dtt.classList.toggle('on', on); sc.parentNode.classList.toggle('clp', on); dtt.tabIndex = on ? 0 : -1; dtt.setAttribute('aria-hidden', String(!on)); }, { root: sc, threshold: 0 });
+      io.observe(nb);
+      dtt.onclick = () => { buzz('tap'); sc.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+    }
     q('#bk').onclick = back;
     // «Перевод» only flips a class: no re-render of the lines (rebuilding 20 blurred lines froze iPhones)
     const trb = q('#tr'); if(trb) trb.onclick = () => { showTr = !showTr; trb.classList.toggle('on', showTr); trb.setAttribute('aria-pressed', showTr); const kh = app.querySelector('#kh'); if(kh) kh.classList.toggle('tr-on', showTr); };
@@ -214,5 +224,5 @@ register('dialog', (app, { i, task, autoplay }) => {
 
   draw();
   if(autoplay && !speak && audio.paused) audio.play().catch(() => {});
-  return () => { sessStop(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
+  return () => { if(io) io.disconnect(); sessStop(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
 });

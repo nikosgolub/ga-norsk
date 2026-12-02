@@ -1,4 +1,4 @@
-// Task screens (hub SPEC 1.12, built on three-modes): header = Back + info row «Блок N из 6» with the ring (no switch);
+// Task screens (hub SPEC 1.12, built on three-modes): header = Back + ring/timer in one row (owner 2.12: info row hidden, kept for screen readers; no switch);
 // Слушать = square cover, title, translation, no text lines / bar; Говорить (SPEAK-SPEC 1.12) = silent text, a tap plays one line and stops,
 // «Я говорю» runs the session timer (counted as Говорить), the reference line is not counted.
 const { run, dk, base, SIZES, SCHEMES, toTask } = require('./lib.cjs');
@@ -13,6 +13,9 @@ run('modes', async ({ ok, page }) => {
       return { seg: !!document.querySelector('.seg3'), info: document.querySelector('#binfo').textContent, ring: !!document.querySelector('#tring .rg'),
         sq: Math.abs(art.width - art.height) < 2 && art.width <= innerWidth - 47 && (innerHeight < 800 || Math.abs(art.width - (innerWidth - 48)) < 2), below: document.querySelector('.hint1').getBoundingClientRect().bottom <= document.querySelector('#dock').getBoundingClientRect().top, r: getComputedStyle(document.querySelector('.m-listen .art')).borderRadius, lines: !!document.querySelector('#kh'), bar: !!document.querySelector('.listen #bstrip'), hint: !!document.querySelector('.hint1'), sx: document.documentElement.scrollWidth <= innerWidth }; });
     ok(T + ': header: no mode switch, info «Слушать · Блок 1 из 6» + ring', !L1.seg && N(L1.info) === 'Слушать · Блок 1 из 6' && L1.ring && L1.sx);
+    const HR = await p.evaluate(() => { const b = document.querySelector('#bk').getBoundingClientRect(), t = document.querySelector('#tring').getBoundingClientRect(), i = document.querySelector('#binfo').getBoundingClientRect(), sh = document.querySelector('.dlg-top').getBoundingClientRect();
+      return { hidden: i.width <= 1 && i.height <= 1, mid: Math.abs((b.top + b.bottom) / 2 - (t.top + t.bottom) / 2), right: Math.round(innerWidth - t.right), row: Math.round(sh.bottom - b.bottom) }; });
+    ok(T + ': owner 2.12: no visible info row; ring + timer in the Back row, right, centred on Back (' + JSON.stringify(HR) + ')', HR.hidden && HR.mid < 1 && HR.right <= 24 && HR.row <= 1);
     ok(T + ': Слушать: square cover r32 (screen − 48, smaller on short screens), hint above the player, no text lines / block bar', L1.sq && L1.below && L1.r === '32px' && !L1.lines && !L1.bar && L1.hint);
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/listen-' + scheme + '.png' });
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(800);

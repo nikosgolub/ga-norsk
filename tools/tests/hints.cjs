@@ -20,6 +20,12 @@ run('hints', async ({ ok, page }) => {
     ok(T + ': «Понятно» closes it and marks w1', !(await p.$('.pop-card')) && (await st(p)).news.w1 === true);
     await flush(p); await p.reload(); await p.waitForSelector('#go'); await p.waitForTimeout(1300);
     ok(T + ': not shown again', !(await p.$('.pop-card[data-k="wn"]')));
+    await p.click('#abv'); await p.waitForSelector('.pop-card[data-k="wn"]', { timeout: 3000 }).catch(() => {});
+    const R = await p.evaluate(() => { const rows = [...document.querySelectorAll('.wn-r small')].map(e => { const r = document.createRange(); r.selectNodeContents(e); const rs = [...r.getClientRects()]; return Math.max(...rs.map(x => x.right)); }), btn = document.querySelector('#pop-main').getBoundingClientRect(), card = document.querySelector('.pop-card').getBoundingClientRect(), v = document.querySelector('#abv');
+      return { rows, full: btn.width > card.width - 60, ragged: Math.max(...rows) - Math.min(...rows) };
+    }).catch(() => null);
+    ok(T + ': version line reopens «Что нового» (already seen); «Понятно» full width; rows share one measure (' + (R && R.ragged.toFixed(0)) + ' px)', !!R && R.full && R.ragged < 60);
+    const vh = await p.evaluate(() => 1);
     await ctx.close();
   }
   { // new user: method intro first, w1 marked at its end, never the popup

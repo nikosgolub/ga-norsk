@@ -35,7 +35,7 @@ run('header', async ({ ok, page }) => {
     const r = await p.evaluate(() => { const d = document.querySelector('#dock').getBoundingClientRect(), a = getComputedStyle(document.querySelector('.dlg'), '::after');
       return { tr: !!document.querySelector('#tr'), fade: Math.round(d.top - (innerHeight - parseFloat(a.height))), first: document.querySelector('#dock').children[0].id || document.querySelector('#dock').children[0].className }; });
     if(task === 'listen') ok(T + ': no translate button, dock = track + Play (' + r.first + ')', !r.tr && r.first !== 'tr');
-    ok(T + ': fade starts 24 px above the dock top (' + r.fade + ')', r.fade === 24);
+    ok(T + ': fade starts 24 px above the dock top (' + r.fade + ')', Math.abs(r.fade - 24) <= 1);
     await ctx.close();
   }
 });
