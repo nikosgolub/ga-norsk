@@ -58,7 +58,7 @@ function aboutHTML(){
     '<a class="ab-l" id="author" href="' + AUTHOR + '" target="_blank" rel="noopener">' + L('Связаться с автором', 'Contact the author') + '</a></div>';
 }
 // «Что нового» (HOW-TO SPEC §2): once per key for existing users; new users get w1 marked at the end of the method intro.
-// Next release = a new key + new rows (max 3). The «Как пользоваться ›» link joins when the guide screen ships (§3).
+// Next release = a new key + new rows (max 3). «Как пользоваться ›» under the button opens the guide (§3).
 const NEWS = 'w1';
 const newsRow = (ic, t, b) => '<div class="wn-r"><span class="wn-i" aria-hidden="true">' + ic + '</span><span class="wn-t"><b>' + t + '</b><small>' + b + '</small></span></div>';
 function whatsNew(force){
@@ -70,6 +70,7 @@ function whatsNew(force){
       newsRow(icon('volume-2', 16), L('Слово голосом', 'Hear the word'), L('В карточке слова — динамик: слово или вся фраза голосом диктора.', 'The speaker in the word card plays the word or the whole phrase.')) +
       newsRow(icon('languages', 16), L('Перевод внизу', 'Translation moved'), L('Кнопка перевода теперь слева на панели плеера.', 'The translate button has moved to the left side of the player bar.')) + '</div>',
     primary: { label: L('Понятно', 'Got it'), on: () => { seen(); closePopup(); } },
+    link: { label: L('Как пользоваться ›', 'How to use ›'), on: () => { seen(); closePopup(); go('guide'); } },
     onClose: () => { seen(); closePopup(); } });
   typo(p.el);
   seen();   // shown once: closing the app with it open still counts
@@ -88,9 +89,11 @@ register('home', app => {
     '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + (dayDone() ? L('3 ч', '3 h') : fmtLive(sec)) + '</b><span id="sline">' + remain(sec) + '</span></div></div>' +
     '<div class="bblock"><p class="bl"><b id="bhl">' + (dayDone() ? doneLabelHTML() : '') + '</b><span id="bleft">' + (dayDone() ? doneNote() : onBreak() ? breakNote() : leftText(P.pending()) + L(' до перерыва', ' until the break')) + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
-    '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>' + aboutHTML();
+    '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>' +
+    '<button class="link-row" id="guide">' + L('Как пользоваться ›', 'How to use ›') + '</button>' + aboutHTML();
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
   app.querySelector('#how').onclick = () => go('onboarding');
+  app.querySelector('#guide').onclick = () => go('guide');
   app.querySelector('#abv').onclick = () => { buzz('tap'); whatsNew(true); };
   app.querySelector('#author').onclick = e => { buzz('tap'); if(inTelegram && TG.openTelegramLink){ e.preventDefault(); try{ TG.openTelegramLink(AUTHOR); }catch(x){ location.href = AUTHOR; } } };
   const gob = app.querySelector('#go');

@@ -813,7 +813,7 @@ button.wem-c{cursor:pointer}
 /* «Что нового» rows (HOW-TO SPEC §2), on the grid (WN-GRID SPEC 2.12): card padding 24; title = default .pop-h 24/28, its first line
    centred on the ✕ circle (centre y 34 → line top 20 = 24 − 4); icon 32 / glyph 16; row title 16/20, text 14/20; gaps 16 rows, 12 icon→text,
    16 title→rows, 24 rows→button; the button is the standard compact popup button. Plain wrap: WebKit's pretty balances 2-line text. */
-.pop-card[data-k=wn]{padding:24px}
+.pop-card[data-k=wn]{padding:24px 24px 12px}   /* bottom 12: the 40 px link row under the button, its text sits ~22 px from the edge */
 .pop-card[data-k=wn] .pop-h{margin:-4px 32px 0 0}
 .wn{display:flex;flex-direction:column;gap:16px;margin:16px 0 0;text-align:left}
 .wn-r{display:flex;gap:12px;align-items:flex-start}
@@ -822,6 +822,7 @@ button.wem-c{cursor:pointer}
 .wn-r b{display:block;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:700;color:var(--ink)}
 .wn-r small{display:block;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2);text-wrap:wrap}
 .pop-card[data-k=wn] .pop-btns{margin-top:24px}
+.pop-card[data-k=wn] .pop-link{color:var(--link);font-weight:700}
 /* «Что нового» rows (HOW-TO SPEC §2) */
 /* Task header (owner 2.12): Back + ring/timer in one 44 px row, no info row; the sheet moves up */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;font-size:var(--t-h1);line-height:var(--t-h1-lh)}
@@ -859,3 +860,10 @@ button.ab-v:active{opacity:.55}
 .lab .dn,.hub-n .dn{font-family:inherit;margin-right:0}
 .hub-n{margin:16px 0 0;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600}
 .hub-n + .hub-t{margin-top:4px}
+/* «Как пользоваться» guide (HOW-TO SPEC §3): list of cards — 64×76 thumb + title 16/20 + body 14/20 */
+.link-row+.link-row{margin-top:0}
+.gd{list-style:none;margin:24px 0 0;padding:0 0 32px;display:grid;gap:8px}
+.gd-c{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:8px;border-radius:16px;background:var(--surface)}
+.gd-c img{display:block;width:64px;height:76px;border-radius:10px;object-fit:cover;object-position:top;background:var(--line)}
+.gd-x b{display:block;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:700;color:var(--ink)}
+.gd-x small{display:block;margin-top:4px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2);text-wrap:pretty}

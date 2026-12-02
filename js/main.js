@@ -13,6 +13,7 @@ import './screens/dialog.js?v=927af058e5';
 import './screens/hub.js?v=927af058e5';
 import './screens/cards.js?v=927af058e5';
 import './screens/onboarding.js?v=927af058e5';
+import './screens/guide.js?v=927af058e5';
 import './screens/mictest.js?v=927af058e5';
 import './screens/exam.js?v=927af058e5';
 import './screens/chips.js?v=927af058e5';

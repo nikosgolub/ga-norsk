@@ -12,13 +12,15 @@ const geo = p => p.evaluate(() => {
   const R = e => e.getBoundingClientRect(), cs = e => getComputedStyle(e), bad = [], need = (n, v, ok) => { if(!ok) bad.push(n + '=' + v); };
   const cr = R(c), btn = document.querySelector('#pop-main'), br = R(btn), h = c.querySelector('.pop-h'), rows = [...c.querySelectorAll('.wn-r')];
   need('btnW', br.width, br.width < cr.width - 48 && br.width >= 160 && Math.abs(br.left + br.width / 2 - (cr.left + cr.width / 2)) < 1);
-  need('pad', cs(c).padding, cs(c).padding === '24px');
+  need('pad', cs(c).padding, cs(c).padding === '24px 24px 12px');
   need('title', cs(h).fontSize + '/' + cs(h).lineHeight + '/' + cs(h).fontWeight, cs(h).fontSize === '24px' && cs(h).lineHeight === '28px' && cs(h).fontWeight === '700');
   const x = R(document.querySelector('.pop-x i')), hr = R(h);
   need('titleOnX', (hr.top + 14) - (x.top + x.height / 2), Math.abs(hr.top + 14 - (x.top + x.height / 2)) < 1);
   need('title→rows', R(rows[0]).top - hr.bottom, Math.round(R(rows[0]).top - hr.bottom) === 16);
   need('rows→btn', br.top - R(rows[2]).bottom, Math.round(br.top - R(rows[2]).bottom) === 24);
-  need('btn→bottom', cr.bottom - br.bottom, Math.round(cr.bottom - br.bottom) === 24);
+  const lk = document.querySelector('#pop-link'), lr = lk && R(lk);   // HOW-TO §3: «Как пользоваться ›» link row (40 high) under the button
+  need('link', lk && lk.textContent, !!lk && /Как.пользоваться|How to use/.test(lk.textContent));
+  if(lk){ need('btn→link', lr.top - br.bottom, Math.round(lr.top - br.bottom) === 4); need('link→bottom', cr.bottom - lr.bottom, Math.round(cr.bottom - lr.bottom) === 12); }
   rows.forEach((r, i) => {
     const ic = r.querySelector('.wn-i'), g = ic.querySelector('svg'), t = r.querySelector('.wn-t'), b = r.querySelector('b'), sm = r.querySelector('small');
     need('circle' + i, R(ic).width, R(ic).width === 32 && R(ic).height === 32);
