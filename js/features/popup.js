@@ -1,9 +1,10 @@
 // Centred popup over the current screen (POPUPS SPEC 1.12): breaks, day goal, rest — and future «обращения»/rewards.
 // popup({ k, img, title, text, extra, primary: {label, on}, link: {label, on}, onClose }) → { el, set(opts), close() }
 // ✕, a tap on the backdrop, Telegram «Назад» and Esc all call onClose (the caller decides what closing means); close() just removes it.
-import { L } from '../core/i18n.js?v=1cde620d30';
-import { setOverlayBack } from '../core/router.js?v=1cde620d30';
-import { icon } from '../core/icons.js?v=1cde620d30';
+import { L } from '../core/i18n.js?v=b1a619ee54';
+import { setOverlayBack } from '../core/router.js?v=b1a619ee54';
+import { icon } from '../core/icons.js?v=b1a619ee54';
+import { typo } from '../core/typo.js?v=b1a619ee54';   // popups live outside #app, so the screen-level typo watcher never sees them
 
 let cur = null;
 const X = icon('x', 16);
@@ -27,7 +28,7 @@ export function popup(o){
   const dismiss = () => { if(!gone && opts.onClose) opts.onClose(); else api.close(); };
   const set = n => {
     opts = Object.assign({}, opts, n);
-    bodyEl.innerHTML = body(opts);
+    bodyEl.innerHTML = body(opts); typo(bodyEl);   // owner rule 1.12: nbsp for short words / units in every popup
     const m = bodyEl.querySelector('#pop-main'); if(m) m.onclick = () => opts.primary.on();
     const l = bodyEl.querySelector('#pop-link'); if(l) l.onclick = () => opts.link.on();
     if(n.k) card.dataset.k = n.k;
