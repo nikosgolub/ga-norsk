@@ -1,9 +1,9 @@
 // Path as a vertical thread (direction C): done = collapsed line with a check, current = ring node + expanded card, next = thumb + title.
-import { DIALOGS } from '../data/dialogs.js?v=eccbbe1f7f';
-import { cover } from '../data/covers.js?v=eccbbe1f7f';
-import { L } from '../core/i18n.js?v=eccbbe1f7f';
-import { dlgState, currentIndex } from '../core/path.js?v=eccbbe1f7f';
-import { register, go, back } from '../core/router.js?v=eccbbe1f7f';
+import { DIALOGS } from '../data/dialogs.js?v=540c76380a';
+import { cover } from '../data/covers.js?v=540c76380a';
+import { L } from '../core/i18n.js?v=540c76380a';
+import { dlgState, currentIndex } from '../core/path.js?v=540c76380a';
+import { register, go, back } from '../core/router.js?v=540c76380a';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const nbTitle = d => esc(d.title.replace(/\s+[-–—]\s+(\d+)$/, ' · $1'));

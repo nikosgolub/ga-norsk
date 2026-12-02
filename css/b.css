@@ -784,12 +784,6 @@ button.wem-c{cursor:pointer}
   height:calc(max(16px,env(safe-area-inset-bottom)) + 19px + 118px + 24px);background:linear-gradient(to bottom,transparent,var(--under) 24px)}
 /* AD 2.12: every floating player surface is solid var(--surface) in both themes (no see-through, no blur) */
 .dlg > .dock{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
-/* SHEET-HEADER SPEC 2.12: cover + Norwegian title + «Диалог N», full-width hairline under it, scrolls with the text */
-.sh-hd{display:flex;align-items:center;gap:12px;padding:0 var(--m) 12px;margin:0 calc(var(--m) * -1) 12px;border-bottom:1px solid var(--line)}
-.sh-cv{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}
-.sh-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
-.sh-nb{font-family:var(--f-no);font-size:15px;line-height:20px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-tx small{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2)}
 /* First-meet hints (HOW-TO SPEC §1): dark bubble in both themes, blue pulsing ring around the target */
 .hint{position:fixed;z-index:60;background:#141414;color:#F4F2EE;border-radius:14px;padding:10px 12px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;pointer-events:none;text-wrap:pretty}
 .hint.on{opacity:1}
@@ -825,11 +819,15 @@ button.ab-v:active{opacity:.55}
 /* «Что нового» rows: one measure for all rows; WebKit's pretty balances 2-line text → plain wrap here only */
 .wn-t{flex:1;min-width:0}
 .wn-r small{text-wrap:wrap}
-/* compact title in the Back row (COLLAPSE SPEC 2.12) */
-.dt-ttl{flex:1;min-width:0;margin:0;padding:0;height:44px;background:none;border:0;font-family:inherit;font-size:15px;font-weight:700;line-height:44px;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:opacity .18s ease-out,transform .18s ease-out;pointer-events:none;-webkit-tap-highlight-color:transparent}
-.dt-ttl.on{opacity:1;transform:none;pointer-events:auto}
-.dlg-top.v4 .dt-ttl + .vh + .top-slot{margin-left:0}
-@media (prefers-reduced-motion:reduce){.dt-ttl{transition:none;transform:none}}
-/* collapsed header: lines fade under the sheet's rounded top edge instead of being cut (AD review 2.12) */
-.sheet.clp::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,var(--surface),transparent)}
+/* TITLE-ROW SPEC 2.12: static title row on Follow/Speak — title 15/700 + «Диалог N» left, ring + timer right; the timer digits sit on the
+   title's text baseline (fonts differ, box-centring left them ~4 px low). The top-slot's baseline = its <b> (the only baseline item). */
+.dlg-top.v4.tt{align-items:baseline;min-height:44px}
+.dlg-top.v4.tt #bk{align-self:center}
+.dt-ttl{display:block;flex:1;min-width:0;padding:4px 0 5px}
+.dt-ttl b{display:block;font-family:var(--f-no);font-size:15px;line-height:19px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-ttl small{display:block;font-family:var(--f-ui);font-size:13px;line-height:16px;font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg-top.v4.tt .top-slot{height:auto;margin-left:0;align-items:center}
+.dlg-top.v4.tt .top-slot b{align-self:baseline;line-height:24px}
 .pop-card[data-k=wn] .pop-h{margin-left:0;margin-right:0}
+/* TITLE-ROW SPEC 2.12: no sheet header → the lines start right after the sheet's 24 px top padding */
+.m-follow .sheet-in > #kh:first-child{margin-top:0}

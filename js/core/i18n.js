@@ -1,4 +1,4 @@
-import { state } from './store.js?v=eccbbe1f7f';
+import { state } from './store.js?v=540c76380a';
 // RU — основной, EN — вторая локаль (остальные языки позже). L('русский','english').
 export const L = (ru, en) => (state.lang === 'en' ? en : ru);
 export const tx = (o, k) => (state.lang === 'en' && o[k + 'En']) || o[k + 'Ru'] || o[k];
