@@ -799,3 +799,9 @@ button.wem-c{cursor:pointer}
 .wc-snd{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ECE9F2;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:background-color .15s}
 :root:not(.theme-light) .wc-snd{background:#34333D}
 .wc-snd.on,:root:not(.theme-light) .wc-snd.on{background:#7D7AFF;color:#141414}
+/* AD 2.12: text fades out behind the floating dock instead of peeking out beneath it — fixed layer from the dock's middle to the
+   screen bottom in the colour of the surface under it, 24 px gradient top edge */
+.dlg{--under:var(--bg)}
+.dlg:not(.fxm):has(> .sheet){--under:var(--surface)}
+.dlg:has(> .dock)::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;
+  height:calc(max(16px,env(safe-area-inset-bottom)) + 19px + 59px + 24px);background:linear-gradient(to bottom,transparent,var(--under) 24px)}
