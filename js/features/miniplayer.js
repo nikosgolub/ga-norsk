@@ -7,9 +7,9 @@ import { state } from '../core/store.js?v=49f20d0204';
 import { dayDone, remaining, blockLen } from '../core/blocks.js?v=49f20d0204';
 import { L } from '../core/i18n.js?v=49f20d0204';
 import { nbTitle, numTitle } from '../screens/path.js?v=49f20d0204';
+import { miniRingSVG } from '../core/ring.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
-const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
-const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
 const RR = 24.25, RC = 2 * Math.PI * RR;   // ring 52, stroke 3.5
 const SCREENS = new Set(['home', 'cards', 'path', 'stats']);
 
@@ -29,8 +29,8 @@ export function mountMini(name, app){
     }
     // MINI-PLAY UPDATE 1.12 (B): title on top, caption under it; time left of the block + Play/Pause inside a draining ring
     const h = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t">' + numTitle(P.i) + '</b><small>' + (P.mode === 'follow' ? L('Следить', 'Follow') : P.mode === 'speak' ? L('Говорить', 'Speak') : L('Слушать', 'Listen')) + '</small></span>' +
-      '<span class="mini-left num"></span><span class="mini-ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="trk" cx="26" cy="26" r="' + RR + '"/><circle class="arc" cx="26" cy="26" r="' + RR + '" stroke-dasharray="' + RC.toFixed(2) + '"/></svg>' +
-      '<button class="mini-pp" aria-label="' + (playing() ? L('Пауза', 'Pause') : L('Играть', 'Play')) + '">' + (playing() ? PAUSE : PLAY) + '</button></span>';
+      '<span class="mini-left num"></span><span class="mini-ring">' + miniRingSVG(RR, RC) + '' +
+      '<button class="mini-pp" aria-label="' + (playing() ? L('Пауза', 'Pause') : L('Играть', 'Play')) + '">' + icon(playing() ? 'pause' : 'play', 20) + '</button></span>';
     if(lastH !== h){ lastH = h; el.innerHTML = h; }   // rebuild only on a real change: a per-tick rebuild replaced the button mid-press (AD 2.12)
     tick();
   };

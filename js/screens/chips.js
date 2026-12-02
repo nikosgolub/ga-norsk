@@ -7,13 +7,14 @@ import { dlgState } from '../core/path.js?v=49f20d0204';
 import { buzz } from '../core/tg.js?v=49f20d0204';
 import { BUILD } from '../core/build.js?v=49f20d0204';
 import { playContext, stopContext } from '../features/ctxaudio.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+const SPK = icon('volume-2');
 const FUNC = ['og', 'ikke', 'det', 'er', 'jeg', 'du'];
 const norm = w => String(w).toLowerCase().replace(/[^\p{L}0-9]/gu, '');
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const BACK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+const BACK = icon('chevron-left');
 
 register('chips', (app, { i }) => {
   const d = DIALOGS[i];

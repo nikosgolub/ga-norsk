@@ -15,13 +15,13 @@ import { engine, take, once, micDenied } from '../exam/live.js?v=49f20d0204';
 import { emojisFor } from '../features/emoji.js?v=49f20d0204';
 import { clean } from '../features/lookup.js?v=49f20d0204';
 import { dnum } from './path.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-const BACK = '<svg width="24" height="24" ' + SV + '><path d="m15 18-6-6 6-6"/></svg>';
-const MIC = '<svg width="34" height="34" ' + SV + '><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
-const OK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const BACK = icon('chevron-left');
+const MIC = icon('mic', 28);
+const PLAY = icon('play', 20);
+const OK = icon('check', 16);
 // «за Карлоса»: accusative of every speaker name in the course (Russian translation of the line prefix); a name not here → «за обоих участников»
 const ACC = { 'Сандро': 'Сандро', 'Карлос': 'Карлоса', 'Франко': 'Франко', 'Индира': 'Индиру', 'Свайн': 'Свайна', 'Грета': 'Грету', 'Панос': 'Паноса', 'Сара': 'Сару',
   'Рольф': 'Рольфа', 'Йорунн': 'Йорунн', 'Анна': 'Анну', 'Официант': 'официанта', 'Джон': 'Джона', 'Лаура': 'Лауру', 'Пер': 'Пера', 'Кари': 'Кари', 'Лассе': 'Лассе',

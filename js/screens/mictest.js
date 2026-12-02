@@ -5,6 +5,7 @@ import { register, back } from '../core/router.js?v=49f20d0204';
 import { buzz, TG, inTelegram } from '../core/tg.js?v=49f20d0204';
 import { micSupport, openMic, closeMic, record, transcribe } from '../exam/rec.js?v=49f20d0204';
 import { score, scoreLines, stripSpeaker } from '../exam/score.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LINES = DIALOGS.slice(0, 3).flatMap(d => d.lines.map(l => ({ no: stripSpeaker(l.no), ru: stripSpeaker(l.ru) })));
@@ -14,7 +15,7 @@ register('mictest', app => {
   let k = 0, busy = false, handle = null, lastUrl = null;
   const sup = micSupport();
   app.innerHTML = '<div class="mt">' +
-    '<div class="top"><button class="hb round" id="bk" aria-label="Назад"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div>' +
+    '<div class="top"><button class="hb round" id="bk" aria-label="Назад">' + icon('chevron-left') + '</button></div>' +
     '<h1 class="mt-h">Проба микрофона</h1>' +
     '<p class="mt-p">Скажи фразу вслух — система покажет, что услышала. Запись остановится сама, когда замолчишь.</p>' +
     '<div class="mt-card"><p class="mt-no" lang="nb" id="no"></p><p class="mt-ru" id="ru"></p></div>' +

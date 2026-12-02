@@ -8,18 +8,17 @@ import { goRoot, rerender } from './router.js?v=49f20d0204';
 import { buzz } from './tg.js?v=49f20d0204';
 import { openSheet, closeSheet } from '../features/wordcard.js?v=49f20d0204';
 import * as cards from '../features/cards.js?v=49f20d0204';
+import { icon } from './icons.js?v=49f20d0204';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);
 const FOOTER = new Set(['home', 'path', 'cards', 'stats', 'review', 'cdlg']);
-const SW = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-const svg = inner => '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '>' + inner + '</svg>';
 // One icon set (FOOTER-C.md): viewBox 24, stroke currentColor 2, round caps/joins
 const ICON = {
-  home: svg('<path d="M4 11.5 12 4.5l8 7V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>'),
-  path: svg('<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.4 6H15a3.4 3.4 0 0 1 0 6.8H9A3.4 3.4 0 0 0 9 19.6h6.6"/>'),
-  cards: svg('<rect x="4" y="8" width="13.5" height="11.5" rx="2.5"/><path d="M7.5 5h11A2.5 2.5 0 0 1 21 7.5V16"/>'),
-  stats: svg('<path d="M6 19v-6M12 19V5M18 19v-9"/>')
+  home: icon('house'),
+  path: icon('route'),
+  cards: icon('copy'),
+  stats: icon('chart-no-axes-column')
 };
 const TABS = () => [['home', L('Главная', 'Home')], ['path', L('Путь', 'Path')], ['cards', L('Карточки', 'Cards')]].concat(STATS_READY ? [['stats', L('Статистика', 'Stats')]] : []);
 const dayWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'дней' : k === 1 ? 'день' : k >= 2 && k <= 4 ? 'дня' : 'дней', n === 1 ? 'day' : 'days'); };
@@ -30,7 +29,7 @@ function chip(){
   if(!n) return '';
   const today = daySec() >= STREAK_MIN_SEC;
   return '<span class="streak' + (today ? ' today' : '') + '" aria-label="' + L('Серия: ', 'Streak: ') + n + ' ' + dayWord(n) + (today ? '' : L(' — сегодня ещё нет', ' — not yet today')) + '">' +
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (today ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="sn"><b>' + n + '</b><span class="dw">' + nbsp + dayWord(n) + '</span></span></span>';
+    icon('flame', 16, '', today) + '<span class="sn"><b>' + n + '</b><span class="dw">' + nbsp + dayWord(n) + '</span></span></span>';
 }
 // Learned-word pill + sheet (WORD-COUNT SPEC 1.12): «334 слова», hidden at 0; tap → sheet with the breakdown and «Мои слова».
 const wordWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'слов' : k === 1 ? 'слово' : k >= 2 && k <= 4 ? 'слова' : 'слов', n === 1 ? 'word' : 'words'); };

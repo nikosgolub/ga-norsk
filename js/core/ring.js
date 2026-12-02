@@ -12,3 +12,5 @@ export function setRing(svg, frac){
   a.setAttribute('stroke-dashoffset', off(+svg.dataset.c, frac));
   if(frac <= 0) a.setAttribute('visibility', 'hidden'); else a.removeAttribute('visibility');   // a round cap would show a dot at 0
 }
+// Mini-player ring (52 box, stroke from CSS .mini-ring): track + arc whose dashoffset miniplayer.js drives each tick.
+export const miniRingSVG = (r, c) => '<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="trk" cx="26" cy="26" r="' + r + '"/><circle class="arc" cx="26" cy="26" r="' + r + '" stroke-dasharray="' + c.toFixed(2) + '"/></svg>';

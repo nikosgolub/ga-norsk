@@ -3,9 +3,10 @@
 // ✕, a tap on the backdrop, Telegram «Назад» and Esc all call onClose (the caller decides what closing means); close() just removes it.
 import { L } from '../core/i18n.js?v=49f20d0204';
 import { setOverlayBack } from '../core/router.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
 let cur = null;
-const X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const X = icon('x', 16);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function body(o){

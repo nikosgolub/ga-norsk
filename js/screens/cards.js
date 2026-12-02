@@ -12,15 +12,16 @@ import { playWord, stopWord } from '../features/wordaudio.js?v=49f20d0204';
 import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=49f20d0204';
 import { openSheet, closeSheet } from '../features/wordcard.js?v=49f20d0204';
 import { emKey, emojiOf } from '../features/emoji.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const topbar = t => '<div class="top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>' + (t ? '<span class="t">' + t + '</span>' : '') + '</div>';
-const SPK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+const topbar = t => '<div class="top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '">' + icon('chevron-left') + '</button>' + (t ? '<span class="t">' + t + '</span>' : '') + '</div>';
+const SPK = icon('volume-2');
 const spk = (w, cls = '') => (w.ctx && findLine(w.ctx) ? '<button class="hb spk ' + cls + '" data-ctx="' + esc(w.ctx) + '" aria-label="' + L('Послушать фразу', 'Listen to the phrase') + '">' + SPK + '</button>' : '');
 // Review card (WORD-AUDIO SPEC 1.12): two labelled chips «Слово» / «Фраза»; the active one turns blue while it plays
-const SPK18 = SPK.replace('width="22" height="22"', 'width="18" height="18"');
+const SPK18 = icon('volume-2', 20);
 const sndChips = w => '<div class="sndrow"><button class="sndc" data-word="' + esc(w.n) + '" aria-label="' + L('Послушать слово', 'Listen to the word') + '">' + SPK18 + L('Слово', 'Word') + '</button>' +
   (w.ctx && findLine(w.ctx) ? '<button class="sndc" data-ctx="' + esc(w.ctx) + '" aria-label="' + L('Послушать фразу', 'Listen to the phrase') + '">' + SPK18 + L('Фраза', 'Phrase') + '</button>' : '') + '</div>';
 const bindSpk = app => {
@@ -30,7 +31,7 @@ const bindSpk = app => {
   app.querySelectorAll('[data-word]').forEach(b => { b.onclick = e => { e.stopPropagation(); playWord(b.dataset.word, b); }; });
 };
 
-const CHEV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const CHEV = icon('chevron-right', 20);
 const wN = n => { const k = n % 10, h = n % 100; return n + L(h >= 11 && h <= 14 ? ' слов' : k === 1 ? ' слово' : k >= 2 && k <= 4 ? ' слова' : ' слов', n === 1 ? ' word' : ' words'); };
 const meta = st => wN(st.total) + (st.due ? ' · ' + L(st.due + ' к повтору', st.due + ' due') : '') + (st.known ? ' · ' + L(st.known + ' знаю', st.known + ' known') : '');
 
@@ -60,7 +61,7 @@ register('cdlg', (app, { i }) => {
   const learn = cards.learning(all), knownL = cards.knownCards(all), dueN = cards.due(i).length;
   const shown = tab === 'known' ? knownL : learn;
   app.innerHTML =
-    '<div class="top cd-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button></div>' +
+    '<div class="top cd-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '">' + icon('chevron-left') + '</button></div>' +
     '<h1 class="h1 pg-t cd-t" lang="nb">' + nbTitle(d) + '</h1><p class="mut pg-s">' + dnum(i) + ' · ' + meta(st) + '</p>' +
     '<div class="cseg" role="tablist"><button role="tab" data-t="learn" aria-selected="' + (tab === 'learn') + '">' + L('Изучаю · ', 'Learning · ') + learn.length + '</button><button role="tab" data-t="known" aria-selected="' + (tab === 'known') + '">' + L('Знаю · ', 'Known · ') + knownL.length + '</button></div>' +
     (tab === 'learn' && dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
@@ -97,7 +98,7 @@ register('review', (app, { i } = {}) => {
   const queue = cards.due(i);
   const total = queue.length;
   let flipped = false, known = 0;
-  const head = (n) => '<div class="top rv-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="t">' + L('Повторение', 'Review') + '</span>' + (n ? '<b class="rv-n">' + n + '</b>' : '') + '</div>';
+  const head = (n) => '<div class="top rv-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '">' + icon('chevron-left') + '</button><span class="t">' + L('Повторение', 'Review') + '</span>' + (n ? '<b class="rv-n">' + n + '</b>' : '') + '</div>';
   const draw = () => {
     if(!queue.length){
       const nd = cards.nextDue();

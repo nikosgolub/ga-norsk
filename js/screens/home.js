@@ -17,9 +17,8 @@ import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=49f20d0204';
 import { TG, inTelegram, buzz } from '../core/tg.js?v=49f20d0204';
 import * as cards from '../features/cards.js?v=49f20d0204';
 import { popup, popupOpen, closePopup } from '../features/popup.js?v=49f20d0204';
-import { TR_ICON } from './dialog.js?v=49f20d0204';
-import { SND } from '../features/wordcard.js?v=49f20d0204';
 import { typo } from '../core/typo.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
@@ -32,12 +31,12 @@ function streakHTML(){
   if(!n) return '';
   const today = daySec() >= STREAK_MIN_SEC;
   return '<span class="streak' + (today ? ' today' : '') + '" aria-label="' + L('Серия: ', 'Streak: ') + n + ' ' + dayWord(n) + (today ? '' : L(' — сегодня ещё нет', ' — not yet today')) + '">' +
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (today ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b>' + n + '</b> ' + dayWord(n) + '</span>';
+    icon('flame', 16, '', today) + '<b>' + n + '</b> ' + dayWord(n) + '</span>';
 }
 function noteHTML(){
   const n = state.importNote;
   if(!n || !n.dialogs) return '';
-  return '<button class="import-note" id="imp">' + L('Перенесено из старого приложения: ', 'Imported from the old app: ') + fmtDur(n.sec) + L(' слушания, диалогов: ', ' of listening, dialogues: ') + n.dialogs + (n.cards ? L(', слов в карточках: ', ', cards: ') + n.cards : '') + ' ✕</button>';
+  return '<button class="import-note" id="imp">' + L('Перенесено из старого приложения: ', 'Imported from the old app: ') + fmtDur(n.sec) + L(' слушания, диалогов: ', ' of listening, dialogues: ') + n.dialogs + (n.cards ? L(', слов в карточках: ', ', cards: ') + n.cards : '') + ' ' + icon('x', 16) + '</button>';
 }
 function curCard(i){
   const d = DIALOGS[i], s = dlgState(d.id), tot = dlgTotal(d.id);
@@ -67,9 +66,9 @@ function whatsNew(force){
   const seen = () => update(s => { (s.news || (s.news = {}))[NEWS] = true; });
   const p = popup({ k: 'wn', title: L('Что нового', 'What\'s new'),
     extra: '<div class="wn">' +
-      newsRow('🙂', L('Значок к слову', 'Icon for a word'), L('Поставь картинку-напоминалку в карточке слова. Она появится в тексте и в карточках.', 'Pick a reminder picture in the word card. It shows up in the text and in cards.')) +
-      newsRow(SND, L('Слово голосом', 'Hear the word'), L('В карточке слова — динамик: слово или вся фраза голосом диктора.', 'The speaker in the word card plays the word or the whole phrase.')) +
-      newsRow(TR_ICON, L('Перевод внизу', 'Translation moved'), L('Кнопка перевода теперь на\u00a0панели плеера,\u00a0слева.', 'The translate button is now on the player bar, on the left.')) + '</div>',
+      newsRow(icon('smile-plus', 20), L('Значок к слову', 'Icon for a word'), L('Поставь картинку-напоминалку в карточке слова. Она появится в тексте и в карточках.', 'Pick a reminder picture in the word card. It shows up in the text and in cards.')) +
+      newsRow(icon('volume-2', 20), L('Слово голосом', 'Hear the word'), L('В карточке слова — динамик: слово или вся фраза голосом диктора.', 'The speaker in the word card plays the word or the whole phrase.')) +
+      newsRow(icon('languages', 20), L('Перевод внизу', 'Translation moved'), L('Кнопка перевода теперь на\u00a0панели плеера,\u00a0слева.', 'The translate button is now on the player bar, on the left.')) + '</div>',
     primary: { label: L('Понятно', 'Got it'), on: () => { seen(); closePopup(); } },
     onClose: () => { seen(); closePopup(); } });
   typo(p.el);

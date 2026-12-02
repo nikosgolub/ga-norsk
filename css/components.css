@@ -167,10 +167,13 @@
 .saved-row .btn{flex:1}
 .streak .chk{color:var(--ok);font-weight:800}
 .rcard .spk.under{position:static;width:48px;height:48px}
-.rcard .spk.under svg{width:26px;height:26px}
 
 /* wordmark */
 .logo{color:var(--ink);line-height:0;display:flex;align-items:center}
 .logo svg{display:block;height:28px;width:65px}   /* AD 2026-11-28: 28×65, min 24 high, clear space 8 */
 .top .logo{margin-left:var(--sp-1)}   /* 16 page padding + 4 = 20 margin */
 .top{min-height:44px}
+
+/* One icon system (ICONS SPEC 2.12): line 2 px on screen at every size, round caps/joins; .fill = filled glyph with the same rounded 2 px edge */
+.ic{display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ic.fill{fill:currentColor}

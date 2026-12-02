@@ -4,6 +4,7 @@
 import { L } from '../core/i18n.js?v=49f20d0204';
 import { BUILD } from '../core/build.js?v=49f20d0204';
 import { recent } from './emoji.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SN = ['Смайлы и люди', 'Животные и природа', 'Еда и напитки', 'Занятия', 'Путешествия и места', 'Предметы', 'Символы', 'Флаги'];
@@ -34,7 +35,7 @@ export function mountPanel(box, { word, cur, onPick, onCancel }){
   box.innerHTML =
     '<div class="emp">' +
       '<div class="emp-hd"><b>' + L('Значок для', 'Icon for') + ' «' + esc(word) + '»</b><button class="wem-b" id="emp-x">' + L('Отмена', 'Cancel') + '</button></div>' +
-      '<label class="emp-s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>' +
+      '<label class="emp-s">' + icon('search', 20) + '' +
         '<input id="emp-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + L('Найти: солнце, рыба, дом…', 'Search: sun, fish, house…') + '"></label>' +
       '<div class="emp-sc" id="emp-sc"><p class="emp-n">' + L('Загружаю значки…', 'Loading icons…') + '</p></div>' +
       '<div class="emp-tabs" id="emp-tabs" role="tablist">' + (rs.length ? tab('r', '🕘', L('Твои значки', 'Your icons')) : '') + TABS.map((t, i) => tab(i, t, SN[i])).join('') + '</div>' +

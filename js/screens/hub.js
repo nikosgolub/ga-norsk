@@ -9,19 +9,19 @@ import { replN } from './exam.js?v=49f20d0204';
 import * as cards from '../features/cards.js?v=49f20d0204';
 import { buzz } from '../core/tg.js?v=49f20d0204';
 import { nbTitle, ruTitle, numTitle, dnum, dnSpan } from './path.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
-const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const IC = {
-  listen: '<svg ' + SV + '><path d="M6 14v-2a6 6 0 0 1 12 0v2"/><rect x="4" y="13" width="4" height="6" rx="1.5"/><rect x="16" y="13" width="4" height="6" rx="1.5"/></svg>',
-  follow: '<svg ' + SV + '><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg>',
-  speak: '<svg ' + SV + '><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
-  words: '<svg ' + SV + '><rect x="4" y="8" width="13.5" height="11.5" rx="2.5"/><path d="M7.5 5h11A2.5 2.5 0 0 1 21 7.5V16"/></svg>',
-  exam: '<svg ' + SV + '><circle cx="12" cy="9" r="6"/><path d="M8.5 13.9 7 22l5-3 5 3-1.5-8.1"/></svg>',
-  chips: '<svg ' + SV + '><rect x="3" y="6" width="8" height="5" rx="2"/><rect x="13" y="6" width="8" height="5" rx="2"/><rect x="7" y="14" width="10" height="5" rx="2"/></svg>',
+  listen: icon('headphones'),
+  follow: icon('eye'),
+  speak: icon('mic'),
+  words: icon('copy'),
+  exam: icon('award'),
+  chips: icon('puzzle')
 };
-const BACK = '<svg width="24" height="24" ' + SV + '><path d="m15 18-6-6 6-6"/></svg>';
-const CHK = '<span class="hb-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
-const CHEV = '<span class="hb-chev" aria-hidden="true"><svg width="20" height="20" ' + SV + '><path d="m9 6 6 6-6 6"/></svg></span>';
+const BACK = icon('chevron-left');
+const CHK = '<span class="hb-chk">' + icon('check', 16) + '</span>';
+const CHEV = '<span class="hb-chev" aria-hidden="true">' + icon('chevron-right', 20) + '</span>';
 export const TASK_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'] };
 const HINT = { listen: ['Пока губы сами не начнут повторять', 'Until your lips repeat it by themselves'], follow: ['Читай текст, слыша каждое слово', 'Read the text, hearing every word'], speak: ['Говори вслух сам. Нажми строку, чтобы услышать, как звучит', 'Speak aloud on your own. Tap a line to hear how it sounds'] };
 

@@ -4,6 +4,7 @@ import { cover } from '../data/covers.js?v=49f20d0204';
 import { L } from '../core/i18n.js?v=49f20d0204';
 import { dlgState, currentIndex } from '../core/path.js?v=49f20d0204';
 import { register, go, back } from '../core/router.js?v=49f20d0204';
+import { icon } from '../core/icons.js?v=49f20d0204';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const nbTitleRaw = d => d.title.replace(/\s+[-–—]\s+\d+$/, '');
@@ -12,7 +13,7 @@ export const dnum = i => String(i + 1).padStart(2, '0');   // the only place tha
 export const dnSpan = i => '<span class="dn">' + dnum(i) + '</span>';   // list rows: a separate grid cell → the number hangs, wrapped titles keep one left edge (AD numbers review)
 export const numTitle = i => '<span class="dn">' + dnum(i) + '</span><span lang="nb">' + nbTitle(DIALOGS[i]) + '</span>';   // ordinal (muted, tabular) + nb title
 export const ruTitle = d => esc(d.sub.split(' · ')[0].replace(/^(.*?)(\s+[-–—]\s+(\d+))$/, (m, t, _x, n) => t + (/[?!]$/.test(t) ? ' · часть ' : ', часть ') + n));
-const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>';
+const CHECK = icon('check', 16);
 export const STAGE_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'], exam: ['Экзамен', 'Exam'], done: ['Пройден', 'Done'] };
 
 export const doneItem = i => { const d = DIALOGS[i];   // no time on done rows (owner 1.12: hours must not read as a norm)

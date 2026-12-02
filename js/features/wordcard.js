@@ -12,7 +12,8 @@ import { dismissToast } from './toast.js?v=49f20d0204';
 import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=49f20d0204';
 import { mountPanel } from './emojipanel.js?v=49f20d0204';
 import { playWord, stopWord } from './wordaudio.js?v=49f20d0204';
-export const SND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+import { icon } from '../core/icons.js?v=49f20d0204';
+const SND = icon('volume-2', 20);
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;
@@ -96,7 +97,7 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
   // «Свой значок» (EMOJI-SPEC §1–2): a row under the body on both tabs; the key is the dictionary form found on open
   const ek = hit ? emKey(hit.e.n) : tok;
   let emPick = false, emUndo = null, emUndoT = 0, emOff = null;
-  const PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const PLUS = icon('plus', 20);
   const emRow = () => {
     const e = emojiOf(ek);
     if(emUndo) return '<div class="wem-row"><span class="wem-c off">' + esc(emUndo) + '</span><span class="wem-tx"><b>' + L('Значок убран', 'Icon removed') + '</b></span><button class="wem-b" id="wem-undo">' + L('Вернуть', 'Undo') + '</button></div>';
