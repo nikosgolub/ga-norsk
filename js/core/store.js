@@ -1,10 +1,10 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=874c1b0773';
+import { TG, hasCloud } from './tg.js?v=4eeab39851';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 40;       // Telegram allows 1024 keys per bot user; 40 × 3.8 KB is plenty even with all 662 words graded
-const DEFAULT = () => ({ v: 1, name: '', lang: 'ru', theme: 'auto', rate: 1, loop: 1, path: {}, days: {}, hours: {}, months: {}, today: null, cards: { list: [], sets: [] }, imported: false, onboarded: false, knownWords: [], blocks: null });
+const DEFAULT = () => ({ v: 1, name: '', lang: 'ru', theme: 'auto', rate: 1, loop: 1, path: {}, days: {}, hours: {}, months: {}, today: null, cards: { list: [], sets: [] }, imported: false, onboarded: false, knownWords: [], blocks: null, hints: {}, news: {} });
 
 export let state = DEFAULT();
 const listeners = new Set();
@@ -66,6 +66,8 @@ function mergeStates(a, b){                       // a, b: whole states; returns
   const m = migrate(JSON.parse(JSON.stringify(newer)));
   m.ts = mx(a.ts, b.ts);
   m.onboarded = !!(a.onboarded || b.onboarded);
+  m.hints = Object.assign({}, older.hints, m.hints); m.news = Object.assign({}, older.news, m.news);   // hints / «Что нового» seen on either device stay seen
+  if(older.hints && older.hints.wo) m.hints.wo = mx(m.hints.wo, older.hints.wo);
   for(const k in older.days || {}){ const o = older.days[k], n = m.days[k] || (m.days[k] = { l: 0, f: 0, s: 0 }); n.l = mx(n.l, o.l); n.f = mx(n.f, o.f); n.s = mx(n.s, o.s); }
   for(const k in older.hours || {}){ const o = older.hours[k], n = (m.hours || (m.hours = {}))[k] || (m.hours[k] = {}); for(const h in o) n[h] = mx(n[h], o[h]); }
   for(const k in older.months || {}){ const o = older.months[k], n = (m.months || (m.months = {}))[k] || (m.months[k] = [0, 0, 0, 0]); for(let i = 0; i < 4; i++) n[i] = mx(n[i], o[i]); }

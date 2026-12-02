@@ -1,14 +1,15 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=874c1b0773';
-import { state, update, subscribe } from '../core/store.js?v=874c1b0773';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=874c1b0773';
-import { currentIndex } from '../core/path.js?v=874c1b0773';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=874c1b0773';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=874c1b0773';
-import * as P from '../core/player.js?v=874c1b0773';
-import { ringSVG, setRing } from '../core/ring.js?v=874c1b0773';
-import { confetti } from '../features/confetti.js?v=874c1b0773';
-import { buzz } from '../core/tg.js?v=874c1b0773';
+import { L } from '../core/i18n.js?v=4eeab39851';
+import { state, update, subscribe } from '../core/store.js?v=4eeab39851';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=4eeab39851';
+import { currentIndex } from '../core/path.js?v=4eeab39851';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=4eeab39851';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=4eeab39851';
+import * as P from '../core/player.js?v=4eeab39851';
+import { ringSVG, setRing } from '../core/ring.js?v=4eeab39851';
+import { confetti } from '../features/confetti.js?v=4eeab39851';
+import { buzz } from '../core/tg.js?v=4eeab39851';
+import { seen, markSeen } from '../features/hints.js?v=4eeab39851';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок\u00a0', 'Block\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Блок\u00a0', 'Block\u00a0') + n);
 
@@ -95,8 +96,10 @@ export function openBreak(){
     k: 'break', img: IMG[long ? 'long' : 'short'], onClose: collapse,
     title: long ? L('Пора размяться', 'Time to stretch') : L('Встань на пять минут', 'Stand up for five minutes'),
     text: long ? L('Прогуляйся, подвигайся или посиди в тишине. Двадцать минут без экрана.', 'Take a walk, move around or sit in silence. Twenty minutes off the screen.') : L('Потянись, пройдись по комнате или просто посмотри вдаль.', 'Stretch, walk around the room or just look into the distance.'),
-    extra: '<div class="pop-cd" role="timer">' + ringSVG(20, 4, 1, 'id="bpie"') + '<b id="brk-time"></b></div>',
+    extra: '<div class="pop-cd" role="timer">' + ringSVG(20, 4, 1, 'id="bpie"') + '<b id="brk-time"></b></div>' +
+      (seen('brk') ? '' : '<p class="pop-note">' + L('Крестик сворачивает окно, перерыв продолжится.', '✕ folds the window, the break keeps going.') + '</p>'),   // first break only (HOW-TO SPEC §1)
     link: SKIP() });
+  markSeen('brk');
   const origClose = pop.close; pop.close = now => { stop(); origClose(now); };
   if(left0 <= 0) return;
   const tick = () => {

@@ -790,3 +790,25 @@ button.wem-c{cursor:pointer}
 .sh-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sh-nb{font-family:var(--f-no);font-size:15px;line-height:20px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh-tx small{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2)}
+/* First-meet hints (HOW-TO SPEC §1): dark bubble in both themes, blue pulsing ring around the target */
+.hint{position:fixed;z-index:60;background:#141414;color:#F4F2EE;border-radius:14px;padding:10px 12px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;pointer-events:none;text-wrap:pretty}
+.hint.on{opacity:1}
+.hint b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.hint small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.3;color:#B4B0C8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint-ar{position:absolute;width:12px;height:12px;background:#141414;transform:rotate(45deg);top:-5px}
+.hint.up .hint-ar{top:auto;bottom:-5px}
+:root:not(.theme-light) .hint{box-shadow:0 0 0 1px rgba(255,255,255,.10),0 10px 24px -10px rgba(0,0,0,.5)}
+.hint-ring{position:fixed;z-index:59;pointer-events:none;border-radius:10px;box-shadow:0 0 0 2.5px #7D7AFF}
+.hint-ring.round{border-radius:50%}
+.hint-ring.pulse{animation:hintPulse 1.8s ease-out infinite}
+@keyframes hintPulse{0%{box-shadow:0 0 0 2.5px #7D7AFF,0 0 0 0 rgba(125,122,255,.45)}100%{box-shadow:0 0 0 2.5px #7D7AFF,0 0 0 12px rgba(125,122,255,0)}}
+@media (prefers-reduced-motion:reduce){.hint{transition:none}.hint-ring.pulse{animation:none}}
+/* break popup: one-time line about ✕ (HOW-TO SPEC §1) */
+.pop-note{margin:8px 0 0;font-size:13px;font-weight:500;color:var(--ink-2);text-align:center;text-wrap:balance}
+/* «Что нового» rows (HOW-TO SPEC §2) */
+.wn{display:flex;flex-direction:column;gap:14px;margin:12px 0 16px;text-align:left}
+.wn-r{display:flex;gap:12px;align-items:flex-start}
+.wn-i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--tint-2);display:grid;place-items:center;font-size:17px;line-height:1;color:var(--ink)}
+.wn-r b{display:block;font-size:14px;font-weight:700;line-height:1.3}
+.wn-r small{display:block;font-size:13px;line-height:1.35;color:var(--ink-2);text-wrap:pretty}
+.pop-card[data-k=wn] .pop-h{margin-top:8px;font-size:20px;line-height:24px;font-weight:800}

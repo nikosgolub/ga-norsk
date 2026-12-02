@@ -1,6 +1,6 @@
 // Онбординг «Как это работает» — 4 экрана (тексты утверждены владельцем 28.11, пока только русский).
-import { register, back } from '../core/router.js?v=874c1b0773';
-import { update } from '../core/store.js?v=874c1b0773';
+import { register, back } from '../core/router.js?v=4eeab39851';
+import { update } from '../core/store.js?v=4eeab39851';
 
 const SLIDES = [
   { img: 'img/onboarding-3.webp', pos: '50% 0%', h: 'Язык учат ушами и ртом', p: 'Как с велосипедом: правила не помогают, помогает практика. Уши учатся различать звуки, речь — произносить. Это метод Николая Замяткина: сначала очень много слушать, потом очень громко проговаривать.' },
@@ -12,7 +12,7 @@ const SLIDES = [
 const nb = t => t.replace(/ ([^ ]{1,3}) /g, ' $1\u00a0').replace(/([^ ]+) ([^ ]+) ([^ ]+)$/, '$1\u00a0$2\u00a0$3');   // без висячих коротких слов и вдов
 register('onboarding', app => {
   let i = 0;
-  const done = () => update(s => { s.onboarded = true; });
+  const done = () => update(s => { s.onboarded = true; (s.news || (s.news = {})).w1 = true; });   // a new user never gets «Что нового» w1 (HOW-TO SPEC §2)
   const draw = () => {
     const s = SLIDES[i], last = i === SLIDES.length - 1;
     app.innerHTML =

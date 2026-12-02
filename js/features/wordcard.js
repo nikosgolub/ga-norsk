@@ -1,17 +1,18 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=874c1b0773';
-import { state } from '../core/store.js?v=874c1b0773';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=874c1b0773';
-import * as cards from './cards.js?v=874c1b0773';
-import { aiAsk } from './ai.js?v=874c1b0773';
-import { buzz } from '../core/tg.js?v=874c1b0773';
-import { GRAMMAR } from '../data/grammar.js?v=874c1b0773';
-import { typo } from '../core/typo.js?v=874c1b0773';
-import { dismissToast } from './toast.js?v=874c1b0773';
-import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=874c1b0773';
-import { mountPanel } from './emojipanel.js?v=874c1b0773';
-import { playWord, stopWord } from './wordaudio.js?v=874c1b0773';
-const SND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+import { L, } from '../core/i18n.js?v=4eeab39851';
+import { state, update } from '../core/store.js?v=4eeab39851';
+import { hint, markSeen } from './hints.js?v=4eeab39851';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=4eeab39851';
+import * as cards from './cards.js?v=4eeab39851';
+import { aiAsk } from './ai.js?v=4eeab39851';
+import { buzz } from '../core/tg.js?v=4eeab39851';
+import { GRAMMAR } from '../data/grammar.js?v=4eeab39851';
+import { typo } from '../core/typo.js?v=4eeab39851';
+import { dismissToast } from './toast.js?v=4eeab39851';
+import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=4eeab39851';
+import { mountPanel } from './emojipanel.js?v=4eeab39851';
+import { playWord, stopWord } from './wordaudio.js?v=4eeab39851';
+export const SND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let root = null, onCloseCb = null, holeEl = null, holeOff = null;
@@ -224,4 +225,8 @@ export function openWordCard(word, lineText, onClose, liftLine, ctx){
     }catch(e){ btn.disabled = false; btn.textContent = L('Повторить', 'Try again'); tr.textContent = e.message; }
   };
   draw();
+  // HOW-TO SPEC §1: «add an icon» hint on the 3rd sheet open ever; never for someone who already has an icon
+  update(st => { const h = st.hints || (st.hints = {}); h.wo = (h.wo || 0) + 1; });
+  if(state.emoji && Object.keys(state.emoji).length) markSeen('word-emoji');
+  else if(state.hints.wo >= 3) hint('word-emoji', () => sh && sh.querySelector('#wem-open.wem-add'), { ru: ['Добавь значок — он напомнит слово', 'Появится рядом со словом в тексте и в карточках'], en: ['Add an icon to remember the word', 'It appears next to the word in the text and in cards'], pass: '#wem-open' });
 }

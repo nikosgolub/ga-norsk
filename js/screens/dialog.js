@@ -2,25 +2,26 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=874c1b0773';
-import { cover } from '../data/covers.js?v=874c1b0773';
-import { register, back, go } from '../core/router.js?v=874c1b0773';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=874c1b0773';
-import { state, update } from '../core/store.js?v=874c1b0773';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=874c1b0773';
-import * as P from '../core/player.js?v=874c1b0773';
-import { endBlock } from '../core/player.js?v=874c1b0773';
-import { karaoke } from '../features/karaoke.js?v=874c1b0773';
-import { speakView } from '../features/speakview.js?v=874c1b0773';
-import { buzz, swipes } from '../core/tg.js?v=874c1b0773';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=874c1b0773';
-import { toast } from '../features/toast.js?v=874c1b0773';
-import { BUILD } from '../core/build.js?v=874c1b0773';
-import { nbTitle, ruTitle } from './path.js?v=874c1b0773';
-import { TASK_LABEL } from './hub.js?v=874c1b0773';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=874c1b0773';
-import { ringSVG, setRing } from '../core/ring.js?v=874c1b0773';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=874c1b0773';
+import { DIALOGS } from '../data/dialogs.js?v=4eeab39851';
+import { cover } from '../data/covers.js?v=4eeab39851';
+import { register, back, go } from '../core/router.js?v=4eeab39851';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=4eeab39851';
+import { state, update } from '../core/store.js?v=4eeab39851';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=4eeab39851';
+import * as P from '../core/player.js?v=4eeab39851';
+import { endBlock } from '../core/player.js?v=4eeab39851';
+import { karaoke } from '../features/karaoke.js?v=4eeab39851';
+import { speakView } from '../features/speakview.js?v=4eeab39851';
+import { buzz, swipes } from '../core/tg.js?v=4eeab39851';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=4eeab39851';
+import { toast } from '../features/toast.js?v=4eeab39851';
+import { hint, seen, markSeen } from '../features/hints.js?v=4eeab39851';
+import { BUILD } from '../core/build.js?v=4eeab39851';
+import { nbTitle, ruTitle } from './path.js?v=4eeab39851';
+import { TASK_LABEL } from './hub.js?v=4eeab39851';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=4eeab39851';
+import { ringSVG, setRing } from '../core/ring.js?v=4eeab39851';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=4eeab39851';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -31,7 +32,7 @@ const ICON = {
   back: '<svg width="24" height="24" viewBox="0 0 24 24" ' + SW + '><path d="m15 18-6-6 6-6"/></svg>',
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TR_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>';   // lucide «languages»
+export const TR_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>';   // lucide «languages»
 register('dialog', (app, { i, task, autoplay }) => {
   const d = DIALOGS[i];
   const mode = ['listen', 'follow', 'speak'].includes(task) ? task : recTask(d.id);
@@ -44,7 +45,7 @@ register('dialog', (app, { i, task, autoplay }) => {
 
   fetch('audio/' + d.id + '.json?v=' + BUILD).then(r => r.ok ? r.json() : null).catch(() => null).then(t => {
     if(disposed) return;
-    timing = t; offline = !t; if(mode !== 'listen') draw();
+    timing = t; offline = !t; if(mode !== 'listen'){ draw(); firstHints(); }
   });
 
   const stripWho = t => String(t || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,20}:\s*/, '');
@@ -108,11 +109,20 @@ register('dialog', (app, { i, task, autoplay }) => {
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
     const hint = speak && (st.sec.s || 0) < 600 ? '<p class="hint1 sp-hint">' + L('Говори сам, вслух. Диктор — только по нажатию на строку.', 'Speak on your own, aloud. The speaker plays only when you tap a line.') + '</p>' : '';   // SPEAK-SPEC §6: first ~10 min
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
-      '<div class="sh-hd"><img class="sh-cv" src="' + cover(d.id) + '" alt="" width="48" height="48"><span class="sh-tx"><b class="sh-nb" lang="nb">' + nbTitle(d) + '</b><small>' + L('Диалог ', 'Dialogue ') + (i + 1) + '</small></span></div>' +
+      '<div class="sh-hd"><img class="sh-cv" src="' + cover(d.id) + '" alt="" width="48" height="48"><span class="sh-tx"><b class="sh-nb" lang="nb">' + nbTitle(d).replace(/ · \d+$/, '') + '</b><small>' + L('Диалог ', 'Dialogue ') + (i + 1) + '</small></span></div>' +
       hint + (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') +
       '<div id="kh"></div>' +
       '<div class="mastered" aria-hidden="true"></div>' +   // the full-width band under the lines stays (it runs behind the player); its plate moved to the hub
       '</div></div>';
+  }
+
+  // first-meet hints (HOW-TO SPEC §1): Follow → «tap a word» (skipped once there are cards), on a later open → the translate button; Speak → «tap a line»
+  function firstHints(){
+    const firstLine = () => [...app.querySelectorAll('#kh .kl')].find(l => { const r = l.getBoundingClientRect(); return r.height && r.top > 80 && r.bottom < innerHeight - 200; });
+    if(speak) return hint('speak-line', firstLine, { ru: ['Нажми на строку — прозвучит только она', 'Послушай и повтори вслух сам'], en: ['Tap a line to hear just that line', 'Listen, then say it aloud yourself'], pass: '#kh .kl' });
+    if(!seen('follow-word') && !state.cards.list.length) return hint('follow-word', firstLine, { ru: ['Нажми на любое слово — перевод, звук и карточка', 'Слово сохранится в «Мои карточки»'], en: ['Tap any word for translation, sound and a card', 'The word is saved to My cards'], pass: '#kh .kw' });
+    markSeen('follow-word');
+    if(!showTr) hint('follow-tr', () => app.querySelector('#tr'), { ru: ['Перевод фразы — здесь', 'Нажми ещё раз, чтобы скрыть'], en: ['Phrase translation is here', 'Tap again to hide'], round: true, pass: '#tr' });
   }
 
   function bind(){
