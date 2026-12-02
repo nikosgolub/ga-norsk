@@ -13,6 +13,7 @@ const check = p => p.evaluate(() => {
     if(Math.round(R(x).left - R(ic).right) !== 12) bad.push('gap:' + c.dataset.k);
     if(Math.abs(R(b).top + R(b).height / 2 - (R(ic).top + 20)) > 0.5) bad.push('centre:' + c.dataset.k);
     if(cs(c).padding !== '16px') bad.push('pad:' + c.dataset.k);
+    if(c.dataset.k === 'ring'){ const t = cs(g.querySelector('.trk')); if(t.strokeOpacity !== '0.25' || t.stroke !== cs(ic).color) bad.push('track'); }
     if(cs(b).fontSize + '/' + cs(b).lineHeight !== '16px/20px') bad.push('title:' + c.dataset.k);
     if(cs(s).fontSize + '/' + cs(s).lineHeight !== '14px/20px') bad.push('body:' + c.dataset.k);
     if(c.getBoundingClientRect().right > innerWidth) bad.push('overflow:' + c.dataset.k);

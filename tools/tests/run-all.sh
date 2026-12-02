@@ -1,9 +1,9 @@
 #!/bin/bash
-# Full regression suite, run in parallel (JOBS at a time, default 4: 6 made slow tests time out). Run once before publishing;
+# Full regression suite, run in parallel (JOBS at a time, default 3; 6 made slow tests time out). Run once before publishing;
 # while iterating run a single file: node tools/tests/<name>.cjs
 # Starts a static server on :8765 if none is listening. PW / CHROME / APP_URL can override defaults (see lib.cjs).
 cd "$(dirname "$0")"
-JOBS=${JOBS:-4}
+JOBS=${JOBS:-3}   # 3: keeps the owner's Mac responsive while the suite runs (Architect 2.12)
 TESTS="hub about aiguard exam emoji mictest grammar ui breaks onboarding sync day-goal smoke focus sweep blocks-day dock bar trbug wordsel autoscroll daydone minichart typo brkfold modes words wordaudio press header hints titlerow icons pen popcopy guide bootfail"
 if ! lsof -iTCP:8765 -sTCP:LISTEN >/dev/null 2>&1; then
   (cd ../.. && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1

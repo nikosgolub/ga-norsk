@@ -868,3 +868,4 @@ button.ab-v:active{opacity:.55}
 .gd-x{flex:1;min-width:0;padding-top:10px}
 .gd-x b{display:block;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:700;color:var(--ink)}
 .gd-x small{display:block;margin-top:4px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2);text-wrap:pretty}
+.gd-i .rg .trk{stroke:currentColor;stroke-opacity:.25}   /* AD 2.12: the ring glyph reads as a ring on the tint circle, both themes */

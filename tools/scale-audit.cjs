@@ -47,7 +47,7 @@ function collect(){
     fs.readFile(f, (e, d) => { if(e){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
   await new Promise(res => srv.listen(0, '127.0.0.1', res));
   const url = `http://127.0.0.1:${srv.address().port}/`;
-  const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--autoplay-policy=no-user-gesture-required', '--disable-audio-output'] });
+  const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-features=HardwareMediaKeyHandling,MediaSessionService'] });
   const frames = Object.keys(cfg.screens).filter(n => !SKIP.has(n)), data = {}, errs = [];
   const queue = frames.slice();
   await Promise.all(Array.from({ length: 6 }, async () => { while(queue.length){ const n = queue.shift();
