@@ -11,15 +11,38 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/tokens.css?v=4eb9b16c5a">
-<link rel="stylesheet" href="css/base.css?v=4eb9b16c5a">
-<link rel="stylesheet" href="css/components.css?v=4eb9b16c5a">
-<link rel="stylesheet" href="css/c.css?v=4eb9b16c5a">
-<link rel="stylesheet" href="css/b.css?v=4eb9b16c5a">
-<link rel="stylesheet" href="css/motion.css?v=4eb9b16c5a">
+<link rel="stylesheet" href="css/tokens.css?v=381ba45b00">
+<link rel="stylesheet" href="css/base.css?v=381ba45b00">
+<link rel="stylesheet" href="css/components.css?v=381ba45b00">
+<link rel="stylesheet" href="css/c.css?v=381ba45b00">
+<link rel="stylesheet" href="css/b.css?v=381ba45b00">
+<link rel="stylesheet" href="css/motion.css?v=381ba45b00">
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="js/main.js?v=4eb9b16c5a"></script>
+<script>
+// Boot guard (AD live check 1.12): if a module of the app fails to load (a transient 503 from Pages), the page stays blank.
+// Retry once with a reload; if it fails again, show a plain «Не удалось загрузить» screen with «Обновить». Styles inline: the CSS may be missing too.
+(function(){
+  var K = 'ga_boot_retry', done = false;
+  window.gaBootOk = function(){ done = true; try{ sessionStorage.removeItem(K); }catch(e){} };
+  window.gaBootFail = function(){
+    if(done) return; done = true;
+    var again = false; try{ again = !sessionStorage.getItem(K); if(again) sessionStorage.setItem(K, '1'); }catch(e){}
+    if(again) return location.reload();
+    var en = false; try{ en = (JSON.parse(localStorage.getItem('ga2_state')) || {}).lang === 'en'; }catch(e){}
+    var tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp.colorScheme : '', dark = tg ? tg === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    var bg = dark ? '#141414' : '#F4F2EE', ink = dark ? '#F4F2EE' : '#141414', ink2 = dark ? '#B4B0C8' : '#5C5868';
+    document.body.style.cssText = 'margin:0;background:' + bg;
+    document.getElementById('app').innerHTML = '<div id="bootfail" role="alert" style="min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Manrope,system-ui,sans-serif;color:' + ink + '">' +
+      '<b style="font-size:24px;line-height:28px;font-weight:700">' + (en ? 'Couldn\u2019t load the app' : 'Не\u00a0удалось загрузить') + '</b>' +
+      '<p style="margin:8px 0 0;max-width:280px;font-size:16px;line-height:24px;font-weight:500;color:' + ink2 + '">' + (en ? 'Check the connection and try again.' : 'Проверь интернет и\u00a0попробуй ещё раз.') + '</p>' +
+      '<button id="bootre" style="margin-top:24px;min-width:160px;height:48px;padding:0 24px;border:0;border-radius:24px;background:#7D7AFF;color:#141414;font:700 16px/20px Manrope,system-ui,sans-serif;cursor:pointer">' + (en ? 'Reload' : 'Обновить') + '</button></div>';
+    document.getElementById('bootre').onclick = function(){ location.reload(); };
+  };
+  setTimeout(function(){ if(!done && !document.getElementById('app').children.length) gaBootFail(); }, 20000);   // a module that never arrives
+})();
+</script>
+<script type="module" src="js/main.js?v=381ba45b00" onerror="gaBootFail()"></script>
 </body>
 </html>

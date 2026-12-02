@@ -1,16 +1,16 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=4eb9b16c5a';
-import { state, update, subscribe } from '../core/store.js?v=4eb9b16c5a';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=4eb9b16c5a';
-import { currentIndex } from '../core/path.js?v=4eb9b16c5a';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=4eb9b16c5a';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=4eb9b16c5a';
-import * as P from '../core/player.js?v=4eb9b16c5a';
-import { ringSVG, setRing } from '../core/ring.js?v=4eb9b16c5a';
-import { confetti } from '../features/confetti.js?v=4eb9b16c5a';
-import { buzz } from '../core/tg.js?v=4eb9b16c5a';
-import { seen, markSeen } from '../features/hints.js?v=4eb9b16c5a';
-import { icon } from '../core/icons.js?v=4eb9b16c5a';
+import { L } from '../core/i18n.js?v=381ba45b00';
+import { state, update, subscribe } from '../core/store.js?v=381ba45b00';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=381ba45b00';
+import { currentIndex } from '../core/path.js?v=381ba45b00';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=381ba45b00';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=381ba45b00';
+import * as P from '../core/player.js?v=381ba45b00';
+import { ringSVG, setRing } from '../core/ring.js?v=381ba45b00';
+import { confetti } from '../features/confetti.js?v=381ba45b00';
+import { buzz } from '../core/tg.js?v=381ba45b00';
+import { seen, markSeen } from '../features/hints.js?v=381ba45b00';
+import { icon } from '../core/icons.js?v=381ba45b00';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Полчаса\u00a0', 'Half-hour\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Полчаса\u00a0', 'Half-hour\u00a0') + n);   // NO-BLOCK SPEC 2.12: screen-reader only, the unit has no visible name
 

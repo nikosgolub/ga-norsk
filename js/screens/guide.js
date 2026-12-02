@@ -1,9 +1,9 @@
 // «Как пользоваться» guide (HOW-TO SPEC §3, AD 2.12): a list of cards, one per screen. v1 = list only, no detail screens.
 // Thumbnails: top crop of the live light frames (img/g/*.webp, 192×228 = 3× of 64×76); the same image in both themes.
-import { register, back } from '../core/router.js?v=4eb9b16c5a';
-import { L } from '../core/i18n.js?v=4eb9b16c5a';
-import { icon } from '../core/icons.js?v=4eb9b16c5a';
-import { typo } from '../core/typo.js?v=4eb9b16c5a';
+import { register, back } from '../core/router.js?v=381ba45b00';
+import { L } from '../core/i18n.js?v=381ba45b00';
+import { icon } from '../core/icons.js?v=381ba45b00';
+import { typo } from '../core/typo.js?v=381ba45b00';
 
 const CARDS = [
   ['listen', 'Слушать', 'Listen', 'Диалог по кругу, без текста. Экран можно заблокировать — звук не прервётся.', 'The dialogue on repeat, no text. You can lock the screen — sound keeps playing.'],
