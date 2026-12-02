@@ -1,16 +1,16 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=49f20d0204';
-import { state, update, subscribe } from '../core/store.js?v=49f20d0204';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=49f20d0204';
-import { currentIndex } from '../core/path.js?v=49f20d0204';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=49f20d0204';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=49f20d0204';
-import * as P from '../core/player.js?v=49f20d0204';
-import { ringSVG, setRing } from '../core/ring.js?v=49f20d0204';
-import { confetti } from '../features/confetti.js?v=49f20d0204';
-import { buzz } from '../core/tg.js?v=49f20d0204';
-import { seen, markSeen } from '../features/hints.js?v=49f20d0204';
-import { icon } from '../core/icons.js?v=49f20d0204';
+import { L } from '../core/i18n.js?v=9e98355a38';
+import { state, update, subscribe } from '../core/store.js?v=9e98355a38';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=9e98355a38';
+import { currentIndex } from '../core/path.js?v=9e98355a38';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=9e98355a38';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=9e98355a38';
+import * as P from '../core/player.js?v=9e98355a38';
+import { ringSVG, setRing } from '../core/ring.js?v=9e98355a38';
+import { confetti } from '../features/confetti.js?v=9e98355a38';
+import { buzz } from '../core/tg.js?v=9e98355a38';
+import { seen, markSeen } from '../features/hints.js?v=9e98355a38';
+import { icon } from '../core/icons.js?v=9e98355a38';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок\u00a0', 'Block\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Блок\u00a0', 'Block\u00a0') + n);
 

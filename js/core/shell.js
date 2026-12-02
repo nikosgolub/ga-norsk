@@ -1,14 +1,14 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=49f20d0204';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=49f20d0204';
-import { GA_LOGO } from './logo.js?v=49f20d0204';
-import { toggleTheme } from './theme.js?v=49f20d0204';
-import { goRoot, rerender } from './router.js?v=49f20d0204';
-import { buzz } from './tg.js?v=49f20d0204';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=49f20d0204';
-import * as cards from '../features/cards.js?v=49f20d0204';
-import { icon } from './icons.js?v=49f20d0204';
+import { L, wordsN } from './i18n.js?v=9e98355a38';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=9e98355a38';
+import { GA_LOGO } from './logo.js?v=9e98355a38';
+import { toggleTheme } from './theme.js?v=9e98355a38';
+import { goRoot, rerender } from './router.js?v=9e98355a38';
+import { buzz } from './tg.js?v=9e98355a38';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=9e98355a38';
+import * as cards from '../features/cards.js?v=9e98355a38';
+import { icon } from './icons.js?v=9e98355a38';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);
@@ -17,8 +17,8 @@ const FOOTER = new Set(['home', 'path', 'cards', 'stats', 'review', 'cdlg']);
 const ICON = {
   home: icon('house'),
   path: icon('route'),
-  cards: icon('copy'),
-  stats: icon('chart-no-axes-column')
+  cards: icon('gallery-vertical-end'),
+  stats: icon('chart-column')
 };
 const TABS = () => [['home', L('Главная', 'Home')], ['path', L('Путь', 'Path')], ['cards', L('Карточки', 'Cards')]].concat(STATS_READY ? [['stats', L('Статистика', 'Stats')]] : []);
 const dayWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'дней' : k === 1 ? 'день' : k >= 2 && k <= 4 ? 'дня' : 'дней', n === 1 ? 'day' : 'days'); };
@@ -60,7 +60,7 @@ export function mountShell(name){
   hdr.hidden = !sh; ftr.hidden = !sf;
   root.classList.toggle('has-hdr', sh); root.classList.toggle('has-ftr', sf);
   if(sh){
-    hdr.innerHTML = '<span class="logo" role="img" aria-label="Gå!">' + GA_LOGO + '</span><span class="sp"></span>' + wordPill() + chip() + '<button class="hb round" id="th" aria-label="' + L('Тема', 'Theme') + '">◐</button>';
+    hdr.innerHTML = '<span class="logo" role="img" aria-label="Gå!">' + GA_LOGO + '</span><span class="sp"></span>' + wordPill() + chip() + '<button class="hb round" id="th" aria-label="' + L('Тема', 'Theme') + '">' + icon('contrast', 20) + '</button>';
     hdr.querySelector('#th').onclick = () => { toggleTheme(); rerender(); };
     const wp = hdr.querySelector('#wpill'); if(wp) wp.onclick = () => { buzz('select'); wordSheet(); };
   }
