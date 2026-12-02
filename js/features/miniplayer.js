@@ -1,12 +1,12 @@
 // Мини-плеер на главной и в карточках: звук не гаснет при выходе из диалога.
-import { DIALOGS } from '../data/dialogs.js?v=f905028ec4';
-import { cover } from '../data/covers.js?v=f905028ec4';
-import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=f905028ec4';
-import { go } from '../core/router.js?v=f905028ec4';
-import { state } from '../core/store.js?v=f905028ec4';
-import { dayDone, remaining, blockLen } from '../core/blocks.js?v=f905028ec4';
-import { L } from '../core/i18n.js?v=f905028ec4';
-import { nbTitle } from '../screens/path.js?v=f905028ec4';
+import { DIALOGS } from '../data/dialogs.js?v=04afe3c701';
+import { cover } from '../data/covers.js?v=04afe3c701';
+import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=04afe3c701';
+import { go } from '../core/router.js?v=04afe3c701';
+import { state } from '../core/store.js?v=04afe3c701';
+import { dayDone, remaining, blockLen } from '../core/blocks.js?v=04afe3c701';
+import { L } from '../core/i18n.js?v=04afe3c701';
+import { nbTitle } from '../screens/path.js?v=04afe3c701';
 
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
@@ -15,19 +15,20 @@ const SCREENS = new Set(['home', 'cards', 'path', 'stats']);
 
 export function mountMini(name, app){
   if(!SCREENS.has(name)) return null;
-  let el = null;
+  let el = null, lastH = "";
   const draw = () => {
     const P = dayDone() || (state.blocks && state.blocks.breakUntil) ? null : current();   // no mini-player after the 3 h goal (DAY-DONE-SCREEN) or during a break (BREAK-COLLAPSE)
     if(!P){ if(el){ el.remove(); el = null; app.classList.remove('has-mini'); } return; }
     const d = DIALOGS[P.i];
-    if(!el){
+    if(!el){ lastH = '';
       el = document.createElement('div'); el.className = 'mini glass'; document.body.appendChild(el); app.classList.add('has-mini');
       el.onclick = e => { if(e.target.closest('.mini-pp')) toggle(); else go('dialog', { i: P.i, task: P.mode }); };
     }
     // MINI-PLAY UPDATE 1.12 (B): title on top, caption under it; time left of the block + Play/Pause inside a draining ring
-    el.innerHTML = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t" lang="nb">' + nbTitle(d) + '</b><small>' + L('Диалог ', 'Dialogue ') + (P.i + 1) + ' · ' + (P.mode === 'follow' ? L('Следить', 'Follow') : P.mode === 'speak' ? L('Говорить', 'Speak') : L('Слушать', 'Listen')) + '</small></span>' +
+    const h = '<img src="' + cover(d.id) + '" alt="" width="44" height="44"><span class="mini-tx"><b class="mini-t" lang="nb">' + nbTitle(d) + '</b><small>' + L('Диалог ', 'Dialogue ') + (P.i + 1) + ' · ' + (P.mode === 'follow' ? L('Следить', 'Follow') : P.mode === 'speak' ? L('Говорить', 'Speak') : L('Слушать', 'Listen')) + '</small></span>' +
       '<span class="mini-left num"></span><span class="mini-ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="trk" cx="26" cy="26" r="' + RR + '"/><circle class="arc" cx="26" cy="26" r="' + RR + '" stroke-dasharray="' + RC.toFixed(2) + '"/></svg>' +
       '<button class="mini-pp" aria-label="' + (playing() ? L('Пауза', 'Pause') : L('Играть', 'Play')) + '">' + (playing() ? PAUSE : PLAY) + '</button></span>';
+    if(lastH !== h){ lastH = h; el.innerHTML = h; }   // rebuild only on a real change: a per-tick rebuild replaced the button mid-press (AD 2.12)
     tick();
   };
   const tick = () => {

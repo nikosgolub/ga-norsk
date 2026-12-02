@@ -17,7 +17,7 @@ run('press', async ({ ok, page }) => {
   await p.evaluate(() => { window.__vib = []; });
   await p.waitForTimeout(1500);   // dock slide-in and the first play-state re-render settle
   c = await pressed(p, '#play'); await p.mouse.move(c.x, c.y); await p.mouse.down();
-  await p.waitForFunction(() => /0\.92/.test(getComputedStyle(document.querySelector('#play')).transform), null, { timeout: 1500 }).catch(() => {});
+  await p.waitForFunction(() => (m => m && parseFloat(m[1]) < .9205)(/matrix\(([^,]+)/.exec(getComputedStyle(document.querySelector('#play')).transform)), null, { timeout: 1500 }).catch(() => {});
   s = await look(p, '#play'); ok('Play pressed: scale .92 + brightness .92 (' + s.t + ' ' + s.f + ')', sc(s.t) === 0.92 && /brightness\(0\.92\)/.test(s.f));
   await p.mouse.up(); await p.waitForTimeout(700);
   ok('Play: exactly one haptic tick per press', (await p.evaluate(() => window.__vib.length)) === 1);
@@ -26,6 +26,22 @@ run('press', async ({ ok, page }) => {
   c = await pressed(p, '#rate'); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.waitForTimeout(400);
   s = await look(p, '#rate'); ok('speed pill pressed: scale .92 (' + s.t + ')', sc(s.t) === 0.92);
   await p.mouse.up(); ok('speed pill: one haptic tick', (await p.evaluate(() => window.__vib.length)) === 1);
+  // while audio «plays»: paused=false + timeupdate at 40/s (what the dock and mini-player get on a phone) — Play must still press
+  await p.evaluate(async () => { const src = document.querySelector('script[type=module]').src; const P = await import(src.replace(/js\/[^?]+/, 'js/core/player.js')); const a = P.current().audio;
+    Object.defineProperty(a, 'paused', { get: () => false, configurable: true }); a.dispatchEvent(new Event('play')); window.__tu = setInterval(() => a.dispatchEvent(new Event('timeupdate')), 25); });
+  await p.waitForTimeout(500);
+  c = await pressed(p, '#play'); await p.mouse.move(c.x, c.y); await p.mouse.down();
+  await p.waitForFunction(() => (m => m && parseFloat(m[1]) < .9205)(/matrix\(([^,]+)/.exec(getComputedStyle(document.querySelector('#play')).transform)), null, { timeout: 1500 }).catch(() => {});
+  s = await look(p, '#play'); ok('Play presses .92 while audio plays (timeupdate 40/s) (' + s.t + ')', sc(s.t) === 0.92);
+  await p.mouse.move(0, 0); await p.mouse.up();
+  await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForSelector('.mini-pp', { timeout: 8000 }).catch(() => {});
+  if(await p.$('.mini-pp')){
+    await p.waitForTimeout(400); c = await pressed(p, '.mini-pp'); await p.mouse.move(c.x, c.y); await p.mouse.down();
+    await p.waitForFunction(() => (m => m && parseFloat(m[1]) < .9205)(/matrix\(([^,]+)/.exec(getComputedStyle(document.querySelector('.mini-pp')).transform)), null, { timeout: 1500 }).catch(() => {});
+    s = await look(p, '.mini-pp'); const ma = await p.evaluate(() => [document.querySelector('.mini-pp').matches(':active'), document.elementFromPoint(...(r => [r.left + r.width / 2, r.top + r.height / 2])(document.querySelector('.mini-pp').getBoundingClientRect())).className.baseVal ?? document.elementFromPoint(0,0).className].join('|')); ok('[' + ma + '] ' + 'mini-player Play presses .92 while playing (' + s.t + ')', sc(s.t) === 0.92);
+    await p.mouse.move(0, 0); await p.mouse.up();
+  } else ok('mini-player shown after leaving the playing dialog', false);
+  await p.evaluate(() => clearInterval(window.__tu));
   const dd = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); window.__vib = []; const m = await import(document.querySelector('script[type=module]').src.replace(/js\/[^?]+/, 'js/core/tg.js')); m.buzz('tap'); m.buzz('ok'); m.buzz('select'); return window.__vib.join(); });
   ok('tap then ok (same light feel) = one tick; select stays separate (' + dd + ')', dd === 'tap,sel');
   await ctx.close();
