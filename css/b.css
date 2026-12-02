@@ -805,3 +805,5 @@ button.wem-c{cursor:pointer}
 .dlg:not(.fxm):has(> .sheet){--under:var(--surface)}
 .dlg:has(> .dock)::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;
   height:calc(max(16px,env(safe-area-inset-bottom)) + 19px + 59px + 24px);background:linear-gradient(to bottom,transparent,var(--under) 24px)}
+/* AD 2.12: every floating player surface is solid var(--surface) in both themes (no see-through, no blur) */
+.dlg > .dock{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}

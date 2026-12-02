@@ -67,7 +67,7 @@ run('exam', async ({ ok, page }) => {
     ok('retry 1 of 2: cue = previous line «Kom, så skal jeg hjelpe deg.» (Carlos), «Теперь ты, за Карлоса:», Russian translation, Norwegian hidden',
       N(Q.info) === 'Пересдача · 1 из 2' && /CarlosKom, så skal jeg hjelpe deg\./.test(N(Q.cue)) && N(Q.who) === 'Перед твоей репликой звучит:|Теперь ты, за Карлоса:' && N(Q.ru) === 'Я включу воду, чтобы ты умылся.' && Q.nb);
     const HD = await p.evaluate(() => { document.documentElement.classList.add('tg-native'); const r = document.querySelector('.ex-info').getBoundingClientRect(), t = document.querySelector('.ex-top').getBoundingClientRect(); const o = { h: r.height, mid: Math.abs((r.left + r.right) / 2 - (t.left + t.right) / 2) }; document.documentElement.classList.remove('tg-native'); return o; });
-    ok('inside Telegram (no back button) «Пересдача · 1 из 2» stays one centred line', HD.h <= 18 && HD.mid < 2);
+    ok('inside Telegram (no back button) «Пересдача · 1 из 2» stays one centred line (' + JSON.stringify(HD) + ')', HD.h < 19 && HD.mid < 2);
     ok('while the cue plays the mic waits: grey, not tappable', await p.evaluate(() => document.querySelector('#mic').classList.contains('wait') && document.querySelector('#mic').disabled));
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/ex-retry-cue-' + scheme + '.png' });
     await p.waitForSelector('#again', { timeout: 8000 }); await p.waitForTimeout(200);

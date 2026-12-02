@@ -1,5 +1,5 @@
 // Караоке: подсветка по реальным меткам слов (audio/NNnor.json), requestAnimationFrame от audio.currentTime.
-import { decorate } from './emoji.js?v=9a09dcf3de';
+import { decorate } from './emoji.js?v=e4162cae84';
 // Механика Apple Music: текущая реплика в фокусе, слово заливается по ходу, автопрокрутка с паузой при ручной прокрутке.
 const LEAD = 0.12;   // реплика становится текущей чуть раньше первого слова
 

@@ -73,7 +73,7 @@
   --tint:rgba(20,20,20,.05);--tint-2:rgba(20,20,20,.12);
   color-scheme:light;
   --glass-dock:rgba(255,255,255,.58);--glass-ctl:rgba(255,255,255,.62);--pill-fill:rgba(20,20,20,.06);--play-neutral:rgba(20,20,20,.10);
-  --scrim:rgba(244,242,238,.80);--dim:rgba(20,20,20,.40);--on-ink:#FFFFFF;--mini-bg:rgba(255,255,255,.9);--mini-sh:rgba(0,0,0,.25);--mini-ring:0 0 0 0 transparent;--mini-hl:rgba(255,255,255,.9);--mini-drop:0 14px 30px -10px rgba(20,20,40,.34);
+  --scrim:rgba(244,242,238,.80);--dim:rgba(20,20,20,.40);--on-ink:#FFFFFF;--mini-bg:#FFFFFF;--mini-sh:rgba(0,0,0,.25);--mini-ring:0 0 0 0 transparent;--mini-hl:rgba(255,255,255,.9);--mini-drop:0 14px 30px -10px rgba(20,20,40,.34);
   --dis-bg:#DEDBE6;--dis-ink:#85818F;--hl:rgba(255,255,255,.7);--ring-track:#DEDBE6;--dock-sh:rgba(20,20,40,.30);
 }
 
