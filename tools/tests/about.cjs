@@ -5,8 +5,8 @@ run('about', async ({ ok, page }) => {
   for(const scheme of SCHEMES) for(const [w, h] of [[393, 852], [375, 667]]){
     const [c, p] = await page(base(), { scheme, w, h });
     await p.waitForSelector('#author');
-    await p.evaluate(() => document.querySelectorAll('*').forEach(x => { if(x.scrollHeight > x.clientHeight + 4) x.scrollTop = x.scrollHeight; }));
-    await p.waitForTimeout(300);
+    const toEnd = () => p.evaluate(() => document.querySelectorAll('*').forEach(x => { if(x.scrollHeight > x.clientHeight + 4) x.scrollTop = x.scrollHeight; }));
+    await toEnd(); await p.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))); await p.waitForTimeout(300); await toEnd(); await p.waitForTimeout(200);   // covers load late and grow the page
     const r = await p.evaluate(() => { const a = document.querySelector('#author'), b = a.getBoundingClientRect(), f = document.querySelector('.ftr').getBoundingClientRect();
       return { v: document.querySelector('.ab-v').textContent.replace(/ /g, ' '), href: a.href, h: b.height, clear: b.bottom <= f.top, mid: Math.abs(b.left + b.width / 2 - innerWidth / 2) < 2, sx: document.documentElement.scrollWidth <= innerWidth,
         label: document.querySelector('.ab-v').getAttribute('aria-label'),
