@@ -1,9 +1,9 @@
 // Centred popup over the current screen (POPUPS SPEC 1.12): breaks, day goal, rest — and future «обращения»/rewards.
 // popup({ k, img, title, text, extra, primary: {label, on}, link: {label, on}, onClose }) → { el, set(opts), close() }
 // ✕, a tap on the backdrop, Telegram «Назад» and Esc all call onClose (the caller decides what closing means); close() just removes it.
-import { L } from '../core/i18n.js?v=8f66899ac5';
-import { setOverlayBack } from '../core/router.js?v=8f66899ac5';
-import { icon } from '../core/icons.js?v=8f66899ac5';
+import { L } from '../core/i18n.js?v=1cde620d30';
+import { setOverlayBack } from '../core/router.js?v=1cde620d30';
+import { icon } from '../core/icons.js?v=1cde620d30';
 
 let cur = null;
 const X = icon('x', 16);

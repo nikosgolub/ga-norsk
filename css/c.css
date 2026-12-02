@@ -104,7 +104,7 @@
 .wcard-tr{font-size:var(--fs-20);font-weight:800;color:var(--ink)}
 .wcard-base{font-size:var(--fs-14);color:var(--ink-2)}
 .modal-sheet>.btn{margin-top:var(--sp-4)}
-.saved-row{display:flex;align-items:center;justify-content:space-between;height:56px;margin-top:var(--sp-4);padding:0 var(--sp-2)}
+.saved-row{display:flex;align-items:center;justify-content:space-between;height:56px;margin-top:var(--sp-4);padding:0}   /* AD 2.12: ✓ on the sheet content edge (20), like the headword and the «Свой значок» circle */
 .saved-row b{font-size:var(--fs-16);font-weight:800;color:var(--ink)}
 .saved-row .link{color:var(--ink);text-decoration:underline}
 .toast{z-index:30}
