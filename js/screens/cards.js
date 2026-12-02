@@ -1,17 +1,17 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=14e1cf6a3a';
-import { L, wordsN } from '../core/i18n.js?v=14e1cf6a3a';
-import * as cards from '../features/cards.js?v=14e1cf6a3a';
-import { buzz } from '../core/tg.js?v=14e1cf6a3a';
-import { toast } from '../features/toast.js?v=14e1cf6a3a';
-import { update } from '../core/store.js?v=14e1cf6a3a';
-import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
-import { cover } from '../data/covers.js?v=14e1cf6a3a';
-import { nbTitle, numTitle, dnSpan } from './path.js?v=14e1cf6a3a';
-import { playWord, stopWord } from '../features/wordaudio.js?v=14e1cf6a3a';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=14e1cf6a3a';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=14e1cf6a3a';
-import { emKey, emojiOf } from '../features/emoji.js?v=14e1cf6a3a';
+import { register, go, back, rerender } from '../core/router.js?v=f1f1044eb8';
+import { L, wordsN } from '../core/i18n.js?v=f1f1044eb8';
+import * as cards from '../features/cards.js?v=f1f1044eb8';
+import { buzz } from '../core/tg.js?v=f1f1044eb8';
+import { toast } from '../features/toast.js?v=f1f1044eb8';
+import { update } from '../core/store.js?v=f1f1044eb8';
+import { DIALOGS } from '../data/dialogs.js?v=f1f1044eb8';
+import { cover } from '../data/covers.js?v=f1f1044eb8';
+import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=f1f1044eb8';
+import { playWord, stopWord } from '../features/wordaudio.js?v=f1f1044eb8';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=f1f1044eb8';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=f1f1044eb8';
+import { emKey, emojiOf } from '../features/emoji.js?v=f1f1044eb8';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -61,7 +61,7 @@ register('cdlg', (app, { i }) => {
   const shown = tab === 'known' ? knownL : learn;
   app.innerHTML =
     '<div class="top cd-top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button></div>' +
-    '<h1 class="h1 pg-t cd-t">' + numTitle(i) + '</h1><p class="mut pg-s">' + meta(st) + '</p>' +
+    '<h1 class="h1 pg-t cd-t" lang="nb">' + nbTitle(d) + '</h1><p class="mut pg-s">' + dnum(i) + ' · ' + meta(st) + '</p>' +
     '<div class="cseg" role="tablist"><button role="tab" data-t="learn" aria-selected="' + (tab === 'learn') + '">' + L('Изучаю · ', 'Learning · ') + learn.length + '</button><button role="tab" data-t="known" aria-selected="' + (tab === 'known') + '">' + L('Знаю · ', 'Known · ') + knownL.length + '</button></div>' +
     (tab === 'learn' && dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
     (shown.length ? '' : '<p class="mut" style="margin-top:var(--sp-5)">' + (tab === 'known' ? L('Здесь будут слова, которые ты уже знаешь', 'Words you already know will appear here') : L('Все слова диалога отмечены как знакомые', 'Every word of this dialogue is marked as known')) + '</p>') +

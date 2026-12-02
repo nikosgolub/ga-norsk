@@ -1,17 +1,17 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=14e1cf6a3a';
-import { state, update } from '../core/store.js?v=14e1cf6a3a';
-import { hint, markSeen } from './hints.js?v=14e1cf6a3a';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=14e1cf6a3a';
-import * as cards from './cards.js?v=14e1cf6a3a';
-import { aiAsk } from './ai.js?v=14e1cf6a3a';
-import { buzz } from '../core/tg.js?v=14e1cf6a3a';
-import { GRAMMAR } from '../data/grammar.js?v=14e1cf6a3a';
-import { typo } from '../core/typo.js?v=14e1cf6a3a';
-import { dismissToast } from './toast.js?v=14e1cf6a3a';
-import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=14e1cf6a3a';
-import { mountPanel } from './emojipanel.js?v=14e1cf6a3a';
-import { playWord, stopWord } from './wordaudio.js?v=14e1cf6a3a';
+import { L, } from '../core/i18n.js?v=f1f1044eb8';
+import { state, update } from '../core/store.js?v=f1f1044eb8';
+import { hint, markSeen } from './hints.js?v=f1f1044eb8';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=f1f1044eb8';
+import * as cards from './cards.js?v=f1f1044eb8';
+import { aiAsk } from './ai.js?v=f1f1044eb8';
+import { buzz } from '../core/tg.js?v=f1f1044eb8';
+import { GRAMMAR } from '../data/grammar.js?v=f1f1044eb8';
+import { typo } from '../core/typo.js?v=f1f1044eb8';
+import { dismissToast } from './toast.js?v=f1f1044eb8';
+import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=f1f1044eb8';
+import { mountPanel } from './emojipanel.js?v=f1f1044eb8';
+import { playWord, stopWord } from './wordaudio.js?v=f1f1044eb8';
 export const SND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

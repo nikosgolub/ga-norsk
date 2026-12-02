@@ -1,25 +1,25 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=14e1cf6a3a';
-import { cover } from '../data/covers.js?v=14e1cf6a3a';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=14e1cf6a3a';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=14e1cf6a3a';
-import { TASK_LABEL } from './hub.js?v=14e1cf6a3a';
-import { ringSVG, setRing } from '../core/ring.js?v=14e1cf6a3a';
-import { GA_LOGO } from '../core/logo.js?v=14e1cf6a3a';
-import * as P from '../core/player.js?v=14e1cf6a3a';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle } from './path.js?v=14e1cf6a3a';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=14e1cf6a3a';
-import { number, dayDone } from '../core/blocks.js?v=14e1cf6a3a';
-import { register, go, rerender } from '../core/router.js?v=14e1cf6a3a';
-import { toggleTheme } from '../core/theme.js?v=14e1cf6a3a';
-import { state, update } from '../core/store.js?v=14e1cf6a3a';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=14e1cf6a3a';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=14e1cf6a3a';
-import * as cards from '../features/cards.js?v=14e1cf6a3a';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=14e1cf6a3a';
-import { TR_ICON } from './dialog.js?v=14e1cf6a3a';
-import { SND } from '../features/wordcard.js?v=14e1cf6a3a';
-import { typo } from '../core/typo.js?v=14e1cf6a3a';
+import { DIALOGS } from '../data/dialogs.js?v=f1f1044eb8';
+import { cover } from '../data/covers.js?v=f1f1044eb8';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=f1f1044eb8';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=f1f1044eb8';
+import { TASK_LABEL } from './hub.js?v=f1f1044eb8';
+import { ringSVG, setRing } from '../core/ring.js?v=f1f1044eb8';
+import { GA_LOGO } from '../core/logo.js?v=f1f1044eb8';
+import * as P from '../core/player.js?v=f1f1044eb8';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=f1f1044eb8';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=f1f1044eb8';
+import { number, dayDone } from '../core/blocks.js?v=f1f1044eb8';
+import { register, go, rerender } from '../core/router.js?v=f1f1044eb8';
+import { toggleTheme } from '../core/theme.js?v=f1f1044eb8';
+import { state, update } from '../core/store.js?v=f1f1044eb8';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=f1f1044eb8';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=f1f1044eb8';
+import * as cards from '../features/cards.js?v=f1f1044eb8';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=f1f1044eb8';
+import { TR_ICON } from './dialog.js?v=f1f1044eb8';
+import { SND } from '../features/wordcard.js?v=f1f1044eb8';
+import { typo } from '../core/typo.js?v=f1f1044eb8';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
@@ -43,7 +43,7 @@ function curCard(i){
   const d = DIALOGS[i], s = dlgState(d.id), tot = dlgTotal(d.id);
   const lt = lastTask(d.id), verb = tot || lt ? L('Продолжить', 'Continue') : L('Начать', 'Start');   // opens the hub (SPEC §1), no autoplay
   return '<div class="ti cur"><span class="nd ring"></span><div class="ccard"><img class="cv" src="' + cover(d.id) + '" alt="" width="309" height="193">' +
-    '<div class="cbody">' + ((t => t ? '<p class="lab">' + t + '</p>' : '')(examOf(d.id).passed ? L('Экзамен сдан', 'Exam passed') : lt ? L(...TASK_LABEL[lt]) : '')) + '<h2 class="ct">' + numTitle(i) + '</h2>' +
+    '<div class="cbody"><p class="lab">' + dnSpan(i) + ((t => t ? ' · ' + t : '')(examOf(d.id).passed ? L('Экзамен сдан', 'Exam passed') : lt ? L(...TASK_LABEL[lt]) : '')) + '</p><h2 class="ct" lang="nb">' + nbTitle(d) + '</h2>' +
     (onBreak() ? '<p class="cap">' + L('слушать после перерыва', 'listen after the break') + '</p></div></div></div>'   // BREAK-COLLAPSE.md: no Play during a break
     : '<p class="cap">' + ruTitle(d) + '</p>' +   // no «k из 3 заданий»: tasks have no done state (EXAM-SPEC §0)
     '<button class="btn" id="go">' + verb + '</button></div></div></div>');

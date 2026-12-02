@@ -1,15 +1,15 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=14e1cf6a3a';
-import { state, update, subscribe } from '../core/store.js?v=14e1cf6a3a';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=14e1cf6a3a';
-import { currentIndex } from '../core/path.js?v=14e1cf6a3a';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=14e1cf6a3a';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=14e1cf6a3a';
-import * as P from '../core/player.js?v=14e1cf6a3a';
-import { ringSVG, setRing } from '../core/ring.js?v=14e1cf6a3a';
-import { confetti } from '../features/confetti.js?v=14e1cf6a3a';
-import { buzz } from '../core/tg.js?v=14e1cf6a3a';
-import { seen, markSeen } from '../features/hints.js?v=14e1cf6a3a';
+import { L } from '../core/i18n.js?v=f1f1044eb8';
+import { state, update, subscribe } from '../core/store.js?v=f1f1044eb8';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=f1f1044eb8';
+import { currentIndex } from '../core/path.js?v=f1f1044eb8';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=f1f1044eb8';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=f1f1044eb8';
+import * as P from '../core/player.js?v=f1f1044eb8';
+import { ringSVG, setRing } from '../core/ring.js?v=f1f1044eb8';
+import { confetti } from '../features/confetti.js?v=f1f1044eb8';
+import { buzz } from '../core/tg.js?v=f1f1044eb8';
+import { seen, markSeen } from '../features/hints.js?v=f1f1044eb8';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок\u00a0', 'Block\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Блок\u00a0', 'Block\u00a0') + n);
 
