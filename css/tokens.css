@@ -53,7 +53,7 @@
   color-scheme:dark;
   /* round 5 (dark theme, AD DARK.md): component tokens */
   --glass-dock:rgba(31,31,36,.62);--glass-ctl:rgba(31,31,36,.66);--pill-fill:rgba(244,242,238,.10);--play-neutral:rgba(244,242,238,.14);
-  --scrim:rgba(20,20,20,.88);--dim:rgba(0,0,0,.55);--on-ink:#141414;--mini-bg:rgba(62,62,74,.90);--mini-sh:rgba(0,0,0,.6);--mini-ring:0 0 0 1px rgba(255,255,255,.07);--mini-hl:rgba(255,255,255,.16);--mini-drop:0 14px 30px -8px rgba(0,0,0,.75);
+  --scrim:rgba(20,20,20,.88);--dim:rgba(0,0,0,.55);--on-ink:#141414;--mini-bg:#1F1F24;--mini-sh:rgba(0,0,0,.6);--mini-ring:0 0 0 1px rgba(255,255,255,.07);--mini-hl:rgba(255,255,255,.16);--mini-drop:0 14px 30px -8px rgba(0,0,0,.75);
   --dis-bg:#34333D;--dis-ink:#8C8A96;--hl:rgba(255,255,255,.08);--ring-track:#3B3950;--dock-sh:rgba(0,0,0,.65);
 }
 

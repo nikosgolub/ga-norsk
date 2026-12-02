@@ -121,7 +121,7 @@ i,em{font-style:normal}
 .tg-native .dlg-top .top-slot{grid-column:3}
 .tg-native .top:not(:has(> :not(#bk))){display:none}
 /* R6: end of Follow — next dialogue plate */
-.mastered{margin:32px calc(var(--m) * -1) 0;padding:24px var(--m) 177px;background:var(--bg);border-radius:0}   /* full-width band; 177 = player 118 + 35 + 24, the band runs behind the floating player */
+.mastered{margin:32px calc(var(--m) * -1) 0;padding:24px var(--m) 177px;background:transparent;border-radius:0}   /* full-width band; 177 = player 118 + 35 + 24, the band runs behind the floating player */
 .m-lab{font-size:14px;font-weight:600;color:var(--ink)}
 .m-plate{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px;background:var(--surface);border-radius:24px;text-align:left}
 
@@ -256,7 +256,7 @@ div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :root:not(.theme-light) .kl-who.s3{color:#F4F2EE}
 .theme-light .kl-who.s3{color:#141414}
 /* ROUND-9 §19: dark theme — the big player shares the mini-player surface (light unchanged) */
-:root:not(.theme-light) .dlg > .dock{background:rgba(62,62,74,.90);box-shadow:0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.16),0 14px 30px -8px rgba(0,0,0,.75)}
+:root:not(.theme-light) .dlg > .dock{background:var(--surface);box-shadow:0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.16),0 14px 30px -8px rgba(0,0,0,.75)}
 :root:not(.theme-light) .dlg > .dock .pill-rate{background:#4A4A5A}
 :root:not(.theme-light) .dlg > .dock .pl-track{background:rgba(255,255,255,.18)}
 :root:not(.theme-light) .dlg > .dock .pl-track i,:root:not(.theme-light) .dlg > .dock .pl-track b{background:#F4F2EE}
@@ -739,7 +739,7 @@ button.wem-c{cursor:pointer}
 .m-speak .sheet-in{padding-bottom:calc(var(--dock-h,176px) + 24px + env(safe-area-inset-bottom))}   /* the last line scrolls clear of the dock */
 .m-speak .dock{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}   /* solid: text must not show through */
 #kh.spv .kl-no{text-wrap:pretty}
-:root:not(.theme-light) .m-speak.dlg > .dock{background:rgb(62,62,74)}   /* dark: same colour as the glass dock, fully opaque */
+:root:not(.theme-light) .m-speak.dlg > .dock{background:var(--surface)}   /* dark: mini-player colour, opaque (owner 2.12) */
 /* Version + contact at the end of Home (VERSION-FOOTER SPEC 1.12) */
 .about{display:flex;flex-direction:column;align-items:center;margin-top:32px;text-align:center}
 .ab-v{margin:0;font-size:13px;line-height:18px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
