@@ -1,14 +1,14 @@
 // Аудио-синглтон: звук живёт вне экрана — «Назад» его не гасит, на главной и в карточках остаётся мини-плеер.
 // Остановка — только по паузе или при смене диалога (ревью 28.11, правка 2).
-import { DIALOGS } from '../data/dialogs.js?v=ea821c6a11';
-import { cover } from '../data/covers.js?v=ea821c6a11';
-import { L } from './i18n.js?v=ea821c6a11';
-import { state } from './store.js?v=ea821c6a11';
-import { trackAudio } from './clock.js?v=ea821c6a11';
-import { daySec } from './path.js?v=ea821c6a11';
-import { remaining, blk, ensureBlocks, isLongAfter, BLOCKS_PER_DAY } from './blocks.js?v=ea821c6a11';
-import { update } from './store.js?v=ea821c6a11';
-import { setMediaSession } from '../features/mediasession.js?v=ea821c6a11';
+import { DIALOGS } from '../data/dialogs.js?v=f2bbb9eaa3';
+import { cover } from '../data/covers.js?v=f2bbb9eaa3';
+import { L } from './i18n.js?v=f2bbb9eaa3';
+import { state } from './store.js?v=f2bbb9eaa3';
+import { trackAudio } from './clock.js?v=f2bbb9eaa3';
+import { daySec } from './path.js?v=f2bbb9eaa3';
+import { remaining, blk, ensureBlocks, isLongAfter, BLOCKS_PER_DAY } from './blocks.js?v=f2bbb9eaa3';
+import { update } from './store.js?v=f2bbb9eaa3';
+import { setMediaSession } from '../features/mediasession.js?v=f2bbb9eaa3';
 
 let P = null;
 const subs = new Set();
@@ -25,7 +25,7 @@ export function load(i, mode){
   const audio = new Audio('audio/' + d.file);
   audio.preload = 'metadata';
   audio.loop = true;                       // по методу цикл всегда включён («волна за волной»)
-  audio.playbackRate = state.rate || 1;
+  audio.playbackRate = 1;   // owner 2.12: always the speaker's own speed
   P = { i, id: d.id, audio, mode: mode || 'listen' };
   P.clock = trackAudio(audio, d.id, () => (P && P.mode === 'listen' ? 'l' : P && P.mode === 'speak' ? null : 'f'));   // Говорить: the reference line is not counted, the session button is (SPEAK-SPEC §4)
   P.off = setMediaSession(audio, { title: d.title, artist: 'Gå! · ' + L('Диалог ', 'Dialogue ') + (i + 1), cover: cover(d.id) });

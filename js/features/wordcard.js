@@ -1,16 +1,16 @@
 // Карточка слова (нижний лист): нажал слово в караоке → перевод, начальная форма, «В карточки».
-import { L, } from '../core/i18n.js?v=ea821c6a11';
-import { state } from '../core/store.js?v=ea821c6a11';
-import { lookup, tokens, clean, base, kind } from './lookup.js?v=ea821c6a11';
-import * as cards from './cards.js?v=ea821c6a11';
-import { aiAsk } from './ai.js?v=ea821c6a11';
-import { buzz } from '../core/tg.js?v=ea821c6a11';
-import { GRAMMAR } from '../data/grammar.js?v=ea821c6a11';
-import { typo } from '../core/typo.js?v=ea821c6a11';
-import { dismissToast } from './toast.js?v=ea821c6a11';
-import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=ea821c6a11';
-import { mountPanel } from './emojipanel.js?v=ea821c6a11';
-import { playWord, stopWord } from './wordaudio.js?v=ea821c6a11';
+import { L, } from '../core/i18n.js?v=f2bbb9eaa3';
+import { state } from '../core/store.js?v=f2bbb9eaa3';
+import { lookup, tokens, clean, base, kind } from './lookup.js?v=f2bbb9eaa3';
+import * as cards from './cards.js?v=f2bbb9eaa3';
+import { aiAsk } from './ai.js?v=f2bbb9eaa3';
+import { buzz } from '../core/tg.js?v=f2bbb9eaa3';
+import { GRAMMAR } from '../data/grammar.js?v=f2bbb9eaa3';
+import { typo } from '../core/typo.js?v=f2bbb9eaa3';
+import { dismissToast } from './toast.js?v=f2bbb9eaa3';
+import { emKey, emojiOf, setEmoji, removeEmoji } from './emoji.js?v=f2bbb9eaa3';
+import { mountPanel } from './emojipanel.js?v=f2bbb9eaa3';
+import { playWord, stopWord } from './wordaudio.js?v=f2bbb9eaa3';
 const SND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

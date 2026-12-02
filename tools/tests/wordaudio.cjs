@@ -1,5 +1,5 @@
 // WORD-AUDIO SPEC 1.12: review card «Слово» / «Фраза» chips (layout, active state, word mp3 by hash, phrase still plays),
-// word sheet speaker right of the headword (44, centred, plays the tapped form), slow repeat (2nd tap → playbackRate .75), hint toast once.
+// word sheet speaker right of the headword (44, centred, plays the tapped form), every tap at the speaker's own speed (owner 2.12: no slow repeat, no hint toast).
 const { run, base, SCHEMES, SIZES, toTask } = require('./lib.cjs');
 run('wordaudio', async ({ ok, page }) => {
   for(const scheme of SCHEMES) for(const [w, h] of SIZES){
@@ -51,7 +51,7 @@ run('wordaudio', async ({ ok, page }) => {
     wa.playWord('en mamma'); wa.playWord('en mamma'); wa.playWord('en mamma');
     window.Audio = orig; return { r: out.map(a => a.playbackRate), toast: document.querySelectorAll('.toast').length };
   });
-  ok('taps 1/2/3 → rate 1 / .75 / 1, hint toast shown once', rates.r.join() === '1,0.75,1' && rates.toast === 1);
+  ok('taps 1/2/3 → always rate 1, no «медленнее» hint', rates.r.join() === '1,1,1' && rates.toast === 0);
   await p.waitForTimeout(2800);
   const miss = await p.evaluate(async () => { const wa = await import('./js/features/wordaudio.js'); speechSynthesis.getVoices = () => [{ lang: 'en-US' }]; wa.playWord('zzqx'); await new Promise(r => setTimeout(r, 600)); const t = document.querySelector('.toast'); return t ? t.textContent : ''; });
   ok('missing file + no Norwegian voice → toast «Озвучки для этого слова пока нет», no English voice', /Озвучки для этого слова пока нет/.test(miss));

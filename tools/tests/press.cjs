@@ -23,9 +23,9 @@ run('press', async ({ ok, page }) => {
   ok('Play: exactly one haptic tick per press', (await p.evaluate(() => window.__vib.length)) === 1);
   s = await look(p, '#play'); ok('Play released → back to scale 1', sc(s.t) === 1);
   await p.evaluate(() => { window.__vib = []; });
-  c = await pressed(p, '#rate'); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.waitForTimeout(400);
-  s = await look(p, '#rate'); ok('speed pill pressed: scale .92 (' + s.t + ')', sc(s.t) === 0.92);
-  await p.mouse.up(); ok('speed pill: one haptic tick', (await p.evaluate(() => window.__vib.length)) === 1);
+  c = await pressed(p, '#tr'); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.waitForTimeout(400);
+  s = await look(p, '#tr'); ok('translate button pressed: scale .92 (' + s.t + ')', sc(s.t) === 0.92);
+  await p.mouse.up(); ok('translate button: one haptic tick', (await p.evaluate(() => window.__vib.length)) === 1);
   // while audio «plays»: paused=false + timeupdate at 40/s (what the dock and mini-player get on a phone) — Play must still press
   await p.evaluate(async () => { const src = document.querySelector('script[type=module]').src; const P = await import(src.replace(/js\/[^?]+/, 'js/core/player.js')); const a = P.current().audio;
     Object.defineProperty(a, 'paused', { get: () => false, configurable: true }); a.dispatchEvent(new Event('play')); window.__tu = setInterval(() => a.dispatchEvent(new Event('timeupdate')), 25); });

@@ -62,7 +62,8 @@ body{font-weight:400}
 .dlg > .dock{display:flex;align-items:center;gap:16px;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 19px);height:118px;min-height:118px;padding:0 20px;border:0;border-radius:30px;
   background:var(--glass-dock);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
   box-shadow:0 14px 36px -10px var(--dock-sh),inset 0 1px 0 var(--hl)}
-.pill-rate{height:48px;min-width:48px;padding:0 16px;border-radius:24px;background:var(--pill-fill);font-size:14px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.tr-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--pill-fill);color:var(--ink);flex:none;-webkit-tap-highlight-color:transparent}
+.tr-btn.on{background:#7D7AFF;color:#141414}
 .dmid{flex:1;min-width:0}
 .dmid .pl-track{margin:0}
 .dmid .tm-row{margin-top:6px}
@@ -257,7 +258,7 @@ div.crow[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .theme-light .kl-who.s3{color:#141414}
 /* ROUND-9 §19: dark theme — the big player shares the mini-player surface (light unchanged) */
 :root:not(.theme-light) .dlg > .dock{background:var(--surface);box-shadow:0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.16),0 14px 30px -8px rgba(0,0,0,.75)}
-:root:not(.theme-light) .dlg > .dock .pill-rate{background:#4A4A5A}
+:root:not(.theme-light) .dlg > .dock .tr-btn:not(.on){background:#4A4A5A}
 :root:not(.theme-light) .dlg > .dock .pl-track{background:rgba(255,255,255,.18)}
 :root:not(.theme-light) .dlg > .dock .pl-track i,:root:not(.theme-light) .dlg > .dock .pl-track b{background:#F4F2EE}
 /* ROUND-9 §20 (option A): the «Следить» pill in the Listen nudge row is neutral, not blue */
@@ -783,3 +784,9 @@ button.wem-c{cursor:pointer}
   height:calc(max(16px,env(safe-area-inset-bottom)) + 19px + 59px + 24px);background:linear-gradient(to bottom,transparent,var(--under) 24px)}
 /* AD 2.12: every floating player surface is solid var(--surface) in both themes (no see-through, no blur) */
 .dlg > .dock{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* SHEET-HEADER SPEC 2.12: cover + Norwegian title + «Диалог N», full-width hairline under it, scrolls with the text */
+.sh-hd{display:flex;align-items:center;gap:12px;padding:0 var(--m) 12px;margin:0 calc(var(--m) * -1) 12px;border-bottom:1px solid var(--line)}
+.sh-cv{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}
+.sh-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sh-nb{font-family:var(--f-no);font-size:15px;line-height:20px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-tx small{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2)}

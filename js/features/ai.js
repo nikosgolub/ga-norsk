@@ -1,6 +1,6 @@
 // Вызов ИИ через Cloudflare Worker (ключ хранится на сервере). Протокол как в старом приложении: POST {prompt, json} → {text}.
-import { L } from '../core/i18n.js?v=ea821c6a11';
-import { TG, inTelegram } from '../core/tg.js?v=ea821c6a11';
+import { L } from '../core/i18n.js?v=f2bbb9eaa3';
+import { TG, inTelegram } from '../core/tg.js?v=f2bbb9eaa3';
 export const AI_URL = 'https://ro-ai.nikosgolub.workers.dev';
 const err = reason => L(
   { auth: 'Подсказки ИИ работают только в приложении в Telegram.', quota: 'Дневной лимит запросов к ИИ исчерпан. Попробуй завтра.', net: 'Нет связи с ИИ. Проверь интернет.', other: 'ИИ сейчас не отвечает. Попробуй позже.' }[reason] || 'ИИ сейчас не отвечает. Попробуй позже.',

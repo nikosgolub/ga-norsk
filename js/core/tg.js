@@ -46,7 +46,7 @@ export function swipes(on){ try{ if(inTelegram && TG.isVersionAtLeast('7.7')) on
 
 // Press feedback (owner 2.12 via AD): iOS WebKit applies :active on touch only when the page listens to touchstart;
 // haptics land with the finger (pointerdown), not on click.
-const TAP = '#play,.play,.mini-pp,.sndc,.wc-snd,.btn,.ex-mic,.pop-main', SEL = '.pill-rate,#trk';
+const TAP = '.tr-btn,#play,.play,.mini-pp,.sndc,.wc-snd,.btn,.ex-mic,.pop-main', SEL = '#trk';
 if(typeof document !== 'undefined'){
   document.addEventListener('touchstart', () => {}, { passive: true });
   document.addEventListener('pointerdown', e => {
