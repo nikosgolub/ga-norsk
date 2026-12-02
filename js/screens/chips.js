@@ -1,13 +1,13 @@
 // «Собери реплику»: assemble a dialogue line from word chips (CHIPS.md). Words come from the line's timing data; no time is counted here.
-import { DIALOGS } from '../data/dialogs.js?v=9e98355a38';
-import { register, back } from '../core/router.js?v=9e98355a38';
-import { L } from '../core/i18n.js?v=9e98355a38';
-import { state, update } from '../core/store.js?v=9e98355a38';
-import { dlgState } from '../core/path.js?v=9e98355a38';
-import { buzz } from '../core/tg.js?v=9e98355a38';
-import { BUILD } from '../core/build.js?v=9e98355a38';
-import { playContext, stopContext } from '../features/ctxaudio.js?v=9e98355a38';
-import { icon } from '../core/icons.js?v=9e98355a38';
+import { DIALOGS } from '../data/dialogs.js?v=823892e559';
+import { register, back } from '../core/router.js?v=823892e559';
+import { L } from '../core/i18n.js?v=823892e559';
+import { state, update } from '../core/store.js?v=823892e559';
+import { dlgState } from '../core/path.js?v=823892e559';
+import { buzz } from '../core/tg.js?v=823892e559';
+import { BUILD } from '../core/build.js?v=823892e559';
+import { playContext, stopContext } from '../features/ctxaudio.js?v=823892e559';
+import { icon } from '../core/icons.js?v=823892e559';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SPK = icon('volume-2');

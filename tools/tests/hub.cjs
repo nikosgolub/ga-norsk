@@ -1,6 +1,6 @@
 // Dialog hub (SPEC.md step 1 + EXAM-SPEC §0, owner 1.12 option Б): Home «Продолжить» → hub (no autoplay); hub = cover, exam status line
 // («Экзамен впереди» / «Осталось пересдать N» / «Диалог пройден»), exam card (exam.cjs), no «k из 3», no bar, no done checks; «Занятия»: 3 tasks, the one after the task used last is
-// outlined with «Дальше», rest = chevron; + 2 optional. Task screens: no mode switch, no «Готово»; header = Back + «Блок N из 6» + ring.
+// outlined with «Дальше», rest = chevron; + 2 optional. Task screens: no mode switch, no «Готово»; header = Back + «Полчаса N из 6» + ring.
 const { run, dk, base, SIZES, SCHEMES } = require('./lib.cjs');
 const N = s => String(s).replace(/\u00a0/g, ' ');
 const ST = (p01) => Object.assign(base(), { days: { [dk()]: { l: 300, f: 0, s: 0 } }, path: { '01nor': p01 } });
@@ -23,7 +23,7 @@ run('hub', async ({ ok, page }) => {
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/hub-' + scheme + '.png', fullPage: true });
     await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(600);
     const S = await p.evaluate(() => ({ seg3: !!document.querySelector('.seg3'), info: document.querySelector('#binfo').textContent, sw: !!document.querySelector('.seg-s, .roles, #trk'), done: !document.querySelector('#done'), plate: !!document.querySelector('#mnext, #chips') }));
-    ok(T + ': Говорить opened from the hub: no top switch, info «Говорить · Блок 1 из 6», no speaking modes / progress bar (SPEAK-SPEC), no «Готово» at all', !S.seg3 && N(S.info) === 'Говорить · Блок 1 из 6' && !S.sw && S.done && !S.plate);
+    ok(T + ': Говорить opened from the hub: no top switch, info «Говорить · Полчаса 1 из 6», no speaking modes / progress bar (SPEAK-SPEC), no «Готово» at all', !S.seg3 && N(S.info) === 'Говорить · Полчаса 1 из 6' && !S.sw && S.done && !S.plate);
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.waitForTimeout(300);
     const A = await p.evaluate(() => ({ rec: document.querySelector('.hb-task.rec').dataset.task, st: JSON.parse(localStorage.getItem('ga2_state')).path['01nor'] }));
     ok(T + ': after Говорить → Слушать recommended (cycle), last saved, dialog not done', A.rec === 'listen' && A.st.last === 'speak' && A.st.stage !== 'done');

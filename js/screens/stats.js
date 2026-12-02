@@ -1,12 +1,11 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=9e98355a38';
-import { state } from '../core/store.js?v=9e98355a38';
-import { L } from '../core/i18n.js?v=9e98355a38';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=9e98355a38';
-import { blk, BLOCKS_PER_DAY } from '../core/blocks.js?v=9e98355a38';
-import { DIALOGS } from '../data/dialogs.js?v=9e98355a38';
-import { nbTitle, numTitle } from './path.js?v=9e98355a38';
-import { rerender } from '../core/router.js?v=9e98355a38';
+import { register } from '../core/router.js?v=823892e559';
+import { state } from '../core/store.js?v=823892e559';
+import { L } from '../core/i18n.js?v=823892e559';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=823892e559';
+import { DIALOGS } from '../data/dialogs.js?v=823892e559';
+import { nbTitle, numTitle } from './path.js?v=823892e559';
+import { rerender } from '../core/router.js?v=823892e559';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];
@@ -41,7 +40,7 @@ function build(p){
     return {
       label: L('Прослушано сегодня', 'Listened today'), total, bars, goalLine: false, hourly: true,
       cmp: prev ? L('Вчера было ', 'Yesterday: ') + dur(prev) : L('Вчера занятий не было', 'No sessions yesterday'),
-      rows: [[L('Блоков по 30 минут', 'Blocks of 30 minutes'), blk().done + L(' из ', ' of ') + BLOCKS_PER_DAY], [L('Дней подряд', 'Day streak'), String(streak())], [L('До цели дня', 'To the day goal'), total >= goal ? L('цель достигнута', 'goal reached') : dur(goal - total)]],
+      rows: [[L('Дней подряд', 'Day streak'), String(streak())], [L('До цели дня', 'To the day goal'), total >= goal ? L('цель достигнута', 'goal reached') : dur(goal - total)]],
       below: { title: L('По диалогам', 'By dialogue'), list: Object.keys(td).sort((a, b) => td[b] - td[a]).map(id => { const d = DIALOGS.find(x => x.id === id); return d ? [numTitle(DIALOGS.indexOf(d)), dur(td[id])] : null; }).filter(Boolean) }
     };
   }

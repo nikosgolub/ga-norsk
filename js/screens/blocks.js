@@ -1,18 +1,18 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=9e98355a38';
-import { state, update, subscribe } from '../core/store.js?v=9e98355a38';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=9e98355a38';
-import { currentIndex } from '../core/path.js?v=9e98355a38';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=9e98355a38';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=9e98355a38';
-import * as P from '../core/player.js?v=9e98355a38';
-import { ringSVG, setRing } from '../core/ring.js?v=9e98355a38';
-import { confetti } from '../features/confetti.js?v=9e98355a38';
-import { buzz } from '../core/tg.js?v=9e98355a38';
-import { seen, markSeen } from '../features/hints.js?v=9e98355a38';
-import { icon } from '../core/icons.js?v=9e98355a38';
+import { L } from '../core/i18n.js?v=823892e559';
+import { state, update, subscribe } from '../core/store.js?v=823892e559';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=823892e559';
+import { currentIndex } from '../core/path.js?v=823892e559';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=823892e559';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=823892e559';
+import * as P from '../core/player.js?v=823892e559';
+import { ringSVG, setRing } from '../core/ring.js?v=823892e559';
+import { confetti } from '../features/confetti.js?v=823892e559';
+import { buzz } from '../core/tg.js?v=823892e559';
+import { seen, markSeen } from '../features/hints.js?v=823892e559';
+import { icon } from '../core/icons.js?v=823892e559';
 
-export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Блок\u00a0', 'Block\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Блок\u00a0', 'Block\u00a0') + n);
+export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Полчаса\u00a0', 'Half-hour\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Полчаса\u00a0', 'Half-hour\u00a0') + n);   // NO-BLOCK SPEC 2.12: screen-reader only, the unit has no visible name
 
 // Six segments, an extra gap between the cycles 1–3 and 4–6; done = accent ring color, current partly filled.
 // One continuous 3 h bar with 5 thin gaps (BLOCKS.md update 30.11, variant C). labels = «0 · 1 ч 30 · 3 ч» row under it (Home, break screens).
@@ -27,7 +27,7 @@ export function updateStrip(root, pending = 0){
 }
 export const breakNote = () => isLongAfter(number()) ? L('большой перерыв 20 мин', 'long break 20 min') : L('перерыв 5 мин', 'break 5 min');
 const CHECK = '<span class="dchk" aria-hidden="true">' + icon('check', 16) + '</span>';
-export const doneLabelHTML = () => CHECK + L('Все 6 блоков', 'All 6 blocks');
+export const doneLabelHTML = () => CHECK + L('Все 3\u00a0часа', 'All 3\u00a0hours');
 export const doneNote = () => L('на сегодня хватит', 'enough for today');
 export const leftText = (pending = 0) => L('ещё\u00a0', '') + minLeft(remaining(pending)) + L('\u00a0мин', '\u00a0min left');
 
@@ -77,7 +77,7 @@ function openGoal(){
   if(once('goal')){ confetti(true); buzz('win'); }
 }
 
-// ── break countdown (5 min / 20 min) and «Отдых закончился». Close = collapse to the bar, the timer keeps running. ──
+// ── break countdown (5 min / 20 min) and «Перерыв закончился». Close = collapse to the bar, the timer keeps running. ──
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const finish = () => update(s => { const x = ensureBlocks(s); x.breakUntil = 0; x.pendingEnd = false; x.breakMin = false; });
 const startNext = () => { finish(); closePopup(); goRoot('home'); setTimeout(() => { const c = P.current(), k = currentIndex(); go('dialog', { i: k, task: c && c.i === k ? c.mode : undefined, autoplay: true }); }, 0); };
@@ -89,9 +89,9 @@ export function openBreak(){
   const b = blk(), long = b.breakLong, total = breakMs(long), n = b.done;
   const stop = () => { clearInterval(iv); try{ if(lock) lock.release(); }catch(e){} lock = null; };
   const collapse = () => { stop(); update(s => { ensureBlocks(s).breakMin = true; }); buzz('tap'); closePopup(); settle(); };
-  const endView = () => ({ k: 'break-end', title: L('Отдых закончился', 'Break is over'), extra: '',
-    text: L('Следующий блок продолжит диалог с того места, где ты остановился.', 'The next block continues the dialogue where you stopped.'),
-    primary: { label: L('Начать блок ', 'Start block ') + (n + 1), on: () => { stop(); startNext(); } }, link: null });
+  const endView = () => ({ k: 'break-end', title: L('Перерыв закончился', 'Break is over'), extra: '',
+    text: L('Диалог продолжится с\u00a0того же места.', 'The dialogue picks up where you left off.'),
+    primary: { label: L('Ещё 30\u00a0минут', '30 more minutes'), on: () => { stop(); startNext(); } }, link: null });
   const left0 = blk().breakUntil - Date.now();
   const pop = popup(left0 <= 0 ? Object.assign({ img: IMG[long ? 'long' : 'short'], onClose: collapse }, endView()) : {
     k: 'break', img: IMG[long ? 'long' : 'short'], onClose: collapse,
@@ -155,7 +155,7 @@ export function mountBreakBar(name){
     const left = blk().breakUntil - Date.now(), end = left <= 0;
     if(end && buzzedFor !== b.breakUntil){ buzzedFor = b.breakUntil; buzz('win'); }
     el.innerHTML = '<img src="' + IMG[b.breakLong ? 'long' : 'short'] + '" alt="" width="40" height="40"><span class="mini-tx"><b>' + (end ? L('Перерыв закончился', 'Break is over') : L('Перерыв', 'Break')) + '</b><small>' +
-      (end ? L('Начать блок ', 'Start block ') + (b.done + 1) : L('Звук вернётся после перерыва', 'Sound returns after the break')) + '</small></span>' +
+      (end ? L('Ещё 30\u00a0минут', '30 more minutes') : L('Звук вернётся после перерыва', 'Sound returns after the break')) + '</small></span>' +
       (end ? '' : '<span class="bbar-c">' + ringSVG(24, 4, left / breakMs(b.breakLong)) + '<b>' + fmt(left) + '</b></span>');
   };
   draw(); const iv = setInterval(draw, 1000);

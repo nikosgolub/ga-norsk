@@ -177,6 +177,8 @@ html.has-ftr .rwrap{min-height:calc(100dvh - var(--hdr-h) - var(--ftr-h) - 96px)
 .bblock{margin-top:24px}
 .bblock .bl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-size:14px}
 .bblock .bl b{font-weight:600}
+.bblock .bl b:empty{display:none}   /* NO-BLOCK SPEC 2.12: no «Блок N из 6», only «ещё 30 мин до перерыва», left-aligned */
+.bblock .bl b:empty + span{text-align:left}
 .bblock .bl span{color:var(--ink-2);font-weight:400;text-align:right}
 .listen .bblock{margin-top:12px}
 .bstrip{position:relative;height:14px;border-radius:7px;background:var(--line)}

@@ -14,7 +14,7 @@ run('brkfold', async ({ ok, page }) => {
     await p.click('#pop-x'); await p.waitForSelector('.bbar'); await p.waitForTimeout(500);
     const h = await p.evaluate(() => ({ home: !!document.querySelector('.ccard'), go: !!document.querySelector('#go'), cap: document.querySelector('.ccard .cap').textContent, bar: document.querySelector('.bbar').innerText, mini: !!document.querySelector('.mini:not(.bbar)'), row: document.querySelector('.bblock .bl').textContent, bh: document.querySelector('.bbar').getBoundingClientRect().height, ftr: document.querySelector('.bbar').getBoundingClientRect().bottom <= document.querySelector('.ftr').getBoundingClientRect().top }));
     ok(scheme + ': collapsed → Home without Play, «слушать после перерыва», bar «Перерыв» + countdown above the footer, no mini-player', h.home && !h.go && /слушать после перерыва/.test(h.cap) && /Перерыв/.test(h.bar) && /Звук вернётся после перерыва/.test(N(h.bar)) && /\d:\d\d/.test(h.bar) && !h.mini && h.bh === 68 && h.ftr);
-    ok(scheme + ': Home block row «Блок 2 из 6 · после перерыва»', /Блок 2 из 6/.test(N(h.row)) && /после перерыва/.test(h.row) && !/до перерыва|ещё/.test(h.row));
+    ok(scheme + ': Home block row only «перерыв 5 мин», no «Блок» (NO-BLOCK r1)', !/[Бб]лок/.test(N(h.row)) && /перерыв 5 мин/.test(N(h.row)) && !/до перерыва|ещё/.test(h.row));
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/bar-' + scheme + '.png' });
     await p.reload(); await p.waitForTimeout(1200);
     ok(scheme + ': collapse survives reload (Home + bar, not the break screen)', !!(await p.$('.bbar')) && !(await p.$('.pop-card[data-k="break"]')));
@@ -23,7 +23,7 @@ run('brkfold', async ({ ok, page }) => {
     await p.click('.bbar'); await p.waitForSelector('.pop-card[data-k="break"]'); ok(scheme + ': bar reopens the break screen', true);
     await p.click('#pop-x'); await p.waitForSelector('.bbar');
     await p.waitForFunction(() => /Перерыв закончился/.test(document.querySelector('.bbar').innerText), null, { timeout: 12000 });
-    ok(scheme + ': at 0 the bar says «Перерыв закончился · Начать блок 2»', /Начать блок 2/.test(N(await p.innerText('.bbar'))));
+    ok(scheme + ': at 0 the bar says «Перерыв закончился · Ещё 30 минут»', /Ещё 30 минут/.test(N(await p.innerText('.bbar'))));
     await ctx.close();
   }
   // skip removes the bar

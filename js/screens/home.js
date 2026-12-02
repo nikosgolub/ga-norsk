@@ -1,24 +1,24 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=9e98355a38';
-import { cover } from '../data/covers.js?v=9e98355a38';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=9e98355a38';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=9e98355a38';
-import { TASK_LABEL } from './hub.js?v=9e98355a38';
-import { ringSVG, setRing } from '../core/ring.js?v=9e98355a38';
-import { GA_LOGO } from '../core/logo.js?v=9e98355a38';
-import * as P from '../core/player.js?v=9e98355a38';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=9e98355a38';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=9e98355a38';
-import { number, dayDone } from '../core/blocks.js?v=9e98355a38';
-import { register, go, rerender } from '../core/router.js?v=9e98355a38';
-import { toggleTheme } from '../core/theme.js?v=9e98355a38';
-import { state, update } from '../core/store.js?v=9e98355a38';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=9e98355a38';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=9e98355a38';
-import * as cards from '../features/cards.js?v=9e98355a38';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=9e98355a38';
-import { typo } from '../core/typo.js?v=9e98355a38';
-import { icon } from '../core/icons.js?v=9e98355a38';
+import { DIALOGS } from '../data/dialogs.js?v=823892e559';
+import { cover } from '../data/covers.js?v=823892e559';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=823892e559';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=823892e559';
+import { TASK_LABEL } from './hub.js?v=823892e559';
+import { ringSVG, setRing } from '../core/ring.js?v=823892e559';
+import { GA_LOGO } from '../core/logo.js?v=823892e559';
+import * as P from '../core/player.js?v=823892e559';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=823892e559';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=823892e559';
+import { number, dayDone } from '../core/blocks.js?v=823892e559';
+import { register, go, rerender } from '../core/router.js?v=823892e559';
+import { toggleTheme } from '../core/theme.js?v=823892e559';
+import { state, update } from '../core/store.js?v=823892e559';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=823892e559';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=823892e559';
+import * as cards from '../features/cards.js?v=823892e559';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=823892e559';
+import { typo } from '../core/typo.js?v=823892e559';
+import { icon } from '../core/icons.js?v=823892e559';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
@@ -86,7 +86,7 @@ register('home', app => {
   app.innerHTML =
     noteHTML() +
     '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + (dayDone() ? L('3 ч', '3 h') : fmtLive(sec)) + '</b><span id="sline">' + remain(sec) + '</span></div></div>' +
-    '<div class="bblock"><p class="bl"><b id="bhl">' + (dayDone() ? doneLabelHTML() : blockLabel(number())) + '</b><span id="bleft">' + (dayDone() ? doneNote() : onBreak() ? L('после перерыва', 'after the break') : leftText(P.pending()) + L(' до перерыва', ' to the break')) + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
+    '<div class="bblock"><p class="bl"><b id="bhl">' + (dayDone() ? doneLabelHTML() : '') + '</b><span id="bleft">' + (dayDone() ? doneNote() : onBreak() ? breakNote() : leftText(P.pending()) + L(' до перерыва', ' until the break')) + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
     '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>' + aboutHTML();
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
@@ -100,7 +100,7 @@ register('home', app => {
     const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);
     setRing(app.querySelector('#dring'), dayDone() ? 1 : f);
     const n = app.querySelector('#rnow'); if(n) n.textContent = dayDone() ? L('3 ч', '3 h') : fmtLive(s);
-    const bh = app.querySelector('#bhl'); if(bh && dayDone()){ if(!bh.querySelector('.dchk')){ bh.innerHTML = doneLabelHTML(); app.querySelector('#bleft').textContent = doneNote(); } updateStrip(app, 0); } else if(bh){ bh.textContent = blockLabel(number()); app.querySelector('#bleft').textContent = onBreak() ? L('после перерыва', 'after the break') : leftText(P.pending()) + L(' до перерыва', ' to the break'); updateStrip(app, P.pending()); }
+    const bh = app.querySelector('#bhl'); if(bh && dayDone()){ if(!bh.querySelector('.dchk')){ bh.innerHTML = doneLabelHTML(); app.querySelector('#bleft').textContent = doneNote(); } updateStrip(app, 0); } else if(bh){ app.querySelector('#bleft').textContent = onBreak() ? breakNote() : leftText(P.pending()) + L(' до перерыва', ' until the break'); updateStrip(app, P.pending()); }
     const l = app.querySelector('#sline'); if(l) l.textContent = remain(s);
   };
   const iv = setInterval(() => { if(dayDone() && !app.querySelector('.rest')) return rerender(); live(); }, 1000);
