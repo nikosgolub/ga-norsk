@@ -2,25 +2,25 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=f2bbb9eaa3';
-import { cover } from '../data/covers.js?v=f2bbb9eaa3';
-import { register, back, go } from '../core/router.js?v=f2bbb9eaa3';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=f2bbb9eaa3';
-import { state, update } from '../core/store.js?v=f2bbb9eaa3';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=f2bbb9eaa3';
-import * as P from '../core/player.js?v=f2bbb9eaa3';
-import { endBlock } from '../core/player.js?v=f2bbb9eaa3';
-import { karaoke } from '../features/karaoke.js?v=f2bbb9eaa3';
-import { speakView } from '../features/speakview.js?v=f2bbb9eaa3';
-import { buzz, swipes } from '../core/tg.js?v=f2bbb9eaa3';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=f2bbb9eaa3';
-import { toast } from '../features/toast.js?v=f2bbb9eaa3';
-import { BUILD } from '../core/build.js?v=f2bbb9eaa3';
-import { nbTitle, ruTitle } from './path.js?v=f2bbb9eaa3';
-import { TASK_LABEL } from './hub.js?v=f2bbb9eaa3';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=f2bbb9eaa3';
-import { ringSVG, setRing } from '../core/ring.js?v=f2bbb9eaa3';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=f2bbb9eaa3';
+import { DIALOGS } from '../data/dialogs.js?v=874c1b0773';
+import { cover } from '../data/covers.js?v=874c1b0773';
+import { register, back, go } from '../core/router.js?v=874c1b0773';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=874c1b0773';
+import { state, update } from '../core/store.js?v=874c1b0773';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=874c1b0773';
+import * as P from '../core/player.js?v=874c1b0773';
+import { endBlock } from '../core/player.js?v=874c1b0773';
+import { karaoke } from '../features/karaoke.js?v=874c1b0773';
+import { speakView } from '../features/speakview.js?v=874c1b0773';
+import { buzz, swipes } from '../core/tg.js?v=874c1b0773';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=874c1b0773';
+import { toast } from '../features/toast.js?v=874c1b0773';
+import { BUILD } from '../core/build.js?v=874c1b0773';
+import { nbTitle, ruTitle } from './path.js?v=874c1b0773';
+import { TASK_LABEL } from './hub.js?v=874c1b0773';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=874c1b0773';
+import { ringSVG, setRing } from '../core/ring.js?v=874c1b0773';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=874c1b0773';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -64,7 +64,7 @@ register('dialog', (app, { i, task, autoplay }) => {
         '</div>' +
         (mode === 'listen' ? listenBody(total) : followBody()) +
         '<div class="dock glass" id="dock">' +
-          '<button class="tr-btn' + (showTr ? ' on' : '') + '" id="tr" aria-label="' + L('Перевод', 'Translate') + '" aria-pressed="' + showTr + '">' + TR_ICON + '</button>' +   // SHEET-HEADER SPEC 2.12: translate takes the old speed slot; no speed at all (owner rule)
+          (mode === 'listen' ? '' : '<button class="tr-btn' + (showTr ? ' on' : '') + '" id="tr" aria-label="' + L('Перевод', 'Translate') + '" aria-pressed="' + showTr + '">' + TR_ICON + '</button>') +   // AD 2.12: no text on Listen → no translate button there   // SHEET-HEADER SPEC 2.12: translate takes the old speed slot; no speed at all (owner rule)
           (speak ? '<div class="dmid sp-mid"><p class="sp-st" id="spst"></p></div><button class="play sp-go" id="play"></button>'   // SPEAK-SPEC §4: session timer only, never audio
             : '<div class="dmid"><div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div><div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div></div>' +
               '<button class="play" id="play" aria-label="' + L('Играть', 'Play') + '">' + (audio.paused ? PLAY : PAUSE) + '</button>') +

@@ -27,4 +27,15 @@ run('header', async ({ ok, page }) => {
     ok(T + ': translate off again', !(await p.evaluate(() => document.querySelector('#kh').classList.contains('tr-on'))));
     await ctx.close();
   }
+  // AD 2.12: Listen has no text → no translate button, track takes the space; the dock fade starts 24 px above the dock top (lines fade, not cut)
+  for(const scheme of SCHEMES) for(const [w, h] of SIZES) for(const task of ['listen', 'follow', 'speak']){
+    const T = scheme + ' ' + w + ' ' + task;
+    const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': { stage: 'speak', sec: { l: 900, f: 300, s: 0 }, heard: [], rec: {} } } }), { w, h, scheme });
+    await p.waitForSelector('#go'); await toTask(p, task); await p.waitForSelector('#dock #play', { state: 'attached', timeout: 15000 }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const d = document.querySelector('#dock').getBoundingClientRect(), a = getComputedStyle(document.querySelector('.dlg'), '::after');
+      return { tr: !!document.querySelector('#tr'), fade: Math.round(d.top - (innerHeight - parseFloat(a.height))), first: document.querySelector('#dock').children[0].id || document.querySelector('#dock').children[0].className }; });
+    if(task === 'listen') ok(T + ': no translate button, dock = track + Play (' + r.first + ')', !r.tr && r.first !== 'tr');
+    ok(T + ': fade starts 24 px above the dock top (' + r.fade + ')', r.fade === 24);
+    await ctx.close();
+  }
 });

@@ -1,12 +1,12 @@
 // Мини-плеер на главной и в карточках: звук не гаснет при выходе из диалога.
-import { DIALOGS } from '../data/dialogs.js?v=f2bbb9eaa3';
-import { cover } from '../data/covers.js?v=f2bbb9eaa3';
-import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=f2bbb9eaa3';
-import { go } from '../core/router.js?v=f2bbb9eaa3';
-import { state } from '../core/store.js?v=f2bbb9eaa3';
-import { dayDone, remaining, blockLen } from '../core/blocks.js?v=f2bbb9eaa3';
-import { L } from '../core/i18n.js?v=f2bbb9eaa3';
-import { nbTitle } from '../screens/path.js?v=f2bbb9eaa3';
+import { DIALOGS } from '../data/dialogs.js?v=874c1b0773';
+import { cover } from '../data/covers.js?v=874c1b0773';
+import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=874c1b0773';
+import { go } from '../core/router.js?v=874c1b0773';
+import { state } from '../core/store.js?v=874c1b0773';
+import { dayDone, remaining, blockLen } from '../core/blocks.js?v=874c1b0773';
+import { L } from '../core/i18n.js?v=874c1b0773';
+import { nbTitle } from '../screens/path.js?v=874c1b0773';
 
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
