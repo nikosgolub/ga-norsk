@@ -1,4 +1,4 @@
-// HOW-TO SPEC §3 (AD 2.12): «Как пользоваться» guide — opens from the Home-end link and from the «Что нового» link; 7 cards with a
+// HOW-TO SPEC §3 (AD 2.12): «Как пользоваться» guide — opens from the Home footer link and from the «Что нового» link; 7 cards with a
 // 40 icon circle (20 glyph; «Кольцо дня» = our ring), title row centred on it, padding 16, title 16/20 + body 14/20, no horizontal scroll, no one-word last line; Back returns to Home. RU + EN, 375 + 393.
 const { run, base, SIZES, SCHEMES } = require('./lib.cjs');
 const st = extra => Object.assign(base(), { hints: { 'follow-word': true, 'follow-tr': true, 'speak-line': true }, news: { w1: true } }, extra);
@@ -27,7 +27,7 @@ run('guide', async ({ ok, page }) => {
     await p.waitForSelector('#go');
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     const link = (await p.textContent('#guide')).replace(/\s/g, ' ');
-    ok(T + ': Home-end link «' + link.trim() + '» under «Как это работает»', /Как пользоваться|How to use/.test(link) && await p.evaluate(() => document.querySelector('#how').nextElementSibling.id === 'guide'));
+    ok(T + ': footer link «' + link.trim() + '» right after «Как это работает»', /Как пользоваться|How to use/.test(link) && await p.evaluate(() => document.querySelector('#how').nextElementSibling.id === 'guide'));
     await p.click('#guide'); await p.waitForSelector('.gd-c');
     const R = await check(p);
     ok(T + ': 7 cards, 40 circles + 20 glyphs, title on the circle centre, 16/20 + 14/20, no h-scroll (' + R.bad.slice(0, 3).join(' | ') + ')', R.n === 7 && !R.bad.length && R.sx && R.title === (lang === 'ru' ? 'Как пользоваться' : 'How to use'));

@@ -1,10 +1,10 @@
 // Path as a vertical thread (direction C): done = collapsed line with a check, current = ring node + expanded card, next = thumb + title.
-import { DIALOGS } from '../data/dialogs.js?v=551eee9e37';
-import { cover } from '../data/covers.js?v=551eee9e37';
-import { L } from '../core/i18n.js?v=551eee9e37';
-import { dlgState, currentIndex } from '../core/path.js?v=551eee9e37';
-import { register, go, back } from '../core/router.js?v=551eee9e37';
-import { icon } from '../core/icons.js?v=551eee9e37';
+import { DIALOGS } from '../data/dialogs.js?v=8c5577be11';
+import { cover } from '../data/covers.js?v=8c5577be11';
+import { L } from '../core/i18n.js?v=8c5577be11';
+import { dlgState, currentIndex } from '../core/path.js?v=8c5577be11';
+import { register, go, back } from '../core/router.js?v=8c5577be11';
+import { icon } from '../core/icons.js?v=8c5577be11';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const nbTitleRaw = d => d.title.replace(/\s+[-–—]\s+\d+$/, '');
@@ -17,9 +17,9 @@ const CHECK = icon('check', 16);
 export const STAGE_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'], exam: ['Экзамен', 'Exam'], done: ['Пройден', 'Done'] };
 
 export const doneItem = i => { const d = DIALOGS[i];   // no time on done rows (owner 1.12: hours must not read as a norm)
-  return '<button class="ti done" data-i="' + i + '"><span class="nd ok" aria-label="' + L('Пройден', 'Done') + '">' + CHECK + '</span><span class="tl hang">' + dnSpan(i) + '<b lang="nb">' + nbTitle(d) + '</b></span></button>'; };
+  return '<button class="ti done" data-i="' + i + '"><span class="nd ok" aria-label="' + L('Пройден', 'Done') + '">' + CHECK + '</span><span class="tl"><b lang="nb">' + dnSpan(i) + nbTitle(d) + '</b></span></button>'; };
 export const nextItem = (i, current = false) => { const d = DIALOGS[i];
-  return '<button class="ti nx' + (current ? ' is-cur' : '') + '" data-i="' + i + '"><span class="nd ' + (current ? 'ring' : 'hol') + '"></span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx hang">' + dnSpan(i) + '<b lang="nb">' + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
+  return '<button class="ti nx' + (current ? ' is-cur' : '') + '" data-i="' + i + '"><span class="nd ' + (current ? 'ring' : 'hol') + '"></span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx"><b lang="nb">' + dnSpan(i) + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
 // The rail ends at the centre of the last row's dot (was a bg-coloured mask that painted over «Как это работает», owner bug 1.12).
 // Both ends are measured: the rail starts at the first dot's centre (it poked out through the ring's halo, owner bug 1.12).
 const dotC = row => { const nd = row && row.querySelector(':scope > .nd'); return nd ? row.offsetTop + nd.offsetTop + nd.offsetHeight / 2 : null; };   // layout offsets: not shifted by the rows' rise animation

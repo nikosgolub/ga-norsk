@@ -1,18 +1,18 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=551eee9e37';
-import { L, wordsN } from '../core/i18n.js?v=551eee9e37';
-import * as cards from '../features/cards.js?v=551eee9e37';
-import { buzz } from '../core/tg.js?v=551eee9e37';
-import { toast } from '../features/toast.js?v=551eee9e37';
-import { update } from '../core/store.js?v=551eee9e37';
-import { DIALOGS } from '../data/dialogs.js?v=551eee9e37';
-import { cover } from '../data/covers.js?v=551eee9e37';
-import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=551eee9e37';
-import { playWord, stopWord } from '../features/wordaudio.js?v=551eee9e37';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=551eee9e37';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=551eee9e37';
-import { emKey, emojiOf } from '../features/emoji.js?v=551eee9e37';
-import { icon } from '../core/icons.js?v=551eee9e37';
+import { register, go, back, rerender } from '../core/router.js?v=8c5577be11';
+import { L, wordsN } from '../core/i18n.js?v=8c5577be11';
+import * as cards from '../features/cards.js?v=8c5577be11';
+import { buzz } from '../core/tg.js?v=8c5577be11';
+import { toast } from '../features/toast.js?v=8c5577be11';
+import { update } from '../core/store.js?v=8c5577be11';
+import { DIALOGS } from '../data/dialogs.js?v=8c5577be11';
+import { cover } from '../data/covers.js?v=8c5577be11';
+import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=8c5577be11';
+import { playWord, stopWord } from '../features/wordaudio.js?v=8c5577be11';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=8c5577be11';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=8c5577be11';
+import { emKey, emojiOf } from '../features/emoji.js?v=8c5577be11';
+import { icon } from '../core/icons.js?v=8c5577be11';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -40,8 +40,8 @@ register('cards', app => {
   const all = cards.words().filter(w => cards.started(w.dlg)), dueN = cards.due().length;   // R9 owner decision: not-started dialogs stay hidden
   const folders = DIALOGS.map((d, i) => ({ d, i, st: cards.dialogStats(i), on: cards.started(i) })).filter(f => f.st.total);
   const row = f => f.on
-    ? '<button class="crow fold" data-f="' + f.i + '"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b hang">' + dnSpan(f.i) + '<b lang="nb">' + nbTitle(f.d) + '</b><span>' + meta(f.st) + '</span></span><span class="chev">' + CHEV + '</span></button>'
-    : '<div class="crow fold soon" aria-disabled="true"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b hang">' + dnSpan(f.i) + '<b lang="nb">' + nbTitle(f.d) + '</b><span>' + wN(f.st.total) + ' · ' + L('откроется позже', 'opens later') + '</span></span></div>';
+    ? '<button class="crow fold" data-f="' + f.i + '"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b"><b lang="nb">' + dnSpan(f.i) + nbTitle(f.d) + '</b><span>' + meta(f.st) + '</span></span><span class="chev">' + CHEV + '</span></button>'
+    : '<div class="crow fold soon" aria-disabled="true"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b"><b lang="nb">' + dnSpan(f.i) + nbTitle(f.d) + '</b><span>' + wN(f.st.total) + ' · ' + L('откроется позже', 'opens later') + '</span></span></div>';
   const on = folders.filter(f => f.on), soon = folders.filter(f => !f.on);
   app.innerHTML =
     '<h1 class="h1 pg-t">' + L('Мои карточки', 'My Cards') + '</h1><p class="mut pg-s">' + wN(all.length) + L(' доступно', ' available') + (dueN ? ' · ' + L(dueN + ' к повтору', dueN + ' due') : '') + '</p>' +

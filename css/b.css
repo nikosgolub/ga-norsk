@@ -731,7 +731,8 @@ button.wem-c{cursor:pointer}
 /* Version + contact at the end of Home (VERSION-FOOTER SPEC 1.12) */
 .about{display:flex;flex-direction:column;align-items:center;margin-top:32px;text-align:center}
 .ab-v{margin:0;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.ab-l{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 16px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600;color:var(--link);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity 100ms}
+.ab-l{display:inline-flex;align-items:center;min-height:44px;margin-top:0;padding:0 16px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600;color:var(--link);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity 100ms}
+button.ab-l{background:none;border:0;font-family:inherit;cursor:pointer}
 .ab-l:active{opacity:.6}
 .bblock .bstrip{height:8px;border-radius:4px}   /* Home block bar: thinner (owner 1.12); dialog screens keep 14 */
 .bblock .bstrip .f{border-radius:4px}
@@ -829,7 +830,7 @@ button.wem-c{cursor:pointer}
 .dlg-top.v4{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
 .dlg-top.v4 .top-slot{height:44px;margin-left:auto}
 /* version line = button that reopens «Что нового» (AD 2.12): same look, 44 px hit area, press state */
-button.ab-v{display:block;margin:0 auto;min-height:44px;padding:13px 12px;background:none;border:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
+button.ab-v{display:block;margin:8px auto 0;min-height:44px;padding:13px 12px;background:none;border:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s}
 button.ab-v:active{opacity:.55}
 /* TITLE-ROW SPEC 2.12: static title row on Follow/Speak — title 15/700 + «Диалог N» left, ring + timer right; the timer digits sit on the
    title's text baseline (fonts differ, box-centring left them ~4 px low). The top-slot's baseline = its <b> (the only baseline item). */
@@ -847,21 +848,14 @@ button.ab-v:active{opacity:.55}
 /* NUMBERS SPEC 2.12: dialog ordinal before every title — same size/weight as the title, muted, tabular, 0.4em gap; not part of the nb text */
 .dn{font-family:var(--f-no);color:var(--ink-3);font-variant-numeric:tabular-nums;margin-right:.4em}
 /* AD numbers review: in list rows the number is its own grid cell, so a wrapped title (and the subtitle) keep one left edge */
-.ti .hang,.crow .hang{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.4em;align-items:baseline}
-.ti .hang > :not(.dn),.crow .hang > :not(.dn){grid-column:2}
-.ti .hang > .dn,.crow .hang > .dn{grid-column:1;grid-row:1;margin:0}
-.ti.nx .tx.hang,.ti.done .tl.hang{display:grid}
-.ti.nx .tx.hang{row-gap:var(--sp-1)}
-.ctx-b.hang{row-gap:2px}
-.ti.nx .tx > .dn{font-size:var(--t-row);font-weight:600;letter-spacing:-.02em;line-height:var(--t-row-lh)}
-.crow.fold .ctx-b > .dn{font-size:var(--t-row);font-weight:600;line-height:var(--t-row-lh);color:var(--ink-3)}
-.ti.done .tl > .dn{font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:600}
+.ti.nx .tx .dn{font-size:var(--t-row);font-weight:600;letter-spacing:-.02em;line-height:var(--t-row-lh)}
+.crow.fold .ctx-b .dn{font-size:var(--t-row);font-weight:600;line-height:var(--t-row-lh);color:var(--ink-3)}
+.ti.done .tl .dn{font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:600}
 /* AD 2.12 numbers r2: heroes (Home card, Hub) carry the number on the line above the title — muted, tabular, UI font */
 .lab .dn,.hub-n .dn{font-family:inherit;margin-right:0}
 .hub-n{margin:16px 0 0;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600}
 .hub-n + .hub-t{margin-top:4px}
 /* «Как пользоваться» guide (HOW-TO SPEC §3, AD 2.12 r2): cards = 40 icon circle + title 16/20 + body 14/20, the «Что нового» icon language */
-.link-row+.link-row{margin-top:0}
 .gd{list-style:none;margin:24px 0 0;padding:0 0 32px;display:grid;gap:8px}
 .gd-c{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--surface)}
 .gd-i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--tint-2);display:grid;place-items:center;color:var(--ink)}

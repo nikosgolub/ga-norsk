@@ -1,24 +1,24 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=551eee9e37';
-import { cover } from '../data/covers.js?v=551eee9e37';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=551eee9e37';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=551eee9e37';
-import { TASK_LABEL } from './hub.js?v=551eee9e37';
-import { ringSVG, setRing } from '../core/ring.js?v=551eee9e37';
-import { GA_LOGO } from '../core/logo.js?v=551eee9e37';
-import * as P from '../core/player.js?v=551eee9e37';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=551eee9e37';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=551eee9e37';
-import { number, dayDone } from '../core/blocks.js?v=551eee9e37';
-import { register, go, rerender } from '../core/router.js?v=551eee9e37';
-import { toggleTheme } from '../core/theme.js?v=551eee9e37';
-import { state, update } from '../core/store.js?v=551eee9e37';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=551eee9e37';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=551eee9e37';
-import * as cards from '../features/cards.js?v=551eee9e37';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=551eee9e37';
-import { typo } from '../core/typo.js?v=551eee9e37';
-import { icon } from '../core/icons.js?v=551eee9e37';
+import { DIALOGS } from '../data/dialogs.js?v=8c5577be11';
+import { cover } from '../data/covers.js?v=8c5577be11';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=8c5577be11';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=8c5577be11';
+import { TASK_LABEL } from './hub.js?v=8c5577be11';
+import { ringSVG, setRing } from '../core/ring.js?v=8c5577be11';
+import { GA_LOGO } from '../core/logo.js?v=8c5577be11';
+import * as P from '../core/player.js?v=8c5577be11';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=8c5577be11';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=8c5577be11';
+import { number, dayDone } from '../core/blocks.js?v=8c5577be11';
+import { register, go, rerender } from '../core/router.js?v=8c5577be11';
+import { toggleTheme } from '../core/theme.js?v=8c5577be11';
+import { state, update } from '../core/store.js?v=8c5577be11';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=8c5577be11';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=8c5577be11';
+import * as cards from '../features/cards.js?v=8c5577be11';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=8c5577be11';
+import { typo } from '../core/typo.js?v=8c5577be11';
+import { icon } from '../core/icons.js?v=8c5577be11';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
@@ -54,8 +54,9 @@ function aboutHTML(){
   const [y, m, d] = PUBLISHED.split('-').map(Number), yr = y !== new Date().getFullYear() ? '\u00a0' + y : '';
   const date = L(d + '\u00a0' + MON.ru[m - 1] + (m === 5 ? '' : '.') + yr, MON.en[m - 1] + '\u00a0' + d + yr);
   const v = L('Версия', 'Version') + '\u00a0' + VERSION;
-  return '<div class="about"><button class="ab-v" id="abv" title="' + BUILD + '" aria-label="' + v + ', ' + date + ', ' + L('сборка', 'build') + ' ' + BUILD + '. ' + L('Что нового', 'What\'s new') + '">' + v + '\u00a0·\u00a0' + date + '</button>' +   // AD 2.12: reopens «Что нового»
-    '<a class="ab-l" id="author" href="' + AUTHOR + '" target="_blank" rel="noopener">' + L('Связаться с автором', 'Contact the author') + '</a></div>';
+  return '<div class="about"><button class="ab-l" id="how">' + L('Как это работает', 'How it works') + '</button><button class="ab-l" id="guide">' + L('Как пользоваться', 'How to use') + '</button>' +
+    '<a class="ab-l" id="author" href="' + AUTHOR + '" target="_blank" rel="noopener">' + L('Связаться с автором', 'Contact the author') + '</a>' +
+    '<button class="ab-v" id="abv" title="' + BUILD + '" aria-label="' + v + ', ' + date + ', ' + L('сборка', 'build') + ' ' + BUILD + '. ' + L('Что нового', 'What\'s new') + '">' + v + '\u00a0·\u00a0' + date + '</button></div>';   // AD 2.12: reopens «Что нового»; footer order how → guide → author → version (HOME-FOOT SPEC)
 }
 // «Что нового» (HOW-TO SPEC §2): once per key for existing users; new users get w1 marked at the end of the method intro.
 // Next release = a new key + new rows (max 3). «Как пользоваться ›» under the button opens the guide (§3).
@@ -89,8 +90,7 @@ register('home', app => {
     '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + (dayDone() ? L('3 ч', '3 h') : fmtLive(sec)) + '</b><span id="sline">' + remain(sec) + '</span></div></div>' +
     '<div class="bblock"><p class="bl"><b id="bhl">' + (dayDone() ? doneLabelHTML() : '') + '</b><span id="bleft">' + (dayDone() ? doneNote() : onBreak() ? breakNote() : leftText(P.pending()) + L(' до перерыва', ' until the break')) + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
-    '<button class="link-row" id="how">' + L('Как это работает ›', 'How it works ›') + '</button>' +
-    '<button class="link-row" id="guide">' + L('Как пользоваться ›', 'How to use ›') + '</button>' + aboutHTML();
+    aboutHTML();
   const imp = app.querySelector('#imp'); if(imp) imp.onclick = () => { update(st => { delete st.importNote; }); rerender(); };
   app.querySelector('#how').onclick = () => go('onboarding');
   app.querySelector('#guide').onclick = () => go('guide');

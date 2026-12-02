@@ -46,7 +46,6 @@
 .ccard .ct{font-family:var(--f-no);font-size:var(--t-row);font-weight:800;line-height:var(--t-row-lh)}
 .ccard .cap{font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2)}
 .ccard .btn{margin-top:var(--sp-4)}
-.link-row{margin-top:var(--sp-2)}
 .pg-t{margin:var(--sp-2) 0 0}
 
 /* Mini-player */
