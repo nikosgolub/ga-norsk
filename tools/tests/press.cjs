@@ -9,6 +9,12 @@ run('press', async ({ ok, page }) => {
     init: st => { if(st && !localStorage.getItem('ga2_state')) localStorage.setItem('ga2_state', JSON.stringify(st)); window.__vib = [];
       addEventListener('DOMContentLoaded', () => { const H = window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback; if(H){ H.impactOccurred = k => { window.__vib.push('tap'); return H; }; H.selectionChanged = () => { window.__vib.push('sel'); return H; }; } }); } });
   await p.waitForSelector('#go');
+  // owner 2.12: pressing the cover on Home scales the card, the thread dot stays exactly where it was
+  { const dot = () => p.evaluate(() => { const r = document.querySelector('.ti.cur .nd').getBoundingClientRect(); return [r.left, r.top, r.width].map(v => Math.round(v * 100) / 100).join(); });
+    await p.waitForTimeout(800); const d0 = await dot(), cv = await pressed(p, '.ti.cur .cv'); await p.mouse.move(cv.x, cv.y); await p.mouse.down(); await p.waitForTimeout(400);
+    const d1 = await dot(), card = sc((await look(p, '.ti.cur .ccard')).t); await p.mouse.move(2, 2); await p.mouse.up(); await p.waitForTimeout(300);
+    ok('cover pressed: card scales .985, thread dot does not move (' + d0 + ' → ' + d1 + ')', card === 0.985 && d0 === d1);
+    await p.waitForSelector('#go'); }
   // primary blue button on Home
   let c = await pressed(p, '#go'); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.waitForTimeout(400);
   let s = await look(p, '#go'); ok('card and thread item around the pressed button do not scale', sc((await look(p, '.ccard')).t) === 1 && sc((await look(p, '.ti.cur')).t) === 1); ok('primary button pressed: scale .97 + brightness .95, haptic on pointerdown (' + s.t + ' ' + s.f + ')', sc(s.t) === 0.97 && /brightness\(0\.95\)/.test(s.f) && (await p.evaluate(() => window.__vib.length)) === 1);

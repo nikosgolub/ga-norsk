@@ -831,3 +831,5 @@ button.ab-v:active{opacity:.55}
 .pop-card[data-k=wn] .pop-h{margin-left:0;margin-right:0}
 /* TITLE-ROW SPEC 2.12: no sheet header → the lines start right after the sheet's 24 px top padding */
 .m-follow .sheet-in > #kh:first-child{margin-top:0}
+/* AD 2.12 (2.24 follow-up): on task screens the scrolled sheet top = 24 px surface→transparent fade (replaces the hairline), none at rest */
+.m-follow .sheet::before{height:24px;background:linear-gradient(to bottom,var(--surface),transparent)}

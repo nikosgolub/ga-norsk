@@ -65,6 +65,10 @@ button:active:not([disabled]),.chip:active:not([disabled]){transform:scale(.97);
 :is(.ti,.ccard,.hb-task){transition:transform 180ms cubic-bezier(.3,1.4,.6,1)}
 :is(.ti,.ccard,.hb-task):active:not([disabled]){transform:scale(.985);filter:none;transition-duration:80ms;transition-timing-function:ease-out}
 :is(.ti,.ccard,.hb-task):active:has(button:active){transform:none;filter:none}
+/* owner 2.12: the thread dot stays put on press — a thread row never scales itself, only its content (cover, card, text) */
+.ti > :not(.nd){transition:transform 180ms cubic-bezier(.3,1.4,.6,1)}
+.ti.ti:active{transform:none;filter:none}
+.ti:active:not([disabled]):not(:has(button:active)) > :not(.nd){transform:scale(.985);transition-duration:80ms;transition-timing-function:ease-out}
 @media (prefers-reduced-motion:reduce){
-  button:active,.chip:active,:is(.tr-btn,#play,.play,.mini-pp,.ex-mic,.wc-snd,.sndc):active,.pop-x:active i,:is(.ti,.ccard,.hb-task):active{transform:none!important}
+  button:active,.chip:active,:is(.tr-btn,#play,.play,.mini-pp,.ex-mic,.wc-snd,.sndc):active,.pop-x:active i,:is(.ti,.ccard,.hb-task):active,.ti:active > *{transform:none!important}
 }

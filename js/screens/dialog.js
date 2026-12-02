@@ -2,26 +2,26 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=540c76380a';
-import { cover } from '../data/covers.js?v=540c76380a';
-import { register, back, go } from '../core/router.js?v=540c76380a';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=540c76380a';
-import { state, update } from '../core/store.js?v=540c76380a';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=540c76380a';
-import * as P from '../core/player.js?v=540c76380a';
-import { endBlock } from '../core/player.js?v=540c76380a';
-import { karaoke } from '../features/karaoke.js?v=540c76380a';
-import { speakView } from '../features/speakview.js?v=540c76380a';
-import { buzz, swipes } from '../core/tg.js?v=540c76380a';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=540c76380a';
-import { toast } from '../features/toast.js?v=540c76380a';
-import { hint, seen, markSeen } from '../features/hints.js?v=540c76380a';
-import { BUILD } from '../core/build.js?v=540c76380a';
-import { nbTitle, ruTitle } from './path.js?v=540c76380a';
-import { TASK_LABEL } from './hub.js?v=540c76380a';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=540c76380a';
-import { ringSVG, setRing } from '../core/ring.js?v=540c76380a';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=540c76380a';
+import { DIALOGS } from '../data/dialogs.js?v=26a406671a';
+import { cover } from '../data/covers.js?v=26a406671a';
+import { register, back, go } from '../core/router.js?v=26a406671a';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=26a406671a';
+import { state, update } from '../core/store.js?v=26a406671a';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=26a406671a';
+import * as P from '../core/player.js?v=26a406671a';
+import { endBlock } from '../core/player.js?v=26a406671a';
+import { karaoke } from '../features/karaoke.js?v=26a406671a';
+import { speakView } from '../features/speakview.js?v=26a406671a';
+import { buzz, swipes } from '../core/tg.js?v=26a406671a';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=26a406671a';
+import { toast } from '../features/toast.js?v=26a406671a';
+import { hint, seen, markSeen } from '../features/hints.js?v=26a406671a';
+import { BUILD } from '../core/build.js?v=26a406671a';
+import { nbTitle, ruTitle } from './path.js?v=26a406671a';
+import { TASK_LABEL } from './hub.js?v=26a406671a';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=26a406671a';
+import { ringSVG, setRing } from '../core/ring.js?v=26a406671a';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=26a406671a';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -108,7 +108,7 @@ register('dialog', (app, { i, task, autoplay }) => {
   function followBody(){
     const st = dlgState(d.id);
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
-    const hint = speak && (st.sec.s || 0) < 600 ? '<p class="hint1 sp-hint">' + L('Говори сам, вслух. Диктор — только по нажатию на строку.', 'Speak on your own, aloud. The speaker plays only when you tap a line.') + '</p>' : '';   // SPEAK-SPEC §6: first ~10 min
+    const hint = speak && (st.sec.s || 0) < 600 ? '<p class="hint1 sp-hint">' + L('Говори вслух. Диктор — только по нажатию на строку.', 'Speak on your own, aloud. The speaker plays only when you tap a line.') + '</p>' : '';   // SPEAK-SPEC §6: first ~10 min
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
       hint + (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') +
       '<div id="kh"></div>' +
