@@ -9,6 +9,7 @@ const FAKE = s => {
   window.__say = []; window.__sessions = 0;
   class FakeSR {
     start(){ window.__sessions++; const t = window.__say.shift() || ''; this.on = true;
+      if(t === '__end'){ setTimeout(() => { this.on = false; this.onend && this.onend(); }, 50); return; }   // iOS: session ends at once right after the cue audio
       if(t) setTimeout(() => { if(!this.on) return; const r = [{ 0: { transcript: t }, isFinal: true, length: 1 }]; this.onresult && this.onresult({ resultIndex: 0, results: r }); }, 150); }
     stop(){ if(!this.on) return; this.on = false; setTimeout(() => this.onend && this.onend(), 30); }
     abort(){ this.stop(); }
@@ -59,18 +60,21 @@ run('exam', async ({ ok, page }) => {
     ok(T + ': the last result row clears the sticky button', await p.evaluate(() => { scrollTo(0, 1e5); const l = [...document.querySelectorAll('.ex-ln')].pop().getBoundingClientRect(), f = document.querySelector('.ex-foot').getBoundingClientRect(); scrollTo(0, 0); return l.bottom <= f.top; }));
     if(!full){ await ctx.close(); continue; }
     // retry line 4 (index 3): first a fail, then «Ещё раз» and a pass; line 8 (index 7) passes at once
-    await p.evaluate(() => { window.__say = ['Jeg tapper i vann']; });
+    await p.evaluate(() => { window.__say = ['__end', 'Jeg tapper i vann']; });
     await p.click('#re'); await p.waitForSelector('.ex-ru'); await p.waitForTimeout(200);
     const Q = await p.evaluate(() => ({ info: document.querySelector('.ex-info').textContent, cue: document.querySelector('.ex-cue') && document.querySelector('.ex-cue').textContent, ru: document.querySelector('.ex-ru').textContent,
       who: [...document.querySelectorAll('.ex-cap.l')].map(x => x.textContent).join('|'), nb: document.querySelector('#nbt').hidden }));
     ok('retry 1 of 2: cue = previous line «Kom, så skal jeg hjelpe deg.» (Carlos), «Теперь ты, за Карлоса:», Russian translation, Norwegian hidden',
       N(Q.info) === 'Пересдача · 1 из 2' && /CarlosKom, så skal jeg hjelpe deg\./.test(N(Q.cue)) && N(Q.who) === 'Перед твоей репликой звучит:|Теперь ты, за Карлоса:' && N(Q.ru) === 'Я включу воду, чтобы ты умылся.' && Q.nb);
+    const HD = await p.evaluate(() => { document.documentElement.classList.add('tg-native'); const r = document.querySelector('.ex-info').getBoundingClientRect(), t = document.querySelector('.ex-top').getBoundingClientRect(); const o = { h: r.height, mid: Math.abs((r.left + r.right) / 2 - (t.left + t.right) / 2) }; document.documentElement.classList.remove('tg-native'); return o; });
+    ok('inside Telegram (no back button) «Пересдача · 1 из 2» stays one centred line', HD.h <= 18 && HD.mid < 2);
     ok('while the cue plays the mic waits: grey, not tappable', await p.evaluate(() => document.querySelector('#mic').classList.contains('wait') && document.querySelector('#mic').disabled));
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/ex-retry-cue-' + scheme + '.png' });
     await p.waitForSelector('#again', { timeout: 8000 }); await p.waitForTimeout(200);
     const F = await p.evaluate(() => ({ nb: document.querySelector('#nbt').hidden ? '' : [...document.querySelectorAll('#nbt .ex-m')].map(m => m.textContent).join('+'), skip: !!document.querySelector('#skip') }));
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/ex-retry-fail-' + scheme + '.png' });
     ok('failed retry: Norwegian line shown with the missed words in red, «Ещё раз» and «Дальше» (' + F.nb + ')', F.nb === 'så+kan+du+vaske+deg+selv' && F.skip);
+    ok('a recognition session that ends at once after the cue is restarted, the line is still heard', await p.evaluate(() => window.__sessions >= 3));
     await p.evaluate(() => { window.__say = ['Jeg tapper i vann, så kan du vaske deg selv.', 'Mamma pleier jo alltid å hjelpe meg.']; });
     await p.click('#again');
     await p.waitForFunction(() => document.querySelector('.ex-info') && /2\s+из\s+2/.test(document.querySelector('.ex-info').textContent), null, { timeout: 15000 });

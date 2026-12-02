@@ -1,7 +1,7 @@
 // Exam recognition engines (EXAM-SPEC: built-in recognizer first, ga-stt fallback where it is missing).
 // Built-in = webkitSpeechRecognition nb-NO (Apple on iOS): live text while the person speaks, so the result is ready right after «Готово».
 // Fallback = raw PCM through rec.js, sent to ga-stt in ≤25 s pieces after the take (no live text, the result waits for the server).
-import { micSupport, openMic, record, transcribe } from './rec.js?v=a3db6abc71';
+import { micSupport, openMic, record, transcribe } from './rec.js?v=ea71215c94';
 
 const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 export const engine = () => (SR() ? 'builtin' : micSupport().gum && micSupport().audio ? 'stt' : null);
@@ -86,18 +86,29 @@ export function once({ onText, onLevel, silenceMs = 1500, waitMs = 8000, maxMs =
       }).catch(e => ({ heard: '', err: errOf(e), sec: 0 }));
     return { stop: () => { stopped = true; if(h) h.stop(); }, done };
   }
-  const Rec = SR(); let r, fin, ended = false, text = '', err = '', quiet = null;
+  const Rec = SR(); let r, fin, ended = false, text = '', kept = '', err = '', quiet = null, stopping = false, restarts = 0, lastText = 0;
   const done = new Promise(res => { fin = res; });
   const finish = () => { if(ended) return; ended = true; clearTimeout(quiet); clearTimeout(cap); fin({ heard: text.trim(), err, sec: (Date.now() - t0) / 1000 }); };
-  const stop = () => { try{ r.stop(); }catch(e){ finish(); } setTimeout(finish, 2000); };
+  const stop = () => { stopping = true; try{ r.stop(); }catch(e){ finish(); } setTimeout(finish, 2000); };
   const cap = setTimeout(stop, maxMs);
   quiet = setTimeout(stop, waitMs);                                       // nothing said at all
   try{
-    r = new Rec(); r.lang = 'nb-NO'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-    r.onresult = e => { text = [...e.results].map(x => x[0].transcript).join(' '); if(onLevel) onLevel(1); if(onText) onText(text); clearTimeout(quiet); quiet = setTimeout(stop, silenceMs); };
-    r.onerror = e => { if(e.error !== 'no-speech' && e.error !== 'aborted') err = e.error || 'error'; };
-    r.onend = finish;
-    r.start();
+    start();
   }catch(e){ err = errOf(e); finish(); }
   return { stop, done };
+  // iOS ends a session right after it starts when the audio route changes (the cue line just stopped playing): restart, keep the text
+  function start(){
+    let got = '';
+    r = new Rec(); r.lang = 'nb-NO'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = e => { got = [...e.results].map(x => x[0].transcript).join(' '); text = (kept + ' ' + got).trim(); lastText = Date.now(); if(onLevel) onLevel(1); if(onText) onText(text); clearTimeout(quiet); quiet = setTimeout(stop, silenceMs); };
+    r.onerror = e => { if(e.error === 'audio-capture' && !text && Date.now() - t0 < 3000) return;   // mic busy right after the cue: retried by onend
+      if(e.error !== 'no-speech' && e.error !== 'aborted') err = e.error || 'error'; };
+    r.onend = () => {
+      kept = text;
+      if(stopping || err || ended || Date.now() - t0 > maxMs || restarts >= 6) return finish();
+      if(got && Date.now() - lastText > silenceMs) return finish();
+      restarts++; setTimeout(() => { if(ended || stopping) return finish(); try{ start(); }catch(e){ err = errOf(e); finish(); } }, 300);   // let the audio route settle
+    };
+    r.start();
+  }
 }
