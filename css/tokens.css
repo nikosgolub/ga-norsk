@@ -37,7 +37,17 @@
   /* --- Типографика: 6 кеглей, интерфейс Manrope, норвежский Bricolage --- */
   --f-ui:'Manrope',-apple-system,system-ui,sans-serif;
   --f-no:'Bricolage Grotesque','Manrope',system-ui,sans-serif;
-  --fs-12:12px; --fs-14:14px; --fs-16:16px; --fs-20:20px; --fs-28:28px; --fs-40:40px;
+  /* type scale (AD SCALE.md 2.12): size + paired line height; every text style is one of these */
+  --t-cap:12px;--t-cap-lh:16px;      /* captions, strip labels, badges, speaker chips, axis labels */
+  --t-sm:14px;--t-sm-lh:20px;        /* secondary text, meta, links, popup paragraphs, row subtitles */
+  --t-ui:16px;--t-ui-lh:20px;        /* buttons, list values, UI labels */
+  --t-body:16px;--t-body-lh:24px;    /* multi-line paragraphs */
+  --t-row:20px;--t-row-lh:24px;      /* list-row titles, card titles, section h2 */
+  --t-h2:24px;--t-h2-lh:28px;        /* popup titles */
+  --t-h1:32px;--t-h1-lh:36px;        /* page titles */
+  --t-num:48px;--t-num-lh:48px;      /* big numbers */
+  --t-follow:33px;--t-follow-lh:38px;   /* display: Follow/Speak lines (owner 30.11) */
+  --t-word:40px;--t-word-lh:44px;    /* display: headword in word card / review / word sheet */
   /* веса: 500 и 700 для интерфейса, 800 — заголовки и норвежский display */
 
   /* --- Радиусы: 3 --- */

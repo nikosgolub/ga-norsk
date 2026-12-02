@@ -17,7 +17,7 @@ run('titlerow', async ({ ok, page }) => {
     await p.waitForSelector('#go'); await toTask(p, task); await p.waitForSelector('#kh .kl', { state: 'attached', timeout: 15000 }); await p.waitForSelector('#tring b'); await p.waitForTimeout(500);
     if(tg) await p.evaluate(() => document.documentElement.classList.add('tg-native'));
     const a = await measure(p);
-    ok(T + ': no sheet header; title 15/700 without «· N» + «01 · <ru title>» 13 (' + JSON.stringify(a) + ')', !a.hd && !/·/.test(a.txt) && a.fs === '15px' && a.fw === '700' && /^01 · Будильник/.test(a.cap) && a.cfs === '13px');
+    ok(T + ': no sheet header; title 15/700 without «· N» + «01 · <ru title>» 12/16 (SCALE.md) (' + JSON.stringify(a) + ')', !a.hd && !/·/.test(a.txt) && a.fs === '15px' && a.fw === '700' && /^01 · Будильник/.test(a.cap) && a.cfs === '12px');
     ok(T + ': timer digits on the title baseline (Δ ' + a.d.toFixed(2) + ')', a.d <= 0.5);
     ok(T + ': row height 44 (+48 top padding), first line ~24 px below the sheet top (' + a.rowH + ', ' + a.pad + ')', a.rowH === 92 && a.pad >= 20 && a.pad <= 30);
     if(tg && w === 375){

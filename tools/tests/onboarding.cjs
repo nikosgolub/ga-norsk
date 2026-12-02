@@ -10,7 +10,7 @@ run('onboarding', async ({ b, ok }) => {
     const p = await ctx.newPage(); await p.addInitScript(tgFn, [st, top]); await p.goto(process.env.APP_URL || 'http://localhost:8765/'); await p.waitForSelector('.ob'); await p.waitForTimeout(500);
     for(let k = 0; k < 4; k++){
       const g = await p.evaluate(() => { const n = document.querySelector('#next').getBoundingClientRect(), a = document.querySelector('.ob-art').getBoundingClientRect(); return { nb: Math.round(innerHeight - n.bottom), nh: Math.round(n.height), art: Math.round(a.height), scroll: document.documentElement.scrollHeight > innerHeight + 1, wide: n.width > innerWidth * 0.6 }; });
-      ok(`${scheme} ${w}x${h} top${top} slide ${k + 1}: button visible ≥33 from the bottom, compact, no scroll`, g.nb >= 33 && g.nh === 44 && g.art >= 108 && !g.scroll && !g.wide);
+      ok(`${scheme} ${w}x${h} top${top} slide ${k + 1}: button visible ≥31 from the bottom (SCALE.md 32), compact, no scroll`, g.nb >= 31 && g.nh === 44 && g.art >= 108 && !g.scroll && !g.wide);
       if(k < 3){ await p.click('#next'); await p.waitForTimeout(800); }
     }
     await ctx.close();
