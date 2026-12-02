@@ -1,10 +1,10 @@
 // First-meet hints (HOW-TO SPEC §1, AD 2.12): a dark bubble + pulsing ring around the target, one at a time, no button.
 // Doing the action (a tap that matches `pass`) or any tap elsewhere dismisses it; that outside tap does not pass through.
 // Either way the hint is seen forever (state.hints[id]). If the target leaves the page (screen change) it goes away unseen.
-import { state, update } from '../core/store.js?v=1e1513ab1b';
-import { L } from '../core/i18n.js?v=1e1513ab1b';
-import { popupOpen } from './popup.js?v=1e1513ab1b';
-import { typo } from '../core/typo.js?v=1e1513ab1b';
+import { state, update } from '../core/store.js?v=f977751a85';
+import { L } from '../core/i18n.js?v=f977751a85';
+import { popupOpen } from './popup.js?v=f977751a85';
+import { typo } from '../core/typo.js?v=f977751a85';
 
 let cur = null;
 export const seen = id => !!(state.hints && state.hints[id]);

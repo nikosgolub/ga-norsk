@@ -1,16 +1,18 @@
 // HOW-TO SPEC §3 (AD 2.12): «Как пользоваться» guide — opens from the Home-end link and from the «Что нового» link; 7 cards with a
-// loaded 64×76 thumbnail, title 16/20 + body 14/20, no horizontal scroll, no one-word last line; Back returns to Home. RU + EN, 375 + 393.
+// 40 icon circle (20 glyph; «Кольцо дня» = our ring), title row centred on it, padding 16, title 16/20 + body 14/20, no horizontal scroll, no one-word last line; Back returns to Home. RU + EN, 375 + 393.
 const { run, base, SIZES, SCHEMES } = require('./lib.cjs');
 const st = extra => Object.assign(base(), { hints: { 'follow-word': true, 'follow-tr': true, 'speak-line': true }, news: { w1: true } }, extra);
-const check = p => p.evaluate(async () => {
-  document.querySelectorAll('.gd img').forEach(i => i.loading = 'eager');
-  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+const check = p => p.evaluate(() => {
   const cs = e => getComputedStyle(e), bad = [];
   const cards = [...document.querySelectorAll('.gd-c')];
   cards.forEach(c => {
-    const im = c.querySelector('img'), r = im.getBoundingClientRect(), b = c.querySelector('b'), s = c.querySelector('small');
-    if(!im.complete || !im.naturalWidth) bad.push('img:' + c.dataset.k);
-    if(Math.round(r.width) !== 64 || Math.round(r.height) !== 76) bad.push('thumb:' + c.dataset.k + ' ' + r.width + '×' + r.height);
+    const R = e => e.getBoundingClientRect(), ic = c.querySelector('.gd-i'), g = ic.querySelector('svg'), b = c.querySelector('b'), s = c.querySelector('small'), x = c.querySelector('.gd-x');
+    if(R(ic).width !== 40 || R(ic).height !== 40) bad.push('circle:' + c.dataset.k);
+    if(!g || Math.round(R(g).width) !== 20) bad.push('glyph:' + c.dataset.k);
+    if((c.dataset.k === 'ring') !== g.classList.contains('rg')) bad.push('ring:' + c.dataset.k);
+    if(Math.round(R(x).left - R(ic).right) !== 12) bad.push('gap:' + c.dataset.k);
+    if(Math.abs(R(b).top + R(b).height / 2 - (R(ic).top + 20)) > 0.5) bad.push('centre:' + c.dataset.k);
+    if(cs(c).padding !== '16px') bad.push('pad:' + c.dataset.k);
     if(cs(b).fontSize + '/' + cs(b).lineHeight !== '16px/20px') bad.push('title:' + c.dataset.k);
     if(cs(s).fontSize + '/' + cs(s).lineHeight !== '14px/20px') bad.push('body:' + c.dataset.k);
     if(c.getBoundingClientRect().right > innerWidth) bad.push('overflow:' + c.dataset.k);
@@ -27,7 +29,7 @@ run('guide', async ({ ok, page }) => {
     ok(T + ': Home-end link «' + link.trim() + '» under «Как это работает»', /Как пользоваться|How to use/.test(link) && await p.evaluate(() => document.querySelector('#how').nextElementSibling.id === 'guide'));
     await p.click('#guide'); await p.waitForSelector('.gd-c');
     const R = await check(p);
-    ok(T + ': 7 cards, thumbs loaded 64×76, 16/20 + 14/20, no h-scroll (' + R.bad.slice(0, 3).join(' | ') + ')', R.n === 7 && !R.bad.length && R.sx && R.title === (lang === 'ru' ? 'Как пользоваться' : 'How to use'));
+    ok(T + ': 7 cards, 40 circles + 20 glyphs, title on the circle centre, 16/20 + 14/20, no h-scroll (' + R.bad.slice(0, 3).join(' | ') + ')', R.n === 7 && !R.bad.length && R.sx && R.title === (lang === 'ru' ? 'Как пользоваться' : 'How to use'));
     await p.click('#bk'); await p.waitForSelector('#go', { timeout: 3000 }).catch(() => {});
     ok(T + ': Back returns to Home', !!(await p.$('#go')) && !(await p.$('.gd')));
     await ctx.close();

@@ -860,10 +860,11 @@ button.ab-v:active{opacity:.55}
 .lab .dn,.hub-n .dn{font-family:inherit;margin-right:0}
 .hub-n{margin:16px 0 0;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600}
 .hub-n + .hub-t{margin-top:4px}
-/* «Как пользоваться» guide (HOW-TO SPEC §3): list of cards — 64×76 thumb + title 16/20 + body 14/20 */
+/* «Как пользоваться» guide (HOW-TO SPEC §3, AD 2.12 r2): cards = 40 icon circle + title 16/20 + body 14/20, the «Что нового» icon language */
 .link-row+.link-row{margin-top:0}
 .gd{list-style:none;margin:24px 0 0;padding:0 0 32px;display:grid;gap:8px}
-.gd-c{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:8px;border-radius:16px;background:var(--surface)}
-.gd-c img{display:block;width:64px;height:76px;border-radius:10px;object-fit:cover;object-position:top;background:var(--line)}
+.gd-c{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--surface)}
+.gd-i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--tint-2);display:grid;place-items:center;color:var(--ink)}
+.gd-x{flex:1;min-width:0;padding-top:10px}
 .gd-x b{display:block;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:700;color:var(--ink)}
 .gd-x small{display:block;margin-top:4px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2);text-wrap:pretty}
