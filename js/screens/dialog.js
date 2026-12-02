@@ -2,25 +2,25 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=04afe3c701';
-import { cover } from '../data/covers.js?v=04afe3c701';
-import { register, back, go } from '../core/router.js?v=04afe3c701';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=04afe3c701';
-import { state, update } from '../core/store.js?v=04afe3c701';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=04afe3c701';
-import * as P from '../core/player.js?v=04afe3c701';
-import { endBlock } from '../core/player.js?v=04afe3c701';
-import { karaoke } from '../features/karaoke.js?v=04afe3c701';
-import { speakView } from '../features/speakview.js?v=04afe3c701';
-import { buzz, swipes } from '../core/tg.js?v=04afe3c701';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=04afe3c701';
-import { toast } from '../features/toast.js?v=04afe3c701';
-import { BUILD } from '../core/build.js?v=04afe3c701';
-import { nbTitle, ruTitle } from './path.js?v=04afe3c701';
-import { TASK_LABEL } from './hub.js?v=04afe3c701';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=04afe3c701';
-import { ringSVG, setRing } from '../core/ring.js?v=04afe3c701';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=04afe3c701';
+import { DIALOGS } from '../data/dialogs.js?v=ea821c6a11';
+import { cover } from '../data/covers.js?v=ea821c6a11';
+import { register, back, go } from '../core/router.js?v=ea821c6a11';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=ea821c6a11';
+import { state, update } from '../core/store.js?v=ea821c6a11';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=ea821c6a11';
+import * as P from '../core/player.js?v=ea821c6a11';
+import { endBlock } from '../core/player.js?v=ea821c6a11';
+import { karaoke } from '../features/karaoke.js?v=ea821c6a11';
+import { speakView } from '../features/speakview.js?v=ea821c6a11';
+import { buzz, swipes } from '../core/tg.js?v=ea821c6a11';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=ea821c6a11';
+import { toast } from '../features/toast.js?v=ea821c6a11';
+import { BUILD } from '../core/build.js?v=ea821c6a11';
+import { nbTitle, ruTitle } from './path.js?v=ea821c6a11';
+import { TASK_LABEL } from './hub.js?v=ea821c6a11';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=ea821c6a11';
+import { ringSVG, setRing } from '../core/ring.js?v=ea821c6a11';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=ea821c6a11';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -47,7 +47,6 @@ register('dialog', (app, { i, task, autoplay }) => {
   });
 
   const stripWho = t => String(t || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,20}:\s*/, '');
-  const focusOn = () => state.focusLines !== false;           // default ON (FOCUS.md)
   const lines = () => d.lines.map(l => Object.assign({}, l, { tr: stripWho(state.lang === 'en' ? l.en : l.ru) }));   // focus: translation only when «Перевод» is on, and then only under the current line
 
   let animate = true;
@@ -57,7 +56,7 @@ register('dialog', (app, { i, task, autoplay }) => {
     const total = dlgTotal(d.id);
     const txt = mode !== 'listen';                                 // Следить and Говорить share the text view
     app.innerHTML =
-      '<div class="dlg m-' + mode + (mode === 'speak' ? ' m-follow' : '') + (mode === 'follow' && focusOn() ? ' fxm' : '') + (animate ? '' : ' still') + '">' +
+      '<div class="dlg m-' + mode + (mode === 'speak' ? ' m-follow' : '') + (animate ? '' : ' still') + '">' +
         '<div class="dlg-bg"><img src="' + cover(d.id) + '" alt=""></div>' +
         '<div class="dlg-top v3"><button class="hb glass-btn" id="bk" aria-label="' + L('Назад', 'Back') + '">' + ICON.back + '</button>' +
           '<div class="dinfo"><p class="dinfo-l" id="binfo"></p><span class="top-slot" id="tring"></span></div>' +
@@ -78,7 +77,7 @@ register('dialog', (app, { i, task, autoplay }) => {
       if(sc && sh){ const hl = () => sh.classList.toggle('scrolled', sc.scrollTop > 2); sc.addEventListener('scroll', hl, { passive: true }); hl(); }
       swipes(false);
     } else if(txt){
-      kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing, focus: focusOn(),
+      kar = karaoke({ audio, host: app.querySelector('#kh'), scroller: app.querySelector('#sc'), lines: lines(), timing,
         onSeek: t => { audio.currentTime = t; },
         onWord: (w, k, el) => {
           if(/^\d+$/.test(w.replace(/\W/g, ''))) return;
@@ -109,7 +108,7 @@ register('dialog', (app, { i, task, autoplay }) => {
     const hint = speak && (st.sec.s || 0) < 600 ? '<p class="hint1 sp-hint">' + L('Говори сам, вслух. Диктор — только по нажатию на строку.', 'Speak on your own, aloud. The speaker plays only when you tap a line.') + '</p>' : '';   // SPEAK-SPEC §6: first ~10 min
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
       '<div class="sh-row"><p class="sh-t" lang="nb">' + nbTitle(d) + '</p>' +
-        '<div class="sh-act"><button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button>' + (speak ? '' : '<button class="more-btn" id="more" aria-label="' + L('Ещё', 'More') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>') + '</div></div>' +
+        '<div class="sh-act"><button class="tr-pill' + (showTr ? ' on' : '') + '" id="tr" aria-pressed="' + showTr + '">' + L('Перевод', 'Translate') + '</button>' + '' + '</div></div>' +
       hint + (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') +
       '<div id="kh"></div>' +
       '<div class="mastered" aria-hidden="true"></div>' +   // the full-width band under the lines stays (it runs behind the player); its plate moved to the hub
@@ -119,10 +118,6 @@ register('dialog', (app, { i, task, autoplay }) => {
   function bind(){
     const q = s => app.querySelector(s);
     q('#bk').onclick = back;
-    const mb = q('#more'); if(mb) mb.onclick = () => {
-      const sh = openSheet('<div class="set-row"><span><b>' + L('Фокус на строке', 'Focus on the line') + '</b><small>' + L('Звучащая строка чёткая, остальные размыты', 'The spoken line is sharp, the rest is blurred') + '</small></span><button class="sw" id="sw-focus" role="switch" aria-checked="' + focusOn() + '"><i></i></button></div>');
-      sh.querySelector('#sw-focus').onclick = () => { update(s => { s.focusLines = !focusOn(); }); closeSheet(); draw(); };
-    };
     // «Перевод» only flips a class: no re-render of the lines (rebuilding 20 blurred lines froze iPhones)
     const trb = q('#tr'); if(trb) trb.onclick = () => { showTr = !showTr; trb.classList.toggle('on', showTr); trb.setAttribute('aria-pressed', showTr); const kh = app.querySelector('#kh'); if(kh) kh.classList.toggle('tr-on', showTr); };
     q('#play').onclick = () => { if(speak){ sessOn === null ? sessStart() : sessStop(); buzz('tap'); return; } P.toggle(); };
@@ -144,7 +139,7 @@ register('dialog', (app, { i, task, autoplay }) => {
   // live counters (the info row names the task: AD hub step 1, edit 2): day total, «on this dialogue», position — every second and on player events
   function tick(){
     const c = app.querySelector('#cur'), rem = app.querySelector('#rem');
-    if(c){ c.textContent = mmss(audio.currentTime); if(audio.duration) rem.textContent = '−' + mmss(audio.duration - audio.currentTime); }
+    if(c){ c.textContent = mmss(audio.currentTime); rem.textContent = Number.isFinite(audio.duration) && audio.duration > 0 ? '−' + mmss(audio.duration - audio.currentTime) : '−–:––'; }   // Infinity until the length is known
     const bi = app.querySelector('#binfo'); if(bi){ const h = '<b>' + L(...TASK_LABEL[mode]) + '</b> · <span>' + blockLabel(number()) + '</span>'; if(bi.innerHTML !== h) bi.innerHTML = h; }
     if(speak) sessTick();
     ringTick();

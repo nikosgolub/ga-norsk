@@ -1,9 +1,9 @@
 // Караоке: подсветка по реальным меткам слов (audio/NNnor.json), requestAnimationFrame от audio.currentTime.
-import { decorate } from './emoji.js?v=04afe3c701';
+import { decorate } from './emoji.js?v=ea821c6a11';
 // Механика Apple Music: текущая реплика в фокусе, слово заливается по ходу, автопрокрутка с паузой при ручной прокрутке.
 const LEAD = 0.12;   // реплика становится текущей чуть раньше первого слова
 
-export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, heard = [], onHeard, focus = false }){
+export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, heard = [], onHeard }){
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const starts = lines.map((l, k) => (timing && timing.l[k] && timing.l[k].w.length) ? timing.l[k].s : null);
   const spk = {}; lines.forEach(l => { const m = /^([^:]{1,24}):/.exec(l.no); if(m && !(m[1] in spk)) spk[m[1]] = Math.min(Object.keys(spk).length + 1, 3); });   // speaker order → chip color (ROUND-9 §17)
@@ -18,7 +18,6 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
   decorate(host);                                                 // own emoji after the words (EMOJI-SPEC §3)
   const els = Array.from(host.querySelectorAll('.kl'));
   const reduced = (() => { try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
-  host.classList.toggle('focus', !!focus);
   let cur = -1, lastWord = -1, raf = 0, userScrollUntil = 0;
 
   host.addEventListener('click', e => {
@@ -30,13 +29,6 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     if(w && onWord){ onWord(w.dataset.t !== undefined ? w.dataset.t : w.textContent, k, w); return; }
     if(starts[k] !== null) onSeek(Math.max(0, starts[k] - LEAD));
   });
-  // Focus mode (FOCUS.md V2): every non-current line gets the same soft blur (class), the current line is sharp with a smooth gradient sweep
-  function applyFocus(){
-    if(!focus) return;
-    // blur grows with the distance (1…4+ lines → 2 / 3.5 / 5 / 6.5 px), no dimming (owner 1.12). No will-change: forced GPU layers froze iPhones
-    els.forEach((el, i) => { const d = cur < 0 ? 4 : Math.min(4, Math.abs(i - cur)); for(let k = 1; k <= 4; k++) el.classList.toggle('fd' + k, d === k); });
-  }
-  applyFocus();
   // Only a real finger / wheel counts as the user's scroll. (Before, the auto-scroll's own late 'scroll' events were taken for the user:
   // auto-follow paused for 3 s after every line change and focus flashed to «all sharp» — the list lagged two lines behind.)
   let touching = false, lastTouchEnd = 0, autoUntil = 0;
@@ -50,21 +42,10 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
   scroller.addEventListener('scroll', () => { const now = performance.now(); if(now >= autoUntil && (touching || now - lastTouchEnd < 1200)) userScroll(); }, { passive: true });   // iOS momentum after the finger
 
   let tween = 0;
-  function scrollEase(target){                              // 700 ms, ease-out close to cubic-bezier(.3,.7,.2,1)
-    cancelAnimationFrame(tween);
-    const from = scroller.scrollTop, d = target - from, t0 = performance.now(), DUR = 700;
-    const step = now => {
-      const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3.4);
-      scroller.scrollTop = from + d * e;
-      if(k < 1 && !touching) tween = requestAnimationFrame(step);
-    };
-    tween = requestAnimationFrame(step);
-  }
   function center(smooth){
     const el = els[cur]; if(!el) return;
     autoUntil = performance.now() + 900;                       // our own scroll events are never the user's
-    const target = el === els[0] ? 0 : Math.max(0, el.offsetTop - scroller.clientHeight * (focus ? 0.2 : 0.3));   // the first line = the very top: controls above it are never sliced (AD hub step 2)
-    if(focus && smooth && !reduced){ scrollEase(target); return; }
+    const target = el === els[0] ? 0 : Math.max(0, el.offsetTop - scroller.clientHeight * 0.3);   // the first line = the very top: controls above it are never sliced (AD hub step 2)
     scroller.scrollTo({ top: target, behavior: smooth && !reduced ? 'smooth' : 'auto' });
   }
   function lineAt(t){
@@ -87,16 +68,13 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
     if(est < ct) est = ct;
     lastEst = est; return est;
   }
-  let freeNow = false;
   function frame(){
     const t = clock();
-    if(focus){ const f = performance.now() < userScrollUntil; if(f !== freeNow){ freeNow = f; host.classList.toggle('free', f); } }   // manual scroll: all lines sharp for 3 s
     const k = timing ? lineAt(t) : -1;
     if(k !== cur){
       if(els[cur]) els[cur].classList.remove('on');
       cur = k; lastWord = -1;
       if(els[cur]){ els[cur].classList.add('on'); if(performance.now() >= userScrollUntil) center(true); }
-      applyFocus();
       els.forEach((el, i) => {
         el.classList.toggle('past', cur >= 0 && i < cur);
         if(i === cur) return;
@@ -113,12 +91,6 @@ export function karaoke({ audio, host, scroller, lines, timing, onSeek, onWord, 
         else if(t >= a){ s.dataset.s = '0'; s.classList.remove('done'); s.classList.add('now'); s.style.setProperty('--p', Math.min(100, Math.max(0, (t - a) / Math.max(0.05, b - a) * 100)).toFixed(2) + '%'); }
         else if(s.dataset.s !== '0' || s.classList.contains('done') || s.classList.contains('now')){ s.dataset.s = '0'; s.classList.remove('done', 'now'); s.style.removeProperty('--p'); }
       }
-    }
-    if(focus && cur >= 0 && timing){
-      const ws = timing.l[cur].w; let tot = 0, got = 0;
-      for(let j = 0; j < ws.length; j++){ const L2 = ws[j][0].length, [, a2, b2] = ws[j]; tot += L2; if(t >= b2) got += L2; else if(t >= a2) got += L2 * (t - a2) / Math.max(0.05, b2 - a2); }
-      const kk = tot ? Math.min(100, got / tot * 100).toFixed(1) + '%' : '0%';
-      const nn = els[cur].querySelector('.kln'); if(nn && nn.dataset.k !== kk){ nn.dataset.k = kk; nn.style.setProperty('--k', kk); }
     }
     raf = requestAnimationFrame(frame);
   }

@@ -1,4 +1,5 @@
-// Karaoke sweep on a wrapped current line: rows fill one after another, not at the same time.
+// Karaoke sweep in Follow (no focus mode since 2.12): the current line fills word by word — the spoken word carries the --p gradient,
+// spoken words are full ink, the rest muted. Line 8 wraps, so a sweep crossing rows is covered.
 const { run, base, toTask } = require('./lib.cjs');
 run('sweep', async ({ ok, page }) => {
   for(const scheme of ['light', 'dark']){
@@ -15,12 +16,13 @@ run('sweep', async ({ ok, page }) => {
     const rows = await p.evaluate(() => { const n = document.querySelector('#kh .kl[data-k="8"] .kln'); return [...n.getClientRects()].map(r => [Math.round(r.left), Math.round(r.top), Math.round(r.width)]); });
     ok(scheme + ': the current line wraps into ≥2 rows', rows.length >= 2);
     await p.locator('#kh .kl[data-k="8"]').screenshot({ path: '/tmp/sweep-' + scheme + '.png' });
-    // pixel check: the end of row 1 must be unfilled at 40 % only if row 1 is longer than 40 % of the total; row 2 start must be unfilled
-    const px = await p.evaluate(async rows => {
-      const el = document.querySelector('#kh .kl[data-k="8"] .kln'), cs = getComputedStyle(el);
-      return { bg: cs.backgroundImage.slice(0, 40), slice: cs.webkitBoxDecorationBreak || cs.boxDecorationBreak };
-    }, rows);
-    ok(scheme + ': gradient sits on the inline wrapper with slice decoration', /linear-gradient/.test(px.bg) && px.slice === 'slice');
+    const kw = await p.evaluate(() => {
+      const ws = [...document.querySelectorAll('#kh .kl[data-k="8"] .kw')]; if(ws.length < 4) return null;
+      ws.forEach((w, i) => { w.classList.toggle('done', i < 2); w.classList.toggle('now', i === 2); w.classList.remove('sel'); }); ws[2].style.setProperty('--p', '40%');
+      const cs = x => getComputedStyle(x);
+      return { now: cs(ws[2]).backgroundImage.slice(0, 40), done: cs(ws[0]).color, next: cs(ws[3]).color, ink: cs(document.body).color };
+    });
+    ok(scheme + ': spoken word carries the gradient sweep, spoken words full ink, next words muted', !!kw && /linear-gradient/.test(kw.now) && kw.done !== kw.next);
     await ctx.close();
   }
 });
