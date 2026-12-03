@@ -36,7 +36,7 @@ run('typo', async ({ ok, page }) => {
     const days = {}; for(let o = 0; o > -10; o--) days[dk(o)] = { l: 4320 + o * 300, f: 0, s: 0 };
     [ctx, p] = await page(Object.assign(base(), { days, path: { '01nor': { stage: 'listen', sec: { l: 4400, f: 0, s: 0 }, heard: [], rec: {} } } }), { w, h });
     await p.waitForSelector('#go'); await p.waitForTimeout(500); all.push(...await audit(p, T + ' home'));
-    await p.click('#go'); await p.waitForSelector('.hub'); await p.waitForTimeout(400); all.push(...await audit(p, T + ' hub')); await p.click('[data-task="listen"]'); await p.waitForSelector('.listen'); await p.waitForTimeout(500); all.push(...await audit(p, T + ' listen')); await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForSelector('#go');
+    await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.waitForTimeout(400); all.push(...await audit(p, T + ' hub')); await p.click('[data-task="listen"]'); await p.waitForSelector('.listen'); await p.waitForTimeout(500); all.push(...await audit(p, T + ' listen')); await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('#bk'); await p.waitForSelector('#go');
     await p.click('.tab[data-tab=stats]'); await p.waitForSelector('.sseg'); for(const per of ['day', 'week', 'month', 'year']){ await p.click(`.sseg [data-p=${per}]`); await p.waitForTimeout(250); all.push(...await audit(p, T + ' stats ' + per)); }
     await p.click('.tab[data-tab=cards]'); await p.waitForSelector('.fold'); await p.waitForTimeout(300); all.push(...await audit(p, T + ' cards'));
     await p.click('.fold'); await p.waitForSelector('.cseg'); await p.waitForTimeout(300); all.push(...await audit(p, T + ' dialog cards'));

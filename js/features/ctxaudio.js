@@ -1,7 +1,7 @@
 // Фрагмент диалога по меткам: 🔊 у слова в карточке проигрывает реплику, из которой слово сохранено.
-import { DIALOGS } from '../data/dialogs.js?v=3c86ab11c9';
-import * as P from '../core/player.js?v=3c86ab11c9';
-import { BUILD } from '../core/build.js?v=3c86ab11c9';
+import { DIALOGS } from '../data/dialogs.js?v=3639ad61fe';
+import * as P from '../core/player.js?v=3639ad61fe';
+import { BUILD } from '../core/build.js?v=3639ad61fe';
 
 let a = null;
 const norm = s => String(s || '').replace(/^[^:]{1,24}:\s*/, '').replace(/^[–-]\s*/, '').trim();

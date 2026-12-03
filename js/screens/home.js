@@ -1,33 +1,34 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=3c86ab11c9';
-import { cover } from '../data/covers.js?v=3c86ab11c9';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=3c86ab11c9';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, easyStart, dlgTotal, lastTask, examOf } from '../core/path.js?v=3c86ab11c9';
-import { TASK_LABEL } from './hub.js?v=3c86ab11c9';
-import { ringSVG, setRing } from '../core/ring.js?v=3c86ab11c9';
-import { GA_LOGO } from '../core/logo.js?v=3c86ab11c9';
-import * as P from '../core/player.js?v=3c86ab11c9';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=3c86ab11c9';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=3c86ab11c9';
-import { number, dayDone } from '../core/blocks.js?v=3c86ab11c9';
-import { register, go, rerender } from '../core/router.js?v=3c86ab11c9';
-import { toggleTheme } from '../core/theme.js?v=3c86ab11c9';
-import { state, update } from '../core/store.js?v=3c86ab11c9';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=3c86ab11c9';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=3c86ab11c9';
-import * as cards from '../features/cards.js?v=3c86ab11c9';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=3c86ab11c9';
-import { offerRemind } from '../features/remind.js?v=3c86ab11c9';
-import { typo } from '../core/typo.js?v=3c86ab11c9';
-import { icon } from '../core/icons.js?v=3c86ab11c9';
+import { DIALOGS } from '../data/dialogs.js?v=3639ad61fe';
+import { cover } from '../data/covers.js?v=3639ad61fe';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=3639ad61fe';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, easyStart, dlgTotal, lastTask, examOf } from '../core/path.js?v=3639ad61fe';
+import { TASK_LABEL } from './hub.js?v=3639ad61fe';
+import { ringSVG, setRing } from '../core/ring.js?v=3639ad61fe';
+import { GA_LOGO } from '../core/logo.js?v=3639ad61fe';
+import * as P from '../core/player.js?v=3639ad61fe';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=3639ad61fe';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=3639ad61fe';
+import { number, dayDone, fracCur } from '../core/blocks.js?v=3639ad61fe';
+import { register, go, rerender } from '../core/router.js?v=3639ad61fe';
+import { toggleTheme } from '../core/theme.js?v=3639ad61fe';
+import { state, update } from '../core/store.js?v=3639ad61fe';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=3639ad61fe';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=3639ad61fe';
+import * as cards from '../features/cards.js?v=3639ad61fe';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=3639ad61fe';
+import { offerRemind } from '../features/remind.js?v=3639ad61fe';
+import { typo } from '../core/typo.js?v=3639ad61fe';
+import { icon } from '../core/icons.js?v=3639ad61fe';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
-const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
+// HOME-CRITIQUE B3 (AD 3.12): the ring is the current half-hour (fills toward the next break, then resets); the strip keeps the whole day
+const ringFrac = () => dayDone() ? 1 : onBreak() ? 0 : fracCur(P.pending());
+const ring = () => ringSVG(72, 9, ringFrac(), 'id="dring"');
 // Day line (owner 30.11): goal 3 h, minimum 1.5 h; the streak still counts from 10 min.
 // EASY-START 3.12: the first 14 days «день засчитан от 10 минут» → after 10 min «день засчитан · цель 3 ч»; no «минимум» at all.
 const remain = sec => !dayDone() && sec < DAY_GOAL_SEC && easyStart() ? (sec < STREAK_MIN_SEC ? L('день засчитан от 10 минут', 'a day counts from 10 minutes') : L('день засчитан · цель 3 ч', 'day counted · goal 3 h'))
-  : dayDone() ? L('цель дня выполнена', 'goal reached') : sec < 90 * 60 ? L('цель 3 ч, минимум 1,5 ч', 'goal 3 h, minimum 1.5 h')
-  : sec >= DAY_GOAL_SEC ? L('цель дня выполнена', 'goal reached') : L('минимум есть · до цели ещё ', 'minimum done · to the goal: ') + fmtDur(DAY_GOAL_SEC - sec);
+  : dayDone() || sec >= DAY_GOAL_SEC ? L('цель дня выполнена', 'goal reached') : L('цель 3 ч', 'goal 3 h');   // B4: after day 14 only «цель 3 ч», no «минимум» anywhere
 const dayWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'дней' : k === 1 ? 'день' : k >= 2 && k <= 4 ? 'дня' : 'дней', n === 1 ? 'day' : 'days'); };
 function streakHTML(){
   const n = streak();
@@ -43,8 +44,8 @@ function noteHTML(){
 }
 function curCard(i){
   const d = DIALOGS[i], s = dlgState(d.id), tot = dlgTotal(d.id);
-  const lt = lastTask(d.id), verb = tot || lt ? L('Продолжить', 'Continue') : L('Начать', 'Start');   // opens the hub (SPEC §1), no autoplay
-  return '<div class="ti cur"><span class="nd ring"></span><div class="ccard"><img class="cv" src="' + cover(d.id) + '" alt="" width="309" height="193">' +
+  const lt = lastTask(d.id), verb = lt ? L('Продолжить', 'Continue') : L('Начать', 'Start');   // B1: «Продолжить» resumes the last task with sound; «Начать» (no task yet) opens the hub
+  return '<div class="ti cur"><span class="nd ring"></span><div class="ccard"><img class="cv" src="' + cover(d.id) + '" alt="" width="309" height="135">' +
     '<div class="cbody"><p class="lab">' + dnSpan(i) + ((t => t ? ' · ' + t : '')(examOf(d.id).passed ? L('Экзамен сдан', 'Exam passed') : lt ? L(...TASK_LABEL[lt]) : '')) + '</p><h2 class="ct" lang="nb">' + nbTitle(d) + '</h2>' +
     (onBreak() ? '<p class="cap">' + L('слушать после перерыва', 'listen after the break') + '</p></div></div></div>'   // BREAK-COLLAPSE.md: no Play during a break
     : '<p class="cap">' + ruTitle(d) + '</p>' +   // no «k из 3 заданий»: tasks have no done state (EXAM-SPEC §0)
@@ -90,7 +91,7 @@ register('home', app => {
   const nexts = [cur + 1, cur + 2].filter(k => k < DIALOGS.length);
   app.innerHTML =
     noteHTML() +
-    '<div class="day">' + ring(sec) + '<div class="dtx"><b id="rnow" class="num">' + (dayDone() ? L('3 ч', '3 h') : fmtLive(sec)) + '</b><span id="sline">' + remain(sec) + '</span></div></div>' +
+    '<div class="day">' + ring() + '<div class="dtx"><b id="rnow" class="num">' + (dayDone() ? L('3 ч', '3 h') : fmtDur(sec)) + '</b><span id="sline">' + remain(sec) + '</span></div></div>' +
     '<div class="bblock"><p class="bl"><b id="bhl">' + (dayDone() ? doneLabelHTML() : '') + '</b><span id="bleft">' + (dayDone() ? doneNote() : onBreak() ? breakNote() : leftText(P.pending()) + L(' до перерыва', ' until the break')) + '</span></p>' + stripHTML(P.pending(), true) + '</div>' +
     '<div class="thread">' + (lastDone !== undefined ? doneItem(lastDone) : '') + curCard(cur) + nexts.map(i => nextItem(i)).join('') + '</div>' +
     aboutHTML();
@@ -100,12 +101,14 @@ register('home', app => {
   app.querySelector('#abv').onclick = () => { buzz('tap'); whatsNew(true); };
   app.querySelector('#author').onclick = e => { buzz('tap'); if(inTelegram && TG.openTelegramLink){ e.preventDefault(); try{ TG.openTelegramLink(AUTHOR); }catch(x){ location.href = AUTHOR; } } };
   const gob = app.querySelector('#go');
-  app.querySelector('.ccard').onclick = () => gob ? go('hub', { i: cur }) : openBreak();   // the whole card (and its button) opens the hub (AD live check 1.12)     // the button starts the sound right away
+  const resume = () => { const lt = lastTask(DIALOGS[cur].id); lt ? go('dialog', { i: cur, task: lt, autoplay: true }) : go('hub', { i: cur }); };   // B1: same path as «Продолжить» after a break
+  if(gob) gob.onclick = e => { e.stopPropagation(); buzz('tap'); resume(); };
+  app.querySelector('.ccard').onclick = () => gob ? go('hub', { i: cur }) : openBreak();   // cover / title / caption → the hub   // the whole card (and its button) opens the hub (AD live check 1.12)     // the button starts the sound right away
   bindThread(app);
   const live = () => {
-    const s = P.liveDaySec(), f = Math.min(1, s / DAY_GOAL_SEC);
-    setRing(app.querySelector('#dring'), dayDone() ? 1 : f);
-    const n = app.querySelector('#rnow'); if(n) n.textContent = dayDone() ? L('3 ч', '3 h') : fmtLive(s);
+    const s = P.liveDaySec();
+    setRing(app.querySelector('#dring'), ringFrac());
+    const n = app.querySelector('#rnow'); if(n) n.textContent = dayDone() ? L('3 ч', '3 h') : fmtDur(s);   // B5: «0 мин» from the start; m:ss only in the player and the break timer
     const bh = app.querySelector('#bhl'); if(bh && dayDone()){ if(!bh.querySelector('.dchk')){ bh.innerHTML = doneLabelHTML(); app.querySelector('#bleft').textContent = doneNote(); } updateStrip(app, 0); } else if(bh){ app.querySelector('#bleft').textContent = onBreak() ? breakNote() : leftText(P.pending()) + L(' до перерыва', ' until the break'); updateStrip(app, P.pending()); }
     const l = app.querySelector('#sline'); if(l) l.textContent = remain(s);
   };

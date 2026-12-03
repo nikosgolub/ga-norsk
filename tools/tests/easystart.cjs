@@ -15,7 +15,7 @@ const orphans = p => p.evaluate(() => [...document.querySelectorAll('.ob-p p, .o
 }).map(el => el.textContent.slice(0, 40)));
 run('easystart', async ({ ok, page }) => {
   for(const [off, min, want, T] of [[-2, 0, 'день засчитан от 10 минут', 'day 3, 0 min'], [-2, 12, 'день засчитан · цель 3 ч', 'day 3, 12 min'], [-13, 100, 'день засчитан · цель 3 ч', 'day 14, 100 min'],
-                                     [-19, 12, 'цель 3 ч, минимум 1,5 ч', 'day 20, 12 min'], [-14, 0, 'цель 3 ч, минимум 1,5 ч', 'day 15, 0 min']]){
+                                     [-19, 12, 'цель 3 ч', 'day 20, 12 min'], [-14, 0, 'цель 3 ч', 'day 15, 0 min']]){
     const [ctx, p] = await page(st(off, min)); await p.waitForSelector('#sline');
     const l = await line(p); ok(T + ': «' + l + '»', l === want); await ctx.close();
   }

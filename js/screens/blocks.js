@@ -1,17 +1,17 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=3c86ab11c9';
-import { state, update, subscribe } from '../core/store.js?v=3c86ab11c9';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=3c86ab11c9';
-import { currentIndex, lastTask } from '../core/path.js?v=3c86ab11c9';
-import { DIALOGS } from '../data/dialogs.js?v=3c86ab11c9';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=3c86ab11c9';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=3c86ab11c9';
-import * as P from '../core/player.js?v=3c86ab11c9';
-import { ringSVG } from '../core/ring.js?v=3c86ab11c9';
-import { confetti } from '../features/confetti.js?v=3c86ab11c9';
-import { buzz } from '../core/tg.js?v=3c86ab11c9';
-import { seen, markSeen } from '../features/hints.js?v=3c86ab11c9';
-import { icon } from '../core/icons.js?v=3c86ab11c9';
+import { L } from '../core/i18n.js?v=3639ad61fe';
+import { state, update, subscribe } from '../core/store.js?v=3639ad61fe';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=3639ad61fe';
+import { currentIndex, lastTask } from '../core/path.js?v=3639ad61fe';
+import { DIALOGS } from '../data/dialogs.js?v=3639ad61fe';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=3639ad61fe';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=3639ad61fe';
+import * as P from '../core/player.js?v=3639ad61fe';
+import { ringSVG } from '../core/ring.js?v=3639ad61fe';
+import { confetti } from '../features/confetti.js?v=3639ad61fe';
+import { buzz } from '../core/tg.js?v=3639ad61fe';
+import { seen, markSeen } from '../features/hints.js?v=3639ad61fe';
+import { icon } from '../core/icons.js?v=3639ad61fe';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Полчаса\u00a0', 'Half-hour\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Полчаса\u00a0', 'Half-hour\u00a0') + n);   // NO-BLOCK SPEC 2.12: screen-reader only, the unit has no visible name
 
@@ -21,7 +21,7 @@ const stripPct = (pending = 0) => blk().done >= BLOCKS_PER_DAY ? 100 : Math.min(
 export function stripHTML(pending = 0, labels = false){
   return '<div class="bstrip-w" id="bstrip"><div class="bstrip" role="img" aria-label="' + blockLabel(number()) + '"><i class="f" style="width:' + stripPct(pending).toFixed(2) + '%"></i>' +
     [1, 2, 3, 4, 5].map(k => '<s style="left:' + (k / BLOCKS_PER_DAY * 100).toFixed(3) + '%"></s>').join('') + '</div>' +
-    (labels ? '<div class="bs-lab"><span>0</span><span>' + L('1,5 ч', '1.5 h') + '</span><span>' + L('3 ч', '3 h') + '</span></div>' : '') + '</div>';
+    (labels ? '<div class="bs-lab"><span>0</span><span>' + L('3 ч', '3 h') + '</span></div>' : '')   /* B3: no «1,5 ч» mark */ + '</div>';
 }
 export function updateStrip(root, pending = 0){
   const f = root.querySelector('#bstrip .f'); if(f) f.style.width = stripPct(pending).toFixed(2) + '%';

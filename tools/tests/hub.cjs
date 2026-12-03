@@ -9,7 +9,7 @@ run('hub', async ({ ok, page }) => {
   for(const [w, h] of SIZES) for(const last of [null, 'listen', 'follow']){
     const pth = { stage: 'follow', sec: { l: 900, f: 0, s: 0 }, heard: [], rec: {} }; if(last) pth.last = last;
     const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': pth } }), { w, h });
-    await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('.hub'); await p.waitForTimeout(400);
+    await p.waitForSelector('#go'); await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.waitForTimeout(400);
     const E = await p.evaluate(() => { const ts = [...document.querySelectorAll('.hb-task')].slice(0, 3); return { pill: ts.map(t => !!t.querySelector('.hub-pill')).indexOf(true), hs: ts.map(t => Math.round(t.getBoundingClientRect().height)) }; });
     ok(w + ' last=' + last + ': pill on row ' + E.pill + ', rows equal height (' + E.hs.join('/') + ')', E.pill >= 0 && E.hs.every(x => Math.abs(x - E.hs[0]) < 1));
     await ctx.close();

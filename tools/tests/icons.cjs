@@ -34,7 +34,7 @@ run('icons', async ({ ok, page }) => {
   const lw = await p.evaluate(() => { const s = document.createElement('div'); s.innerHTML = '<svg class="ic" width="16" height="16"><use href="#i-x"/></svg><svg class="ic" width="28" height="28"><use href="#i-x"/></svg>'; document.body.appendChild(s);
     const out = [...s.querySelectorAll('svg')].map(v => getComputedStyle(v).strokeWidth); s.remove(); return out; });
   ok('stroke 2px at 16 and 28 (' + lw.join(',') + ')', lw.every(v => v === '2px'));
-  await p.click('#go'); await p.waitForSelector('.hub'); await p.waitForTimeout(300); await check('hub');
+  await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.waitForTimeout(300); await check('hub');
   await p.click('[data-task="follow"]'); await p.waitForSelector('#play'); await p.waitForTimeout(800); await check('follow');
   await ctx.close();
   const [c2, q] = await page(st, { w: 375, h: 667, scheme: 'dark' });

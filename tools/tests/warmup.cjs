@@ -2,7 +2,7 @@
 // persists; never on Listen/Follow; no one-word last line; fits 375.
 const { run, base, SIZES, SCHEMES } = require('./lib.cjs');
 const st = w => Object.assign(base(), { warmup: w || {}, hints: Object.assign(base().hints, { 'speak-line': true }) });
-const toSpeak = async p => { await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); };
+const toSpeak = async p => { await p.waitForSelector('#go'); await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); };
 const saved = p => p.evaluate(() => { dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem('ga2_state')).warmup; });
 run('warmup', async ({ ok, page }) => {
   for(const scheme of SCHEMES) for(const [w, h] of SIZES){
@@ -35,7 +35,7 @@ run('warmup', async ({ ok, page }) => {
     ok('✕ → closed; second Speak entry today: no popup; off not set (' + JSON.stringify(s) + ')', !(await p.$('.pop-card[data-k=wu]')) && !s.off && !!s.day);
     await ctx.close();
   }
-  { const [ctx, p] = await page(st({ day: '2026-01-01' })); await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('.hub');
+  { const [ctx, p] = await page(st({ day: '2026-01-01' })); await p.waitForSelector('#go'); await p.click('.ccard .cv'); await p.waitForSelector('.hub');
     for(const t of ['listen', 'follow']){ await p.click('[data-task="' + t + '"]'); await p.waitForTimeout(800); ok(t + ': no warm-up', !(await p.$('.pop-card[data-k=wu]'))); await p.click('#bk'); await p.waitForSelector('.hub'); }
     await p.click('[data-task="speak"]'); const y = await p.waitForSelector('.pop-card[data-k=wu]', { timeout: 3000 }).catch(() => null);
     ok('shown yesterday → shows again today', !!y); await ctx.close(); }

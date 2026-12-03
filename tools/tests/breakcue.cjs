@@ -4,7 +4,7 @@ const { run, dk, base } = require('./lib.cjs');
 run('breakcue', async ({ ok, page }) => {
   const mk = (bl, lang = 'ru') => Object.assign(base(), { lang, days: {}, path: { '01nor': { stage: 'listen', sec: { l: 0, f: 0, s: 0 }, heard: [], rec: {}, last: 'listen' } },
     blocks: Object.assign({ day: dk(), done: 0, cur: 0, breakUntil: 0, breakLong: false, pendingEnd: false, skips: 0, len: 6, breakShortMs: 60000, breakLongMs: 60000 }, bl) });
-  const listen = async p => { await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('.hub'); await p.click('[data-task="listen"]'); };
+  const listen = async p => { await p.waitForSelector('#go'); await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.click('[data-task="listen"]'); };
   for(const lang of ['ru', 'en']){
     const [ctx, p] = await page(mk({}, lang)); await listen(p);
     await p.waitForSelector('.pop-card[data-k=break]', { timeout: 20000 }).catch(() => {});

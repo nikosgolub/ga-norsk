@@ -13,11 +13,11 @@ body{font-weight:400}
 .streak{font-weight:500}.streak b{font-weight:600}
 /* Home */
 .day{margin-top:32px}
-.dtx .num{font-size:var(--t-num);font-weight:600;letter-spacing:-.03em;line-height:var(--t-num-lh)}
-.thread{margin-top:32px}
+.dtx .num{font-size:var(--t-h1);font-weight:600;letter-spacing:-.02em;line-height:var(--t-h1-lh)}   /* B2: 32/36, was 48 */
+.thread{margin-top:24px}   /* B2: the main button above the tab bar at 375×667 (with the 16:7 cover, 32 number, 16 day→strip, 16 card top) */
 .ti{margin-bottom:16px}
 .ccard{border-radius:28px}
-.ccard .cbody{padding:24px}
+.ccard .cbody{padding:16px 24px 24px}
 .ccard .lab{font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink-2)}
 .ccard .ct{font-size:var(--t-row);font-weight:600;letter-spacing:-.02em;line-height:var(--t-row-lh)}
 .ti.nx img{border-radius:16px}
@@ -174,7 +174,7 @@ html.has-hdr .pg-t{margin-top:0}
 html.has-ftr .rwrap{min-height:calc(100dvh - var(--hdr-h) - var(--ftr-h) - 96px)}
 
 /* Study blocks (AD BLOCKS.md) */
-.bblock{margin-top:24px}
+.bblock{margin-top:16px}
 .bblock .bl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-size:var(--t-sm);line-height:var(--t-sm-lh)}
 .bblock .bl b{font-weight:600}
 .bblock .bl b:empty{display:none}   /* NO-BLOCK SPEC 2.12: no «Блок N из 6», only «ещё 30 мин до перерыва», left-aligned */

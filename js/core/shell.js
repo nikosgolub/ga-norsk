@@ -1,14 +1,14 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=3c86ab11c9';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=3c86ab11c9';
-import { GA_LOGO } from './logo.js?v=3c86ab11c9';
-import { toggleTheme } from './theme.js?v=3c86ab11c9';
-import { goRoot, rerender } from './router.js?v=3c86ab11c9';
-import { buzz } from './tg.js?v=3c86ab11c9';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=3c86ab11c9';
-import * as cards from '../features/cards.js?v=3c86ab11c9';
-import { icon } from './icons.js?v=3c86ab11c9';
+import { L, wordsN } from './i18n.js?v=3639ad61fe';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=3639ad61fe';
+import { GA_LOGO } from './logo.js?v=3639ad61fe';
+import { toggleTheme } from './theme.js?v=3639ad61fe';
+import { goRoot, rerender } from './router.js?v=3639ad61fe';
+import { buzz } from './tg.js?v=3639ad61fe';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=3639ad61fe';
+import * as cards from '../features/cards.js?v=3639ad61fe';
+import { icon } from './icons.js?v=3639ad61fe';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);
@@ -28,8 +28,8 @@ function chip(){
   const n = streak();
   if(!n) return '';
   const today = daySec() >= STREAK_MIN_SEC;
-  return '<span class="streak' + (today ? ' today' : '') + '" aria-label="' + L('Серия: ', 'Streak: ') + n + ' ' + dayWord(n) + (today ? '' : L(' — сегодня ещё нет', ' — not yet today')) + '">' +
-    icon('flame', 16, '', today) + '<span class="sn"><b>' + n + '</b><span class="dw">' + nbsp + dayWord(n) + '</span></span></span>';
+  return '<button class="streak' + (today ? ' today' : '') + '" id="skpill" aria-label="' + L('Серия: ', 'Streak: ') + n + ' ' + dayWord(n) + (today ? '' : L(' — сегодня ещё нет', ' — not yet today')) + '">' +
+    icon('flame', 16, '', today) + '<span class="sn"><b>' + n + '</b><span class="dw">' + nbsp + dayWord(n) + '</span></span></button>';
 }
 // Learned-word pill + sheet (WORD-COUNT SPEC 1.12): «334 слова», hidden at 0; tap → sheet with the breakdown and «Мои слова».
 const wordWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'слов' : k === 1 ? 'слово' : k >= 2 && k <= 4 ? 'слова' : 'слов', n === 1 ? 'word' : 'words'); };
@@ -47,6 +47,12 @@ function wordSheet(){
     '<p class="ws-f">' + L('Слово попадает сюда после экзамена по' + nbsp + 'диалогу или когда ты отмечаешь его «Знаю».', 'A word lands here once you pass the dialog exam or mark it «Known».') + '</p></div>');
   sh.querySelector('#ws-go').onclick = () => { closeSheet(); cards.setWantTab('known'); goRoot('cards'); };
 }
+// B4 (AD 3.12): the 10-minute rule left Home after day 14 — it lives here, behind the streak chip
+function streakSheet(){
+  const n = streak(), today = daySec() >= STREAK_MIN_SEC;
+  openSheet('<div class="ws"><p class="ws-n"><b>' + n + '</b>' + nbsp + dayWord(n) + '</p><p class="ws-s">' + L('подряд с\u00a0занятиями', 'in a row with practice') + '</p>' +
+    '<p class="ws-f">' + (today ? L('Сегодня уже засчитан.', 'Today already counts.') + ' ' : '') + L('День засчитывается от\u00a010\u00a0минут занятий. Цель дня\u00a0— 3\u00a0часа.', 'A day counts from 10\u00a0minutes of practice. The daily goal is 3\u00a0hours.') + '</p></div>');
+}
 function ensure(){
   if(hdr) return;
   hdr = document.createElement('header'); hdr.className = 'hdr';
@@ -63,6 +69,7 @@ export function mountShell(name){
     hdr.innerHTML = '<span class="logo" role="img" aria-label="Gå!">' + GA_LOGO + '</span><span class="sp"></span>' + wordPill() + chip() + '<button class="hb round" id="th" aria-label="' + L('Тема', 'Theme') + '">' + icon('contrast', 20) + '</button>';
     hdr.querySelector('#th').onclick = () => { toggleTheme(); rerender(); };
     const wp = hdr.querySelector('#wpill'); if(wp) wp.onclick = () => { buzz('select'); wordSheet(); };
+    const sk = hdr.querySelector('#skpill'); if(sk) sk.onclick = () => { buzz('select'); streakSheet(); };
   }
   if(sf){
     const active = name === 'review' || name === 'cdlg' ? 'cards' : name, due = cards.due().length, tabs = TABS();

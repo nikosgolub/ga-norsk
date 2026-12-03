@@ -21,5 +21,5 @@ async function run(name, fn){
   await b.close(); process.exit(bad ? 1 : 0);
 }
 // Home «Продолжить» opens the dialog hub (hub SPEC 1.12); a task card opens the task screen with autoplay
-const toTask = async (p, task = 'follow') => { await p.click('#go'); await p.waitForSelector('.hub'); await p.click('[data-task="' + task + '"]'); };
+const toTask = async (p, task = 'follow') => { await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.click('[data-task="' + task + '"]'); };
 module.exports = { run, dk, base, SIZES, SCHEMES, toTask };

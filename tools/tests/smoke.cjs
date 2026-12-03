@@ -7,7 +7,7 @@ for(const sc of ['light','dark'])for(const [w,h] of [[393,852],[375,667]]){const
  await p.addInitScript(s=>{if(!localStorage.getItem('ga2_state'))localStorage.setItem('ga2_state',JSON.stringify(s))},st);
  await p.goto('http://localhost:8765/');await p.waitForSelector('#go');
  for(const tab of ['path','cards','stats','home']){await p.click(`.tab[data-tab=${tab}]`);await p.waitForTimeout(350);}
- await p.click('#go');await p.waitForSelector('.hub');await p.click('[data-task=follow]');await p.waitForSelector('#kh .kl');await p.click('#bk');await p.waitForSelector('.hub');await p.click('#bk');await p.waitForSelector('#go');
+ await p.click('.ccard .cv');await p.waitForSelector('.hub');await p.click('[data-task=follow]');await p.waitForSelector('#kh .kl');await p.click('#bk');await p.waitForSelector('.hub');await p.click('#bk');await p.waitForSelector('#go');
  await p.click('.tab[data-tab=cards]');await p.waitForSelector('.fold');await p.click('.fold');await p.waitForSelector('.cseg');await p.click('#rev');await p.waitForSelector('#show');
  ok(T+': all screens render',true);await ctx.close();}
 ok('no page errors',!errs.length);if(errs.length)console.log(errs.join('\n'));await b.close();process.exit(bad?1:0);})();

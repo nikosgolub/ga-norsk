@@ -24,7 +24,7 @@ run('exam', async ({ ok, page }) => {
   for(const [w, h] of SIZES) for(const scheme of SCHEMES){
     const T = scheme + ' ' + w, full = w === 393;
     const [ctx, p] = await page(ST(60), { scheme, w, h, init: FAKE });
-    await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('.hub'); await p.waitForTimeout(300);
+    await p.waitForSelector('#go'); await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.waitForTimeout(300);
     const H = await p.evaluate(() => ({ ex: document.querySelector('.hub-ex').textContent, sec: [...document.querySelectorAll('.hub-sec')].map(x => x.textContent).join('|'),
       tasks: [...document.querySelectorAll('.hb-task')].map(t => t.dataset.task + ':' + (t.querySelector('.hub-pill') ? t.querySelector('.hub-pill').textContent : 'chev') + (t.classList.contains('rec') ? '+rec' : '')).join(' ') }));
     ok(T + ': hub status «Экзамен впереди», sections Занятия | Экзамен | Дополнительно', N(H.ex) === 'Экзамен впереди' && H.sec === 'Занятия|Экзамен|Дополнительно');
@@ -90,7 +90,7 @@ run('exam', async ({ ok, page }) => {
   // partially passed exam reopened from the hub: status «Осталось пересдать 2 реплики», card pill «Дальше», opens the saved result
   const s = ST(30); s.path['01nor'].exam = { passed: false, n: 10, lines: { 0: true, 1: true, 2: true, 4: true, 5: true, 6: true, 8: true, 9: true }, miss: { 3: [1], 7: [1, 2] } };
   const [c2, p2] = await page(s, { init: FAKE });
-  await p2.waitForSelector('#go'); await p2.click('#go'); await p2.waitForSelector('.hub'); await p2.waitForTimeout(200);
+  await p2.waitForSelector('#go'); await p2.click('.ccard .cv'); await p2.waitForSelector('.hub'); await p2.waitForTimeout(200);
   const P = await p2.evaluate(() => ({ ex: document.querySelector('.hub-ex').textContent, pill: document.querySelector('[data-task="exam"] .hub-pill').textContent, hint: document.querySelector('[data-task="exam"] small').textContent }));
   ok('partial: hub «Осталось пересдать 2 реплики», exam pill «Дальше»', N(P.ex) === 'Осталось пересдать 2 реплики' && P.pill === 'Дальше' && N(P.hint) === 'Осталось пересдать 2 реплики');
   await p2.click('[data-task="exam"]'); await p2.waitForSelector('.ex-res');
@@ -100,12 +100,12 @@ run('exam', async ({ ok, page }) => {
   // no time in Говорить yet → the exam card is a plain card, the task after the last used keeps the highlight
   await c2.close();
   const [c3, p3] = await page(ST(0), { init: FAKE });
-  await p3.waitForSelector('#go'); await p3.click('#go'); await p3.waitForSelector('.hub');
+  await p3.waitForSelector('#go'); await p3.click('.ccard .cv'); await p3.waitForSelector('.hub');
   ok('no Говорить time: exam card plain (chevron), «Слушать» recommended after Говорить', await p3.evaluate(() => !!document.querySelector('[data-task="exam"] .hb-chev') && document.querySelector('.hb-task.rec').dataset.task === 'listen'));
   await c3.close();
   for(const scheme of SCHEMES){
     const [c4, p4] = await page(Object.assign(ST(60), { __nowake: true }), { scheme, init: FAKE });
-    await p4.waitForSelector('#go'); await p4.click('#go'); await p4.waitForSelector('.hub'); await p4.click('[data-task="exam"]'); await p4.waitForSelector('.ex #mic'); await p4.waitForTimeout(300);
+    await p4.waitForSelector('#go'); await p4.click('.ccard .cv'); await p4.waitForSelector('.hub'); await p4.click('[data-task="exam"]'); await p4.waitForSelector('.ex #mic'); await p4.waitForTimeout(300);
     ok(scheme + ': no wake lock → second note «Положи телефон рядом…»', /Положи телефон рядом/.test(N(await p4.evaluate(() => (document.querySelector('#wnote') || {}).textContent || ''))));
     if(process.env.SHOT) await p4.screenshot({ path: process.env.SHOT + '/ex-start-nowake-' + scheme + '.png' });
     await p4.evaluate(() => { window.__say = ['Mamma, jeg er våken! Hysj! Vær stille! Mamma sover. Kom, så skal jeg hjelpe deg. Jeg tapper']; });

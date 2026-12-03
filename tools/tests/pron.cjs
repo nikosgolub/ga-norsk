@@ -12,7 +12,7 @@ const fakeMic = st => {
   };
   window.__speak = ms => { window.__tone.gain.value = 0.5; setTimeout(() => { window.__tone.gain.value = 0; }, ms || 1200); };   // the «user» says something for 1.2 s
 };
-const toSpeak = async p => { await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl .kw'); await p.waitForTimeout(400); };
+const toSpeak = async p => { await p.waitForSelector('#go'); await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl .kw'); await p.waitForTimeout(400); };
 run('pron', async ({ ok, page }) => {
   let reply = 'Mamma, jeg er vaken!', delay = 0, n = 0;
   const route = p => p.route(/ga-stt\.nikosgolub\.workers\.dev/, async r => { n++; if(delay) await new Promise(x => setTimeout(x, delay)); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ text: reply, ms: 300 }) }).catch(() => {}); });
