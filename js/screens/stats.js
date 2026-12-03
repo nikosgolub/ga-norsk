@@ -1,13 +1,13 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=d62a7028ef';
-import { state } from '../core/store.js?v=d62a7028ef';
-import { L } from '../core/i18n.js?v=d62a7028ef';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=d62a7028ef';
-import { DIALOGS } from '../data/dialogs.js?v=d62a7028ef';
-import { nbTitle, numTitle } from './path.js?v=d62a7028ef';
-import { rerender } from '../core/router.js?v=d62a7028ef';
-import { enable, disable, setTime, remindAvailable, DEFAULT_T } from '../features/remind.js?v=d62a7028ef';
-import { buzz } from '../core/tg.js?v=d62a7028ef';
+import { register } from '../core/router.js?v=fbe32c0acb';
+import { state } from '../core/store.js?v=fbe32c0acb';
+import { L } from '../core/i18n.js?v=fbe32c0acb';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=fbe32c0acb';
+import { DIALOGS } from '../data/dialogs.js?v=fbe32c0acb';
+import { nbTitle, numTitle } from './path.js?v=fbe32c0acb';
+import { rerender } from '../core/router.js?v=fbe32c0acb';
+import { enable, disable, setTime, remindAvailable, DEFAULT_T } from '../features/remind.js?v=fbe32c0acb';
+import { buzz } from '../core/tg.js?v=fbe32c0acb';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];
@@ -91,7 +91,7 @@ function chart(c){
 const rm = () => state.remind || {};
 const remindHTML = () => !remindAvailable() ? '' :
   '<h2 class="sh2">' + L('Напоминание', 'Reminder') + '</h2>' +
-  '<div class="srow"><span>' + L('Напоминать утром', 'Morning reminder') + '</span><button class="sw" id="rm-sw" role="switch" aria-checked="' + !!rm().on + '" aria-label="' + L('Напоминать утром', 'Morning reminder') + '"><i></i></button></div>' +
+  '<div class="srow"><span>' + L('Напоминать о занятиях', 'Practice reminder') + '</span><button class="sw" id="rm-sw" role="switch" aria-checked="' + !!rm().on + '" aria-label="' + L('Напоминать о занятиях', 'Practice reminder') + '"><i></i></button></div>' +
   (rm().on ? '<div class="srow"><span>' + L('Время', 'Time') + '</span><input class="rm-t" id="rm-t" type="time" value="' + (rm().t || DEFAULT_T) + '" aria-label="' + L('Время напоминания', 'Reminder time') + '"></div>' : '');
 function bindRemind(app){
   const sw = app.querySelector('#rm-sw'); if(!sw) return;

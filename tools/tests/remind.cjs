@@ -17,6 +17,7 @@ run('remind', async ({ ok, page }) => {
     ok('cron: due user gets the message + «Открыть» web_app button; counted / already sent / not due skipped; 403 → removed (' + sent.map(x => x.chat_id) + ')',
       n === 1 && sent.map(x => x.chat_id).join() === '1,4' && /^Доброе утро! Первый час — матрице, соцсети подождут\. Gå!$/.test(sent[0].text) && sent[0].reply_markup.inline_keyboard[0][0].web_app.url === 'https://nikosgolub.github.io/ga-norsk/' && kv.get('r:1').s === '2026-12-03' && !kv.has('r:4'));
   }
+  ok('wording by local time + language: 07:30 morning, 13:00 / 20:00 day text, EN', /^Доброе утро/.test(W.textFor({ m: 390, tz: 60 })) && W.textFor({ m: 720, tz: 60 }) === 'Пора на матрицу — хотя бы 10 минут сегодня. Gå!' && W.textFor({ m: 1140, tz: 60 }) === W.textFor({ m: 720, tz: 60 }) && W.textFor({ m: 660, tz: 60, l: 'en' }) === 'Time for the matrix — even 10 minutes counts today. Gå!' && /^Доброе утро/.test(W.textFor({ m: 1380, tz: 120 })));
   const calls = [];
   let write = true, stateOn = true;
   const init = s => { if(!localStorage.getItem('ga2_state')) localStorage.setItem('ga2_state', JSON.stringify(s)); window.__gaInit = 'query_id=test'; window.__gaWrite = async () => window.__write; window.__write = true; };
@@ -28,7 +29,7 @@ run('remind', async ({ ok, page }) => {
     const [ctx, p] = await page(st(), { w, h, scheme, init }); await route(p); await p.waitForSelector('#go');
     const pop = await p.waitForSelector('.pop-card[data-k=rm]', { timeout: 4000 }).catch(() => null);
     const g = pop && await p.evaluate(() => { const c = document.querySelector('.pop-card[data-k=rm]'), t = s => c.querySelector(s).textContent.replace(/\s/g, ' '), R = c.getBoundingClientRect(); return { h: t('.pop-h'), p: t('.pop-p'), m: t('#pop-main'), l: t('#pop-link'), tv: c.querySelector('#rm-pt').value, fit: R.top >= 0 && R.bottom <= innerHeight }; });
-    ok(T + ': offer after the first counted day (' + JSON.stringify(g) + ')', g && g.h === 'Напоминать утром?' && g.p === 'Первый час после пробуждения — лучший для матрицы.' && g.m === 'Напоминать' && g.tv === '07:30' && g.l === 'Не нужно' && g.fit);
+    ok(T + ': offer after the first counted day (' + JSON.stringify(g) + ')', g && g.h === 'Напоминать о занятиях?' && g.p === 'Первый час после пробуждения — лучший для матрицы.' && g.m === 'Напоминать' && g.tv === '07:30' && g.l === 'Не нужно' && g.fit);
     if(scheme === 'light' && w === 393){
       calls.length = 0; await p.fill('#rm-pt', '06:15'); await p.click('#pop-main'); await p.waitForTimeout(500);
       const r = await saved(p), sub = calls.find(c => c[0] === '/sub');

@@ -1,14 +1,14 @@
 // Мини-плеер на главной и в карточках: звук не гаснет при выходе из диалога.
-import { DIALOGS } from '../data/dialogs.js?v=d62a7028ef';
-import { cover } from '../data/covers.js?v=d62a7028ef';
-import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=d62a7028ef';
-import { go } from '../core/router.js?v=d62a7028ef';
-import { state } from '../core/store.js?v=d62a7028ef';
-import { dayDone, remaining, blockLen } from '../core/blocks.js?v=d62a7028ef';
-import { L } from '../core/i18n.js?v=d62a7028ef';
-import { nbTitle, numTitle } from '../screens/path.js?v=d62a7028ef';
-import { miniRingSVG } from '../core/ring.js?v=d62a7028ef';
-import { icon } from '../core/icons.js?v=d62a7028ef';
+import { DIALOGS } from '../data/dialogs.js?v=fbe32c0acb';
+import { cover } from '../data/covers.js?v=fbe32c0acb';
+import { current, playing, toggle, subscribe, pending } from '../core/player.js?v=fbe32c0acb';
+import { go } from '../core/router.js?v=fbe32c0acb';
+import { state } from '../core/store.js?v=fbe32c0acb';
+import { dayDone, remaining, blockLen } from '../core/blocks.js?v=fbe32c0acb';
+import { L } from '../core/i18n.js?v=fbe32c0acb';
+import { nbTitle, numTitle } from '../screens/path.js?v=fbe32c0acb';
+import { miniRingSVG } from '../core/ring.js?v=fbe32c0acb';
+import { icon } from '../core/icons.js?v=fbe32c0acb';
 
 const RR = 24.25, RC = 2 * Math.PI * RR;   // ring 52, stroke 3.5
 const SCREENS = new Set(['home', 'cards', 'path', 'stats']);

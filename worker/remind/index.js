@@ -6,7 +6,10 @@
 const ORIGINS = ['https://nikosgolub.github.io'];
 const APP_URL = 'https://nikosgolub.github.io/ga-norsk/';
 const INIT_MAX_AGE = 7 * 86400;
-const TEXT = 'Доброе утро! Первый час — матрице, соцсети подождут. Gå!';
+// AD 3.12: the wording follows the chosen local time (before 12:00 = morning) and the app language (md.l)
+const TEXTS = { ru: ['Доброе утро! Первый час — матрице, соцсети подождут. Gå!', 'Пора на матрицу — хотя бы 10 минут сегодня. Gå!'],
+                en: ['Good morning! The first hour goes to the matrix, social media can wait. Gå!', 'Time for the matrix — even 10 minutes counts today. Gå!'] };
+export const textFor = md => { const local = ((md.m + md.tz) % 1440 + 1440) % 1440; return (TEXTS[md.l] || TEXTS.ru)[local < 720 ? 0 : 1]; };
 
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function hmac(key, msg){
@@ -30,9 +33,9 @@ export const utcMinute = (t, tz) => { const [h, m] = String(t).split(':').map(Nu
 // due: the send minute lies in (now-15, now] on the UTC clock (wraps at midnight)
 export const due = (m, nowMin) => ((nowMin - m) % 1440 + 1440) % 1440 < 15;
 
-async function send(env, uid){
+async function send(env, uid, md){
   const r = await fetch('https://api.telegram.org/bot' + env.BOT_TOKEN + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: uid, text: TEXT, reply_markup: { inline_keyboard: [[{ text: 'Открыть', web_app: { url: APP_URL } }]] } }) });
+    body: JSON.stringify({ chat_id: uid, text: textFor(md), reply_markup: { inline_keyboard: [[{ text: md.l === 'en' ? 'Open' : 'Открыть', web_app: { url: APP_URL } }]] } }) });
   return r.status;
 }
 export async function tick(env, now = Date.now()){
@@ -42,7 +45,7 @@ export async function tick(env, now = Date.now()){
     for(const k of page.keys){
       const md = k.metadata; if(!md || !due(md.m, nowMin)) continue;
       const day = localDay(md.tz, now); if(md.s === day || md.d === day) continue;
-      const uid = k.name.slice(2), st = await send(env, uid);
+      const uid = k.name.slice(2), st = await send(env, uid, md);
       if(st === 403 || st === 400) await env.SUBS.delete(k.name);             // blocked the bot / never started it / chat gone
       else if(st === 200){ sent++; await env.SUBS.put(k.name, '1', { metadata: Object.assign({}, md, { s: day }) }); }
     }
@@ -68,7 +71,7 @@ export default {
     if(!okTz(tz)) return json({ error: 'tz' }, 400, cors);
     if(path === '/sub'){
       if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(body.t || '')) return json({ error: 't' }, 400, cors);
-      await env.SUBS.put(key, '1', { metadata: { m: utcMinute(body.t, tz), tz, s: cur && cur.s || '', d: cur && cur.d || '' } });
+      await env.SUBS.put(key, '1', { metadata: { m: utcMinute(body.t, tz), tz, l: body.l === 'en' ? 'en' : 'ru', s: cur && cur.s || '', d: cur && cur.d || '' } });
       return json({ on: true }, 200, cors);
     }
     if(path === '/done'){                                                  // only subscribers are stored; others: nothing to do
