@@ -1,3 +1,4 @@
+import { TG, inTelegram } from '../core/tg.js?v=663ebba108';
 // Microphone capture for the exam: raw PCM through Web Audio (no MediaRecorder: iOS gives mp4/AAC that the
 // recognizer may not decode), stops by itself after ~1.2 s of silence once speech started, returns a 16 kHz mono WAV.
 const TARGET = 16000;
@@ -70,7 +71,8 @@ function toWav(x, rate){
 export const STT_URL = 'https://ga-stt.nikosgolub.workers.dev';
 export async function transcribe(wav){
   const t0 = performance.now();
-  const r = await fetch(STT_URL, { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav });
+  const init = inTelegram ? TG.initData : (window.__gaInit || '');   // the worker checks signed Telegram initData (3.12); __gaInit = test hook
+  const r = await fetch(STT_URL, { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Tg-Init': init }, body: wav });
   const j = await r.json().catch(() => ({}));
   if(!r.ok) throw new Error(j.error || ('http ' + r.status));
   return { text: j.text || '', ms: Math.round(performance.now() - t0) };

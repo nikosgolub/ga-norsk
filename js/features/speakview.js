@@ -1,12 +1,12 @@
 // «Говорить» text (SPEAK-SPEC 1.12, owner: the person speaks ALONE and hears their own voice): the whole dialogue, all lines readable,
 // nothing sounds by itself. A tap on a line plays THAT line once (its words fill as they sound) and stops at its end; tap again = replay,
 // another line = switch. The last played line keeps a quiet «played» mark. Same markup as the karaoke (.kl/.kw), so emoji and styles apply.
-import { decorate } from './emoji.js?v=f477d2dd20';
+import { decorate } from './emoji.js?v=663ebba108';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LEAD = 0.05, TAIL = 0.12;   // start a hair before the first word; let the last word ring out
 
-export function speakView({ audio, host, lines, timing, onPlay }){
+export function speakView({ audio, host, lines, timing, onPlay, onEnd }){   // onEnd(k): the line played to its end (not cut by another tap)
   const spk = {}; lines.forEach(l => { const m = /^([^:]{1,24}):/.exec(l.no); if(m && !(m[1] in spk)) spk[m[1]] = Math.min(Object.keys(spk).length + 1, 3); });
   const span = k => { const w = timing && timing.l[k] && timing.l[k].w; return w && w.length ? [w[0][1], w[w.length - 1][2]] : null; };
   host.innerHTML = lines.map((l, k) => {
@@ -30,7 +30,7 @@ export function speakView({ audio, host, lines, timing, onPlay }){
   function frame(){
     const t = audio.currentTime, el = els[cur];
     if(!el){ raf = 0; return; }
-    if(t >= end || (audio.paused && !starting)){ stop(); return; }   // the line is over (or something else paused the audio)
+    if(t >= end || (audio.paused && !starting)){ const k = cur, full = t >= end; stop(); if(full && onEnd) onEnd(k); return; }   // the line is over (or something else paused the audio)
     const ws = timing.l[cur].w, spans = el.querySelectorAll('.kw');
     for(let j = 0; j < ws.length; j++){
       const s = spans[j]; if(!s) break; const [, a, b] = ws[j];
