@@ -2,27 +2,28 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=165ba0f4ec';
-import { cover } from '../data/covers.js?v=165ba0f4ec';
-import { register, back, go } from '../core/router.js?v=165ba0f4ec';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=165ba0f4ec';
-import { state, update } from '../core/store.js?v=165ba0f4ec';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=165ba0f4ec';
-import * as P from '../core/player.js?v=165ba0f4ec';
-import { endBlock } from '../core/player.js?v=165ba0f4ec';
-import { karaoke } from '../features/karaoke.js?v=165ba0f4ec';
-import { speakView } from '../features/speakview.js?v=165ba0f4ec';
-import { buzz, swipes } from '../core/tg.js?v=165ba0f4ec';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=165ba0f4ec';
-import { toast } from '../features/toast.js?v=165ba0f4ec';
-import { hint, seen, markSeen } from '../features/hints.js?v=165ba0f4ec';
-import { BUILD } from '../core/build.js?v=165ba0f4ec';
-import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=165ba0f4ec';
-import { TASK_LABEL } from './hub.js?v=165ba0f4ec';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=165ba0f4ec';
-import { ringSVG, setRing } from '../core/ring.js?v=165ba0f4ec';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=165ba0f4ec';
-import { icon } from '../core/icons.js?v=165ba0f4ec';
+import { DIALOGS } from '../data/dialogs.js?v=51d58b8d2d';
+import { cover } from '../data/covers.js?v=51d58b8d2d';
+import { register, back, go } from '../core/router.js?v=51d58b8d2d';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=51d58b8d2d';
+import { state, update } from '../core/store.js?v=51d58b8d2d';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=51d58b8d2d';
+import * as P from '../core/player.js?v=51d58b8d2d';
+import { endBlock } from '../core/player.js?v=51d58b8d2d';
+import { karaoke } from '../features/karaoke.js?v=51d58b8d2d';
+import { speakView } from '../features/speakview.js?v=51d58b8d2d';
+import { warmup } from '../features/warmup.js?v=51d58b8d2d';
+import { buzz, swipes } from '../core/tg.js?v=51d58b8d2d';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=51d58b8d2d';
+import { toast } from '../features/toast.js?v=51d58b8d2d';
+import { hint, seen, markSeen } from '../features/hints.js?v=51d58b8d2d';
+import { BUILD } from '../core/build.js?v=51d58b8d2d';
+import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=51d58b8d2d';
+import { TASK_LABEL } from './hub.js?v=51d58b8d2d';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=51d58b8d2d';
+import { ringSVG, setRing } from '../core/ring.js?v=51d58b8d2d';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=51d58b8d2d';
+import { icon } from '../core/icons.js?v=51d58b8d2d';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = icon('play', 28);
@@ -214,6 +215,7 @@ register('dialog', (app, { i, task, autoplay }) => {
   if(speak && !audio.paused) audio.pause();                         // SPEAK-SPEC: silence on open, even if «Слушать» was still playing
 
   draw();
+  if(speak) setTimeout(() => { if(!disposed) warmup(); }, 300);   // EASY-START §3: once a day, before the first spoken line
   if(autoplay && !speak && audio.paused) audio.play().catch(() => {});
   return () => { sessStop(); if(mode === 'follow' && !audio.paused) audio.pause(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
 });

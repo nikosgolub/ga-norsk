@@ -1,24 +1,24 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=165ba0f4ec';
-import { cover } from '../data/covers.js?v=165ba0f4ec';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=165ba0f4ec';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, easyStart, dlgTotal, lastTask, examOf } from '../core/path.js?v=165ba0f4ec';
-import { TASK_LABEL } from './hub.js?v=165ba0f4ec';
-import { ringSVG, setRing } from '../core/ring.js?v=165ba0f4ec';
-import { GA_LOGO } from '../core/logo.js?v=165ba0f4ec';
-import * as P from '../core/player.js?v=165ba0f4ec';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=165ba0f4ec';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=165ba0f4ec';
-import { number, dayDone } from '../core/blocks.js?v=165ba0f4ec';
-import { register, go, rerender } from '../core/router.js?v=165ba0f4ec';
-import { toggleTheme } from '../core/theme.js?v=165ba0f4ec';
-import { state, update } from '../core/store.js?v=165ba0f4ec';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=165ba0f4ec';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=165ba0f4ec';
-import * as cards from '../features/cards.js?v=165ba0f4ec';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=165ba0f4ec';
-import { typo } from '../core/typo.js?v=165ba0f4ec';
-import { icon } from '../core/icons.js?v=165ba0f4ec';
+import { DIALOGS } from '../data/dialogs.js?v=51d58b8d2d';
+import { cover } from '../data/covers.js?v=51d58b8d2d';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=51d58b8d2d';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, easyStart, dlgTotal, lastTask, examOf } from '../core/path.js?v=51d58b8d2d';
+import { TASK_LABEL } from './hub.js?v=51d58b8d2d';
+import { ringSVG, setRing } from '../core/ring.js?v=51d58b8d2d';
+import { GA_LOGO } from '../core/logo.js?v=51d58b8d2d';
+import * as P from '../core/player.js?v=51d58b8d2d';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=51d58b8d2d';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=51d58b8d2d';
+import { number, dayDone } from '../core/blocks.js?v=51d58b8d2d';
+import { register, go, rerender } from '../core/router.js?v=51d58b8d2d';
+import { toggleTheme } from '../core/theme.js?v=51d58b8d2d';
+import { state, update } from '../core/store.js?v=51d58b8d2d';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=51d58b8d2d';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=51d58b8d2d';
+import * as cards from '../features/cards.js?v=51d58b8d2d';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=51d58b8d2d';
+import { typo } from '../core/typo.js?v=51d58b8d2d';
+import { icon } from '../core/icons.js?v=51d58b8d2d';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');

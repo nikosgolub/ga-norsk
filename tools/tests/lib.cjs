@@ -4,7 +4,7 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const { chromium } = require(PW);
 const URL = process.env.APP_URL || 'http://localhost:8765/';
 const dk = (o = 0) => { const d = new Date(); d.setDate(d.getDate() + o); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const base = () => ({ v: 1, imported: true, onboarded: true, knownWords: [], cards: { list: [], sets: [] }, days: {}, path: {}, hours: {}, months: {}, hints: { 'follow-word': true, 'follow-tr': true, 'speak-line': true, 'word-emoji': true, brk: true }, news: { w1: true }, startedAt: '2026-01-01' });   // startedAt: past the 14 easy-start days (only easystart.cjs tests them)   // hints / «Что нового» seen: only hints.cjs tests them
+const base = () => ({ v: 1, imported: true, onboarded: true, knownWords: [], cards: { list: [], sets: [] }, days: {}, path: {}, hours: {}, months: {}, hints: { 'follow-word': true, 'follow-tr': true, 'speak-line': true, 'word-emoji': true, brk: true }, news: { w1: true }, startedAt: '2026-01-01', warmup: { off: true } });   // startedAt: past the 14 easy-start days (only easystart.cjs tests them); warm-up off: only warmup.cjs tests it   // hints / «Что нового» seen: only hints.cjs tests them
 const SIZES = [[393, 852], [375, 667]], SCHEMES = ['light', 'dark'];
 async function run(name, fn){
   const b = await chromium.launch({ executablePath: CHROME, args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-features=HardwareMediaKeyHandling,MediaSessionService'] });
