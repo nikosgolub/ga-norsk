@@ -51,15 +51,24 @@ run('remind', async ({ ok, page }) => {
   for(const scheme of SCHEMES) for(const [w, h] of SIZES){
     const [ctx, p] = await page(st({ remind: { asked: true } }), { w, h, scheme, init }); await route(p); await p.waitForSelector('#go');
     await p.click('.tab[data-tab=stats]'); await p.waitForSelector('#rm-sw');
-    const off = await p.evaluate(() => [document.querySelector('#rm-sw').getAttribute('aria-checked'), !!document.querySelector('#rm-t'), (() => { const r = document.querySelector('#rm-sw').getBoundingClientRect(); return r.width + 'x' + r.height; })()]);
-    calls.length = 0; await p.click('#rm-sw'); await p.waitForSelector('#rm-t');
+    const off = await p.evaluate(() => [document.querySelector('#rm-sw').getAttribute('aria-checked'), !!document.querySelector('.rm-tr.off #rm-t'), (() => { const r = document.querySelector('#rm-sw').getBoundingClientRect(); return r.width + 'x' + r.height; })()]);
+    await p.waitForTimeout(600);   // the screen's staggered rise animates opacity
+    const row = await p.evaluate(() => { document.querySelector('.rm-tr').scrollIntoView({ block: 'center' }); const r = document.querySelector('.rm-tr').getBoundingClientRect(), i = document.querySelector('#rm-t').getBoundingClientRect(), v = document.querySelector('.rm-v').textContent;
+      return { hit: document.elementFromPoint(r.left + 10, r.top + r.height / 2) === document.querySelector('#rm-t'), h: r.height, cover: Math.abs(i.width - r.width) < 1 && Math.abs(i.height - r.height) <= 1, op: getComputedStyle(document.querySelector('.rm-v')).opacity, v }; });
+    ok(scheme + ' ' + w + ': switch off → time row still visible, 50%, ≥44 tall, the input covers the whole row (' + JSON.stringify(row) + ')', row.hit && row.h >= 44 && row.cover && row.op === '0.5' && row.v === '07:30');
+    if(scheme === 'light' && w === 393){
+      calls.length = 0; await p.fill('#rm-t', '08:10'); await p.dispatchEvent('#rm-t', 'change'); await p.waitForTimeout(400);
+      ok('off: picking a time saves it, shows it, does not turn the reminder on or call the worker', (await saved(p)).t === '08:10' && !(await saved(p)).on && !calls.length && (await p.textContent('.rm-v')) === '08:10');
+      await p.fill('#rm-t', '07:30'); await p.dispatchEvent('#rm-t', 'change');
+    }
+    calls.length = 0; await p.click('#rm-sw'); await p.waitForSelector('.rm-tr:not(.off) #rm-t');
     const on = await p.evaluate(() => [document.querySelector('#rm-sw').getAttribute('aria-checked'), document.querySelector('#rm-t').value, document.documentElement.scrollWidth <= innerWidth]);
-    ok(scheme + ' ' + w + ': Stats switch 52×32 off, no time row → on: /sub, time row 07:30 (' + off + ' | ' + on + ')', off.join() === 'false,false,52x32' && on[0] === 'true' && on[1] === '07:30' && on[2] && calls.some(c => c[0] === '/sub'));
+    ok(scheme + ' ' + w + ': Stats switch 52×32 off, dimmed time row → on: /sub, time row 07:30 (' + off + ' | ' + on + ')', off.join() === 'false,true,52x32' && on[0] === 'true' && on[1] === '07:30' && on[2] && calls.some(c => c[0] === '/sub'));
     if(scheme === 'light' && w === 393){
       calls.length = 0; await p.fill('#rm-t', '06:45'); await p.dispatchEvent('#rm-t', 'change'); await p.waitForTimeout(400);
       ok('time change → /sub 06:45 (' + JSON.stringify(calls) + ')', calls.some(c => c[0] === '/sub' && c[1].t === '06:45') && (await saved(p)).t === '06:45');
       calls.length = 0; await p.click('#rm-sw'); await p.waitForTimeout(400);
-      ok('switch off → /unsub, time row gone', calls.some(c => c[0] === '/unsub') && !(await p.$('#rm-t')) && (await saved(p)).on === false);
+      ok('switch off → /unsub, time row stays (dimmed)', calls.some(c => c[0] === '/unsub') && !!(await p.$('.rm-tr.off #rm-t')) && (await saved(p)).on === false);
     }
     await ctx.close();
   }

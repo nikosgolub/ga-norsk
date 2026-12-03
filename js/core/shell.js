@@ -1,14 +1,14 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=59c2bfbded';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=59c2bfbded';
-import { GA_LOGO } from './logo.js?v=59c2bfbded';
-import { toggleTheme } from './theme.js?v=59c2bfbded';
-import { goRoot, rerender } from './router.js?v=59c2bfbded';
-import { buzz } from './tg.js?v=59c2bfbded';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=59c2bfbded';
-import * as cards from '../features/cards.js?v=59c2bfbded';
-import { icon } from './icons.js?v=59c2bfbded';
+import { L, wordsN } from './i18n.js?v=e57aedc624';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=e57aedc624';
+import { GA_LOGO } from './logo.js?v=e57aedc624';
+import { toggleTheme } from './theme.js?v=e57aedc624';
+import { goRoot, rerender } from './router.js?v=e57aedc624';
+import { buzz } from './tg.js?v=e57aedc624';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=e57aedc624';
+import * as cards from '../features/cards.js?v=e57aedc624';
+import { icon } from './icons.js?v=e57aedc624';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);

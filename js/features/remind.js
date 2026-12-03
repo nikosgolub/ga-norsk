@@ -1,11 +1,11 @@
 // Morning reminder (EASY-START §3, AD 3.12): the bot @ganorsk_app writes once a morning «Доброе утро! …» (worker/remind).
 // state.remind = { on, t: 'HH:MM', tz, asked, done: local day reported as counted }. Off by default; offered once after the first counted day.
 // Enabling asks Telegram for write access (requestWriteAccess) inside the tap; declined → stays off, no message. Test hooks: __gaInit, __gaWrite.
-import { L } from '../core/i18n.js?v=59c2bfbded';
-import { state, update, subscribe } from '../core/store.js?v=59c2bfbded';
-import { TG, inTelegram } from '../core/tg.js?v=59c2bfbded';
-import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=59c2bfbded';
-import { popup, popupOpen, closePopup } from './popup.js?v=59c2bfbded';
+import { L } from '../core/i18n.js?v=e57aedc624';
+import { state, update, subscribe } from '../core/store.js?v=e57aedc624';
+import { TG, inTelegram } from '../core/tg.js?v=e57aedc624';
+import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=e57aedc624';
+import { popup, popupOpen, closePopup } from './popup.js?v=e57aedc624';
 
 export const REMIND_URL = 'https://ga-remind.nikosgolub.workers.dev';
 export const DEFAULT_T = '07:30';
@@ -24,6 +24,16 @@ function writeAccess(){
   return new Promise(res => { try{ if(TG && TG.requestWriteAccess && TG.isVersionAtLeast && TG.isVersionAtLeast('6.9')) TG.requestWriteAccess(ok => res(!!ok)); else res(inTelegram); }catch(e){ res(false); } });
 }
 export const remindAvailable = () => !!init();
+// AD 3.12 (owner: «не вижу, где выбрать время»): one time row for Stats and the offer popup — always visible, the WHOLE row (≥48) is the
+// picker: a transparent <input type=time> stretched over it (iOS opens the wheel on a direct tap); showPicker() where supported as a fallback.
+export const timeRowHTML = (id, t, off, cls) => '<label class="srow rm-tr' + (off ? ' off' : '') + (cls ? ' ' + cls : '') + '"><span>' + L('Время', 'Time') + '</span><b class="rm-v">' + t + '</b>' +
+  '<input class="rm-t" id="' + id + '" type="time" value="' + t + '" aria-label="' + L('Время напоминания', 'Reminder time') + '"></label>';
+export function bindTimeRow(root, id, onPick){
+  const t = root.querySelector('#' + id); if(!t) return;
+  const v = t.parentNode.querySelector('.rm-v');
+  t.onclick = () => { try{ if(t.showPicker) t.showPicker(); }catch(e){} };
+  t.oninput = t.onchange = () => { if(!/^\d\d:\d\d$/.test(t.value)) return; v.textContent = t.value; if(onPick) onPick(t.value); };
+}
 // → true when the reminder is on afterwards
 export async function enable(t){
   const time = t || R().t || DEFAULT_T;
@@ -60,8 +70,9 @@ export function offerRemind(){
   set({ asked: true });                                                   // once, whatever the answer
   const p = popup({ k: 'rm', title: L('Напоминать о занятиях?', 'Remind you to practise?'),
     text: L('Первый час после пробуждения — лучший для матрицы.', 'The first hour after waking up is the best one for the matrix.'),
-    extra: '<div class="srow rm-row"><span>' + L('Время', 'Time') + '</span><input class="rm-t" id="rm-pt" type="time" value="' + t0 + '" aria-label="' + L('Время напоминания', 'Reminder time') + '"></div>',   // owner 3.12: the user picks the time (same row as Stats)
+    extra: timeRowHTML('rm-pt', t0, false, 'rm-row'),   // owner 3.12: the user picks the time (same row as Stats)
     primary: { label: L('Напоминать', 'Remind me'), on: () => { const v = p.el.querySelector('#rm-pt').value; closePopup(); enable(/^\d\d:\d\d$/.test(v) ? v : t0); } },
     link: { label: L('Не нужно', 'No, thanks'), on: closePopup }, onClose: closePopup });
+  bindTimeRow(p.el, 'rm-pt');
   return true;
 }

@@ -1,13 +1,13 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=59c2bfbded';
-import { state } from '../core/store.js?v=59c2bfbded';
-import { L } from '../core/i18n.js?v=59c2bfbded';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=59c2bfbded';
-import { DIALOGS } from '../data/dialogs.js?v=59c2bfbded';
-import { nbTitle, numTitle } from './path.js?v=59c2bfbded';
-import { rerender } from '../core/router.js?v=59c2bfbded';
-import { enable, disable, setTime, remindAvailable, DEFAULT_T } from '../features/remind.js?v=59c2bfbded';
-import { buzz } from '../core/tg.js?v=59c2bfbded';
+import { register } from '../core/router.js?v=e57aedc624';
+import { state } from '../core/store.js?v=e57aedc624';
+import { L } from '../core/i18n.js?v=e57aedc624';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=e57aedc624';
+import { DIALOGS } from '../data/dialogs.js?v=e57aedc624';
+import { nbTitle, numTitle } from './path.js?v=e57aedc624';
+import { rerender } from '../core/router.js?v=e57aedc624';
+import { enable, disable, setTime, remindAvailable, DEFAULT_T, timeRowHTML, bindTimeRow } from '../features/remind.js?v=e57aedc624';
+import { buzz } from '../core/tg.js?v=e57aedc624';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];
@@ -92,12 +92,12 @@ const rm = () => state.remind || {};
 const remindHTML = () => !remindAvailable() ? '' :
   '<h2 class="sh2">' + L('Напоминание', 'Reminder') + '</h2>' +
   '<div class="srow"><span>' + L('Напоминать о занятиях', 'Practice reminder') + '</span><button class="sw" id="rm-sw" role="switch" aria-checked="' + !!rm().on + '" aria-label="' + L('Напоминать о занятиях', 'Practice reminder') + '"><i></i></button></div>' +
-  (rm().on ? '<div class="srow"><span>' + L('Время', 'Time') + '</span><input class="rm-t" id="rm-t" type="time" value="' + (rm().t || DEFAULT_T) + '" aria-label="' + L('Время напоминания', 'Reminder time') + '"></div>' : '');
+  timeRowHTML('rm-t', rm().t || DEFAULT_T, !rm().on);   // AD 3.12: always visible; off → 50%, still editable (picking does not turn it on)
 function bindRemind(app){
   const sw = app.querySelector('#rm-sw'); if(!sw) return;
   sw.onclick = async () => { buzz('select'); const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', on); sw.disabled = true;
     if(on) await enable(); else await disable(); sw.disabled = false; rerender(); };   // declined write access → enable() leaves it off, the switch flips back
-  const t = app.querySelector('#rm-t'); if(t) t.onchange = () => { if(/^\d\d:\d\d$/.test(t.value)) setTime(t.value); };
+  bindTimeRow(app, 'rm-t', setTime);
 }
 register('stats', app => {
   const c = build(per);

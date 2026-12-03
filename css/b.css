@@ -888,6 +888,10 @@ button.ab-v:active{opacity:.55}
 .sw[aria-checked=true] i{transform:translateX(20px)}
 .sw:disabled{opacity:.6}
 :root:not(.theme-light) .sw:not([aria-checked=true]){background:#4A4A5A}
-.rm-t{border:0;background:none;padding:0;font-family:inherit;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;color-scheme:light dark}
+.rm-tr{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rm-tr .rm-v{color:var(--ink);font-variant-numeric:tabular-nums}
+.rm-tr.off > span,.rm-tr.off > b{opacity:.5}   /* dim the content, not the row: the row itself runs the screen rise animation */
+.rm-t{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;-webkit-appearance:none;appearance:none;cursor:pointer;font-size:16px;color-scheme:light dark}   /* the whole row is the time input (AD 3.12) */
 @media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
 .pop-card[data-k=rm] .rm-row{margin:16px 8px 0;border-top:1px solid var(--line)}   /* reminder offer: the Stats time row inside the popup (owner 3.12) */
+.pop-card[data-k=rm] .pop-h{margin-right:48px}   /* no image: the title sits beside ✕ (3.12: «занятиях?» ran under it at 375) */
