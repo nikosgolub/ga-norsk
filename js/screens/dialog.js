@@ -2,30 +2,30 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=4f15a8ea5c';
-import { cover } from '../data/covers.js?v=4f15a8ea5c';
-import { register, back, go } from '../core/router.js?v=4f15a8ea5c';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=4f15a8ea5c';
-import { state, update } from '../core/store.js?v=4f15a8ea5c';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=4f15a8ea5c';
-import * as P from '../core/player.js?v=4f15a8ea5c';
-import { endBlock } from '../core/player.js?v=4f15a8ea5c';
-import { karaoke } from '../features/karaoke.js?v=4f15a8ea5c';
-import { speakView } from '../features/speakview.js?v=4f15a8ea5c';
-import { warmup } from '../features/warmup.js?v=4f15a8ea5c';
-import { pronCheck } from '../features/pron.js?v=4f15a8ea5c';
-import { openMic, closeMic } from '../exam/rec.js?v=4f15a8ea5c';
-import { buzz, swipes } from '../core/tg.js?v=4f15a8ea5c';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=4f15a8ea5c';
-import { toast } from '../features/toast.js?v=4f15a8ea5c';
-import { hint, seen, markSeen } from '../features/hints.js?v=4f15a8ea5c';
-import { BUILD } from '../core/build.js?v=4f15a8ea5c';
-import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=4f15a8ea5c';
-import { TASK_LABEL } from './hub.js?v=4f15a8ea5c';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=4f15a8ea5c';
-import { ringSVG, setRing } from '../core/ring.js?v=4f15a8ea5c';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=4f15a8ea5c';
-import { icon } from '../core/icons.js?v=4f15a8ea5c';
+import { DIALOGS } from '../data/dialogs.js?v=10c9e544c0';
+import { cover } from '../data/covers.js?v=10c9e544c0';
+import { register, back, go } from '../core/router.js?v=10c9e544c0';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=10c9e544c0';
+import { state, update } from '../core/store.js?v=10c9e544c0';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=10c9e544c0';
+import * as P from '../core/player.js?v=10c9e544c0';
+import { endBlock } from '../core/player.js?v=10c9e544c0';
+import { karaoke } from '../features/karaoke.js?v=10c9e544c0';
+import { speakView } from '../features/speakview.js?v=10c9e544c0';
+import { warmup } from '../features/warmup.js?v=10c9e544c0';
+import { pronCheck } from '../features/pron.js?v=10c9e544c0';
+import { openMic, closeMic } from '../exam/rec.js?v=10c9e544c0';
+import { buzz, swipes } from '../core/tg.js?v=10c9e544c0';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=10c9e544c0';
+import { toast } from '../features/toast.js?v=10c9e544c0';
+import { hint, seen, markSeen } from '../features/hints.js?v=10c9e544c0';
+import { BUILD } from '../core/build.js?v=10c9e544c0';
+import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=10c9e544c0';
+import { TASK_LABEL } from './hub.js?v=10c9e544c0';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=10c9e544c0';
+import { ringSVG, setRing } from '../core/ring.js?v=10c9e544c0';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=10c9e544c0';
+import { icon } from '../core/icons.js?v=10c9e544c0';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = icon('play', 28);
@@ -115,7 +115,7 @@ register('dialog', (app, { i, task, autoplay }) => {
   function followBody(){
     const st = dlgState(d.id);
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
-    const hint = speak && (st.sec.s || 0) < 600 ? '<p class="hint1 sp-hint">' + L('Говори вслух. Диктор — только по нажатию на строку.', 'Speak on your own, aloud. The speaker plays only when you tap a line.') + '</p>' : '';   // SPEAK-SPEC §6: first ~10 min
+    const hint = speak && (st.sec.s || 0) < 600 ? '<p class="hint1 sp-hint">' + L('Говори сам, вслух. Диктор — только по нажатию на строку.', 'Speak yourself, aloud. The speaker plays only when you tap a line.') + '</p>' : '';   // SPEAK-SPEC §6: first ~10 min
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
       hint + (speak ? '<div class="pr-row"><span id="pr-l">' + L('Проверять произношение', 'Check pronunciation') + '</span><button class="sw" id="pr" role="switch" aria-checked="' + !!state.pron + '" aria-labelledby="pr-l"><i></i></button></div>' : '') +   // AD 3.12 (owner: two mic buttons in the dock): a labelled switch under the instruction, not a dock toggle
       (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') +
@@ -155,11 +155,22 @@ register('dialog', (app, { i, task, autoplay }) => {
     if(dayDone()){ el.hidden = true; return; }                  // no block countdown after the day goal
     const left = Math.max(0, Math.ceil(remaining(P.pending() + sessPending()))), fr = left / blockLen();
     const t = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-    if(!el.firstChild) el.innerHTML = ringSVG(24, 4, fr) + '<b></b>';   // E8: a visible «до перерыва» caption truncated even one-line titles at 393 → aria-label only (below)
+    if(!el.firstChild){ el.innerHTML = ringSVG(24, 4, fr) + '<b></b>'; el.onclick = () => trTip(); }   // E8: a visible «до перерыва» caption truncated even one-line titles at 393 → aria-label only (below)
     setRing(el.firstChild, fr);
-    if(el.lastChild.textContent !== t) el.lastChild.textContent = t;
+    const tb = el.querySelector('b'); if(tb.textContent !== t) tb.textContent = t;   // not lastChild: the E8 tip sits after it
     el.setAttribute('role', 'timer'); el.setAttribute('aria-label', L('До перерыва: ', 'Until the break: ') + t);
   }
+  // E8 (AD): tapping the countdown names it — «До перерыва: 24 мин», gone after ~2 s; shown once by itself on the first dialog open
+  let tipT = 0, tipEl = null;
+  function trTip(){
+    const el = app.querySelector('#tring'); if(!el || el.hidden || dayDone()) return;
+    const m = Math.max(1, Math.ceil(remaining(P.pending() + sessPending()) / 60));
+    if(!tipEl){ tipEl = document.createElement('span'); tipEl.className = 'tr-tip'; tipEl.setAttribute('role', 'status'); el.append(tipEl); }
+    tipEl.textContent = L('До перерыва: ', 'Until the break: ') + m + L('\u00a0мин', '\u00a0min');
+    requestAnimationFrame(() => tipEl && tipEl.classList.add('on'));
+    clearTimeout(tipT); tipT = setTimeout(() => tipEl && tipEl.classList.remove('on'), 2000);
+  }
+  const tipFirst = seen('trtip') ? 0 : setTimeout(() => { if(disposed) return; markSeen('trtip'); trTip(); }, 900);
   // live counters (the info row names the task: AD hub step 1, edit 2): day total, «on this dialogue», position — every second and on player events
   function tick(){
     const c = app.querySelector('#cur'), rem = app.querySelector('#rem');
@@ -239,5 +250,5 @@ register('dialog', (app, { i, task, autoplay }) => {
   if(speak && !document.hidden) sessStart();                       // E3: the open Speak screen counts from the start
   if(speak) setTimeout(() => { if(!disposed) warmup(); }, 300);   // EASY-START §3: once a day, before the first spoken line
   if(autoplay && !speak && audio.paused) audio.play().catch(() => {});
-  return () => { sessStop(); if(speak) ACT.forEach(e => document.removeEventListener(e, act, { capture: true })); if(mode === 'follow' && !audio.paused) audio.pause(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } if(pc){ pc.dispose(); pc = null; } if(speak) closeMic(); disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
+  return () => { clearTimeout(tipT); clearTimeout(tipFirst); sessStop(); if(speak) ACT.forEach(e => document.removeEventListener(e, act, { capture: true })); if(mode === 'follow' && !audio.paused) audio.pause(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } if(pc){ pc.dispose(); pc = null; } if(speak) closeMic(); disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
 });

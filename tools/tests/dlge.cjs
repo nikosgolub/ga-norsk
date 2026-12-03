@@ -9,7 +9,7 @@ run('dlge', async ({ ok, page }) => {
     const [ctx, p] = await page(st, { w: 375, h: 667, scheme }); await p.waitForSelector('#go');
     await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.waitForTimeout(400);
     const hint = await p.evaluate(() => (document.querySelector('[data-task="speak"]') || {}).textContent || '');
-    ok(scheme + ': hub Speak hint «Говори сам, вслух. Диктор — по нажатию на строку.» (' + hint.replace(/\s/g, ' ') + ')', hint.replace(/\s/g, ' ').includes('Говори сам, вслух. Диктор — по нажатию на строку.'));
+    ok(scheme + ': hub Speak hint «Говори сам, вслух.» only (' + hint.replace(/\s/g, ' ') + ')', hint.replace(/\s/g, ' ').includes('Говори сам, вслух.') && !/Диктор/.test(hint));
     await p.click('[data-task="follow"]'); await p.waitForSelector('#play'); await p.waitForTimeout(600);
     const fol = await p.evaluate(() => { const a = window.__gaAudio(); if(a && !a.paused) a.pause(); return new Promise(r => setTimeout(() => r({ play: document.querySelector('#play').innerHTML }), 300)); });
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(900);

@@ -444,8 +444,8 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .seg-s button[aria-checked=true]{background:#fff;color:#141414;box-shadow:0 1px 3px rgba(20,20,40,.15)}
 :root:not(.theme-light) .seg-s button[aria-checked=true]{background:#4A4A5A;color:#F4F2EE;box-shadow:none}
 /* Слушать: square cover r32, title 28/32, translation 16, first-visit one-liner */
-.m-listen .listen .art{aspect-ratio:1/1;border-radius:32px;max-height:none;height:auto;width:min(100%,calc(100dvh - 505px));min-width:160px;flex:none}
-.tg-native .m-listen .listen .art{width:min(100%,calc(100dvh - 450px))}   /* no own Back row in Telegram */   /* AD edit 6: title + hint stay above the player on short screens */
+.m-listen .listen .art{aspect-ratio:auto;border-radius:32px;max-height:none;width:100%;height:max(160px,min(calc(100vw - 2 * var(--m)),calc(100dvh - 505px)));object-fit:cover;object-position:50% 35%;flex:none}   /* AD 3.12: always full width; a short screen crops the square to landscape instead of shrinking it */
+.tg-native .m-listen .listen .art{height:max(160px,min(calc(100vw - 2 * var(--m)),calc(100dvh - 450px)))}   /* no own Back row in Telegram */   /* AD edit 6: title + hint stay above the player on short screens */
 .m-listen .listen .lt{font-size:var(--t-h2);line-height:var(--t-h2-lh);letter-spacing:-.03em;margin-top:20px;text-wrap:balance}
 .m-listen .listen .sub{font-size:var(--t-ui);line-height:var(--t-ui-lh);margin-top:4px}
 .hint1{margin-top:20px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2)}   /* AD edit 7 */
@@ -908,3 +908,9 @@ button.ab-v:active{opacity:.55}
 /* Stage D (font SPEC, owner 3.12): translations in Wix Madefor Text italic 500 — line translations (Follow/Speak) and the word card. Nothing else. */
 /* AD 3.12 rule: Russian translation italic 500, Norwegian upright — also the review answer and the Russian line of Cards word rows (lesson rows stay upright) */
 .kl-tr,#kh .kl-tr,#kh.spv.tr-on .kl-tr,.wcard-tr,.rcard .rr,.clist .crow:not(.fold) .ctx-b > span{font-style:italic;font-weight:500}
+/* E8 (AD 2026-12-03): tap the header countdown → a small «До перерыва: N мин» bubble under it, ~2 s; same dark bubble as first-meet hints */
+#tring{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tr-tip{position:absolute;top:calc(100% + 6px);right:0;z-index:30;background:#141414;color:#F4F2EE;border-radius:12px;padding:6px 10px;font-size:var(--t-cap);line-height:var(--t-cap-lh);font-weight:600;white-space:nowrap;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);opacity:0;transform:translateY(-2px);transition:opacity .2s,transform .2s;pointer-events:none}
+.tr-tip.on{opacity:1;transform:none}
+:root:not(.theme-light) .tr-tip{box-shadow:0 0 0 1px rgba(255,255,255,.10),0 10px 24px -10px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){.tr-tip{transition:none;transform:none}}

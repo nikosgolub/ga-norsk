@@ -11,7 +11,7 @@ run('hub', async ({ ok, page }) => {
     const [ctx, p] = await page(Object.assign(base(), { path: { '01nor': pth } }), { w, h });
     await p.waitForSelector('#go'); await p.click('.ccard .cv'); await p.waitForSelector('.hub'); await p.waitForTimeout(400);
     const E = await p.evaluate(() => { const ts = [...document.querySelectorAll('.hb-task')].slice(0, 3); return { pill: ts.map(t => !!t.querySelector('.hub-pill')).indexOf(true), hs: ts.map(t => Math.round(t.getBoundingClientRect().height)) }; });
-    ok(w + ' last=' + last + ': pill on row ' + E.pill + ', Listen + Follow rows equal, Speak ≤ 1 line taller (E1 longer hint) (' + E.hs.join('/') + ')', E.pill >= 0 && Math.abs(E.hs[0] - E.hs[1]) < 1 && E.hs[2] >= E.hs[0] && E.hs[2] - E.hs[0] <= 41);
+    ok(w + ' last=' + last + ': pill on row ' + E.pill + ', rows equal height (' + E.hs.join('/') + ')', E.pill >= 0 && E.hs.every(x => Math.abs(x - E.hs[0]) < 1));
     await ctx.close();
   }
   for(const [w, h] of SIZES) for(const scheme of SCHEMES){
