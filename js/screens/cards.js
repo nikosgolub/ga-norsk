@@ -1,18 +1,18 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=12f4fff464';
-import { L, wordsN } from '../core/i18n.js?v=12f4fff464';
-import * as cards from '../features/cards.js?v=12f4fff464';
-import { buzz } from '../core/tg.js?v=12f4fff464';
-import { toast } from '../features/toast.js?v=12f4fff464';
-import { update } from '../core/store.js?v=12f4fff464';
-import { DIALOGS } from '../data/dialogs.js?v=12f4fff464';
-import { cover } from '../data/covers.js?v=12f4fff464';
-import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=12f4fff464';
-import { playWord, stopWord } from '../features/wordaudio.js?v=12f4fff464';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=12f4fff464';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=12f4fff464';
-import { emKey, emojiOf } from '../features/emoji.js?v=12f4fff464';
-import { icon } from '../core/icons.js?v=12f4fff464';
+import { register, go, back, rerender } from '../core/router.js?v=a6576d3fd4';
+import { L, wordsN } from '../core/i18n.js?v=a6576d3fd4';
+import * as cards from '../features/cards.js?v=a6576d3fd4';
+import { buzz } from '../core/tg.js?v=a6576d3fd4';
+import { toast } from '../features/toast.js?v=a6576d3fd4';
+import { update } from '../core/store.js?v=a6576d3fd4';
+import { DIALOGS } from '../data/dialogs.js?v=a6576d3fd4';
+import { cover } from '../data/covers.js?v=a6576d3fd4';
+import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=a6576d3fd4';
+import { playWord, stopWord } from '../features/wordaudio.js?v=a6576d3fd4';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=a6576d3fd4';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=a6576d3fd4';
+import { emKey, emojiOf } from '../features/emoji.js?v=a6576d3fd4';
+import { icon } from '../core/icons.js?v=a6576d3fd4';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts
@@ -33,7 +33,7 @@ const bindSpk = app => {
 
 const CHEV = icon('chevron-right', 20);
 const wN = n => { const k = n % 10, h = n % 100; return n + L(h >= 11 && h <= 14 ? ' слов' : k === 1 ? ' слово' : k >= 2 && k <= 4 ? ' слова' : ' слов', n === 1 ? ' word' : ' words'); };
-const meta = st => wN(st.total) + (st.due ? ' · ' + L(st.due + ' к повтору', st.due + ' due') : '') + (st.known ? ' · ' + L(st.known + ' знаю', st.known + ' known') : '');
+const meta = st => wN(st.total) + (st.due ? ' · ' + L(st.due + '\u00a0на\u00a0повтор', st.due + ' due') : '') + (st.known ? ' · ' + L(st.known + ' знаю', st.known + ' known') : '');
 
 // Root: folders per dialog — «Изучаю» (started) and «Впереди» (not started)
 register('cards', app => {
@@ -44,7 +44,7 @@ register('cards', app => {
     : '<div class="crow fold soon" aria-disabled="true"><img src="' + cover(f.d.id) + '" alt="" width="56" height="56"><span class="ctx-b"><b lang="nb">' + dnSpan(f.i) + nbTitle(f.d) + '</b><span>' + wN(f.st.total) + ' · ' + L('откроется позже', 'opens later') + '</span></span></div>';
   const on = folders.filter(f => f.on), soon = folders.filter(f => !f.on);
   app.innerHTML =
-    '<h1 class="h1 pg-t">' + L('Мои карточки', 'My Cards') + '</h1><p class="mut pg-s">' + wN(all.length) + L(' доступно', ' available') + (dueN ? ' · ' + L(dueN + ' к повтору', dueN + ' due') : '') + '</p>' +
+    '<h1 class="h1 pg-t">' + L('Мои карточки', 'My Cards') + '</h1><p class="mut pg-s">' + wN(all.length) + L(' доступно', ' available') + (dueN ? ' · ' + L(dueN + '\u00a0на\u00a0повтор', dueN + ' due') : '') + '</p>' +
     (dueN ? '<button class="btn" id="rev" style="margin-top:var(--sp-5)">' + L('Повторить · ', 'Review · ') + dueN + '</button>' : '') +
     (on.length ? '<h2 class="sh2">' + L('Изучаю', 'Learning') + '</h2><div class="clist">' + on.map(row).join('') + '</div>'
       : '<div class="empty"><img src="img/s/S-empty-words.webp" alt="" width="240" height="180"><p class="empty-t">' + L('Начни первый диалог — его слова появятся здесь сами', 'Start the first dialogue — its words will appear here') + '</p></div>') +

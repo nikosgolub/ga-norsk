@@ -1,10 +1,10 @@
 // «Как пользоваться» guide (HOW-TO SPEC §3, AD 2.12): a list of cards, one per screen. v1 = list only, no detail screens.
 // Each card leads with a 40 circle + 20 glyph, the «Что нового» icon language (AD 2.12: screen-crop thumbs didn't read at 64×76).
-import { register, back } from '../core/router.js?v=12f4fff464';
-import { L } from '../core/i18n.js?v=12f4fff464';
-import { icon } from '../core/icons.js?v=12f4fff464';
-import { ringSVG } from '../core/ring.js?v=12f4fff464';
-import { typo } from '../core/typo.js?v=12f4fff464';
+import { register, back } from '../core/router.js?v=a6576d3fd4';
+import { L } from '../core/i18n.js?v=a6576d3fd4';
+import { icon } from '../core/icons.js?v=a6576d3fd4';
+import { ringSVG } from '../core/ring.js?v=a6576d3fd4';
+import { typo } from '../core/typo.js?v=a6576d3fd4';
 
 const CARDS = [
   ['listen', 'headphones', 'Слушать', 'Listen', 'Диалог по кругу, без текста. Экран можно заблокировать — звук не прервётся.', 'The dialogue on repeat, no text. You can lock the screen — sound keeps playing.'],

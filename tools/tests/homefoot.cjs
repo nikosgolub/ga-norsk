@@ -11,9 +11,9 @@ run('homefoot', async ({ ok, page }) => {
     const [ctx, p] = await page(st(), { w, h, scheme });
     await p.waitForSelector('#go');
     const F = await p.evaluate(() => { const a = document.querySelector('.about'), k = [...a.children];
-      return { ids: k.map(e => e.id), noRow: !document.querySelector('.link-row'), h: k.slice(0, 3).map(e => e.getBoundingClientRect().height), chev: k.some(e => /›/.test(e.textContent)),
+      return { ids: k.map(e => e.id), noRow: !document.querySelector('.link-row'), h: k.slice(0, 3).map(e => e.getBoundingClientRect().height), chev: k.slice(0, 3).some(e => /›/.test(e.textContent)),   // stage C3: only the version line ends with «›»
         mid: k.every(e => { const r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2) < 1; }) }; });
-    ok(T + ': footer how → guide → author → abv (' + F.ids + '), no .link-row, links ≥ 44, centred, no chevrons', F.ids.join() === 'how,guide,author,abv' && F.noRow && F.h.every(x => x >= 44) && F.mid && !F.chev);
+    ok(T + ': footer how → guide → author → abv (' + F.ids + '), no .link-row, links ≥ 44, centred, no chevrons on the links', F.ids.join() === 'how,guide,author,abv' && F.noRow && F.h.every(x => x >= 44) && F.mid && !F.chev);
     const H = await flush(p, '.thread .ti.nx', 'small');
     ok(T + ': Home rows: subtitle starts under the number (' + H + ')', H.length >= 2 && H.every(x => Math.abs(x) <= 0.5));
     await p.click('.tab[data-tab=path]'); await p.waitForSelector('.ti.nx small');

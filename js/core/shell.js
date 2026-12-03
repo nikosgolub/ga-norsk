@@ -1,14 +1,14 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
-import { L, wordsN } from './i18n.js?v=12f4fff464';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=12f4fff464';
-import { GA_LOGO } from './logo.js?v=12f4fff464';
-import { toggleTheme } from './theme.js?v=12f4fff464';
-import { goRoot, rerender } from './router.js?v=12f4fff464';
-import { buzz } from './tg.js?v=12f4fff464';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=12f4fff464';
-import * as cards from '../features/cards.js?v=12f4fff464';
-import { icon } from './icons.js?v=12f4fff464';
+import { L, wordsN, cardsDueN } from './i18n.js?v=a6576d3fd4';
+import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=a6576d3fd4';
+import { GA_LOGO } from './logo.js?v=a6576d3fd4';
+import { toggleTheme } from './theme.js?v=a6576d3fd4';
+import { goRoot, rerender } from './router.js?v=a6576d3fd4';
+import { buzz } from './tg.js?v=a6576d3fd4';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=a6576d3fd4';
+import * as cards from '../features/cards.js?v=a6576d3fd4';
+import { icon } from './icons.js?v=a6576d3fd4';
 
 export const STATS_READY = true;
 const HEADER = new Set(['home', 'path', 'cards', 'stats']);
@@ -73,7 +73,7 @@ export function mountShell(name){
   }
   if(sf){
     const active = name === 'review' || name === 'cdlg' ? 'cards' : name, due = cards.due().length, tabs = TABS();
-    const badge = '<i class="badge" aria-label="' + wordsN(due) + '">' + due + '</i>';
+    const badge = '<i class="badge" aria-label="' + cardsDueN(due) + '">' + due + '</i>';
     if(ftr.children.length !== tabs.length){        // built once: later calls only move the capsule (width animation)
       ftr.innerHTML = tabs.map(([id, label]) => '<button class="tab" data-tab="' + id + '" aria-label="' + label + '"><span class="ti-ic">' + ICON[id] + '</span><span class="ti-l"><span>' + label + '</span></span></button>').join('');
       ftr.querySelectorAll('.tab').forEach(b => { b.onclick = () => { if(b.dataset.tab === curName){ scrollTo({ top: 0, behavior: 'smooth' }); } else goRoot(b.dataset.tab); }; });
@@ -84,6 +84,7 @@ export function mountShell(name){
       if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       const old = b.querySelector('.badge'); if(old) old.remove();
       if(b.dataset.tab === 'cards' && due) b.insertAdjacentHTML('beforeend', badge);
+      if(b.dataset.tab === 'cards'){ const lab = (tabs.find(t => t[0] === 'cards') || [])[1]; b.setAttribute('aria-label', lab + (due ? ', ' + cardsDueN(due) : '')); }   // C1: the button label overrides its content, so the count goes here
     });
   }
   return null;

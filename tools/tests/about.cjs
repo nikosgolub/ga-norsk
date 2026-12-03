@@ -14,7 +14,7 @@ run('about', async ({ ok, page }) => {
           const f = nds[0].getBoundingClientRect(), cs = getComputedStyle(th, '::before'), t = th.getBoundingClientRect();
           return Math.max(Math.abs(t.bottom - parseFloat(cs.bottom) - (d.top + d.height / 2)), Math.abs(t.top + parseFloat(cs.top) - (f.top + f.height / 2))); })(),
         mask: getComputedStyle(document.querySelector('.thread > :last-child'), '::before').content }; });
-    ok(scheme + ' ' + w + ': version line «' + r.v + '»', /^Версия 2\.\d+ · \d{1,2} [а-я]{3}\.?( \d{4})?$/.test(r.v));
+    ok(scheme + ' ' + w + ': version line «' + r.v + '»', /^Версия 2\.\d+ · \d{1,2} [а-я]{3}\.?( \d{4})? ›$/.test(r.v));
     ok(scheme + ' ' + w + ': link to the author', r.href === 'https://t.me/nikolaiholub/' || r.href === 'https://t.me/nikolaiholub');
     ok(scheme + ' ' + w + ': link 44 px tall, centered, above the footer, no side scroll', r.h >= 44 && r.mid && r.clear && r.sx);
     ok(scheme + ' ' + w + ': build id kept in the a11y label', /сборка [0-9a-f]{10}/.test(r.label));

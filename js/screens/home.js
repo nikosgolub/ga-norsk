@@ -1,25 +1,25 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=12f4fff464';
-import { cover } from '../data/covers.js?v=12f4fff464';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=12f4fff464';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, easyStart, dlgTotal, lastTask, examOf } from '../core/path.js?v=12f4fff464';
-import { TASK_LABEL } from './hub.js?v=12f4fff464';
-import { ringSVG, setRing } from '../core/ring.js?v=12f4fff464';
-import { GA_LOGO } from '../core/logo.js?v=12f4fff464';
-import * as P from '../core/player.js?v=12f4fff464';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=12f4fff464';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=12f4fff464';
-import { number, dayDone, fracCur } from '../core/blocks.js?v=12f4fff464';
-import { register, go, rerender } from '../core/router.js?v=12f4fff464';
-import { toggleTheme } from '../core/theme.js?v=12f4fff464';
-import { state, update } from '../core/store.js?v=12f4fff464';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=12f4fff464';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=12f4fff464';
-import * as cards from '../features/cards.js?v=12f4fff464';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=12f4fff464';
-import { offerRemind } from '../features/remind.js?v=12f4fff464';
-import { typo } from '../core/typo.js?v=12f4fff464';
-import { icon } from '../core/icons.js?v=12f4fff464';
+import { DIALOGS } from '../data/dialogs.js?v=a6576d3fd4';
+import { cover } from '../data/covers.js?v=a6576d3fd4';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=a6576d3fd4';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, easyStart, dlgTotal, lastTask, examOf } from '../core/path.js?v=a6576d3fd4';
+import { TASK_LABEL } from './hub.js?v=a6576d3fd4';
+import { ringSVG, setRing } from '../core/ring.js?v=a6576d3fd4';
+import { GA_LOGO } from '../core/logo.js?v=a6576d3fd4';
+import * as P from '../core/player.js?v=a6576d3fd4';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=a6576d3fd4';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=a6576d3fd4';
+import { number, dayDone, fracCur } from '../core/blocks.js?v=a6576d3fd4';
+import { register, go, rerender } from '../core/router.js?v=a6576d3fd4';
+import { toggleTheme } from '../core/theme.js?v=a6576d3fd4';
+import { state, update } from '../core/store.js?v=a6576d3fd4';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=a6576d3fd4';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=a6576d3fd4';
+import * as cards from '../features/cards.js?v=a6576d3fd4';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=a6576d3fd4';
+import { offerRemind } from '../features/remind.js?v=a6576d3fd4';
+import { typo } from '../core/typo.js?v=a6576d3fd4';
+import { icon } from '../core/icons.js?v=a6576d3fd4';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 // HOME-CRITIQUE B3 (AD 3.12): the ring is the current half-hour (fills toward the next break, then resets); the strip keeps the whole day
@@ -58,9 +58,9 @@ function aboutHTML(){
   const [y, m, d] = PUBLISHED.split('-').map(Number), yr = y !== new Date().getFullYear() ? '\u00a0' + y : '';
   const date = L(d + '\u00a0' + MON.ru[m - 1] + (m === 5 ? '' : '.') + yr, MON.en[m - 1] + '\u00a0' + d + yr);
   const v = L('Версия', 'Version') + '\u00a0' + VERSION;
-  return '<div class="about"><button class="ab-l" id="how">' + L('Как это работает', 'How it works') + '</button><button class="ab-l" id="guide">' + L('Как пользоваться', 'How to use') + '</button>' +
+  return '<div class="about"><button class="ab-l" id="how">' + L('Про метод', 'About the method') + '</button><button class="ab-l" id="guide">' + L('Как пользоваться', 'How to use') + '</button>' +
     '<a class="ab-l" id="author" href="' + AUTHOR + '" target="_blank" rel="noopener">' + L('Связаться с автором', 'Contact the author') + '</a>' +
-    '<button class="ab-v" id="abv" title="' + BUILD + '" aria-label="' + v + ', ' + date + ', ' + L('сборка', 'build') + ' ' + BUILD + '. ' + L('Что нового', 'What\'s new') + '">' + v + '\u00a0·\u00a0' + date + '</button></div>';   // AD 2.12: reopens «Что нового»; footer order how → guide → author → version (HOME-FOOT SPEC)
+    '<button class="ab-v" id="abv" title="' + BUILD + '" aria-label="' + v + ', ' + date + ', ' + L('сборка', 'build') + ' ' + BUILD + '. ' + L('Что нового', 'What\'s new') + '">' + v + '\u00a0·\u00a0' + date + '<span class="ab-ch" aria-hidden="true">\u00a0›</span></button></div>';   // AD 2.12: reopens «Что нового»; footer order how → guide → author → version (HOME-FOOT SPEC)
 }
 // «Что нового» (HOW-TO SPEC §2): once per key for existing users; new users get w1 marked at the end of the method intro.
 // Next release = a new key + new rows (max 3). «Как пользоваться ›» under the button opens the guide (§3).
@@ -73,7 +73,7 @@ function whatsNew(force){
     extra: '<div class="wn">' +
       newsRow(icon('smile-plus', 16), L('Значок к слову', 'Icon for a word'), L('Картинка-напоминалка в карточке слова: видна в тексте и в карточках.', 'A reminder picture in the word card: you see it in the text and in cards.')) +
       newsRow(icon('volume-2', 16), L('Слово голосом', 'Hear the word'), L('В карточке слова — динамик: слово или вся фраза голосом диктора.', 'The speaker in the word card plays the word or the whole phrase.')) +
-      newsRow(icon('languages', 16), L('Перевод внизу', 'Translation moved'), L('Кнопка перевода теперь слева на панели плеера.', 'The translate button has moved to the left side of the player bar.')) + '</div>',
+      newsRow(icon('languages', 16), L('Перевод на\u00a0панели плеера', 'Translation on the player bar'), L('Кнопка перевода теперь слева на панели плеера.', 'The translate button has moved to the left side of the player bar.')) + '</div>',
     primary: { label: L('Понятно', 'Got it'), on: () => { seen(); closePopup(); } },
     link: { label: L('Как пользоваться ›', 'How to use ›'), on: () => { seen(); closePopup(); go('guide'); } },
     onClose: () => { seen(); closePopup(); } });
@@ -105,6 +105,9 @@ register('home', app => {
   if(gob) gob.onclick = e => { e.stopPropagation(); buzz('tap'); resume(); };
   app.querySelector('.ccard').onclick = () => gob ? go('hub', { i: cur }) : openBreak();   // cover / title / caption → the hub   // the whole card (and its button) opens the hub (AD live check 1.12)     // the button starts the sound right away
   bindThread(app);
+  // AD 3.12 (stage C): a wrapped nb title takes a second line, so the cover drops to 8:3 to keep «Продолжить» above the tab bar at 375×667
+  const fitCv = () => { const c = app.querySelector('.ccard'), h = c && c.querySelector('.ct'); if(!h) return; c.classList.remove('wrap'); c.classList.toggle('wrap', h.getBoundingClientRect().height > parseFloat(getComputedStyle(h).lineHeight) * 1.5); };
+  fitCv(); if(document.fonts) document.fonts.ready.then(fitCv); addEventListener('resize', fitCv);
   const live = () => {
     const s = P.liveDaySec();
     setRing(app.querySelector('#dring'), ringFrac());
@@ -114,5 +117,5 @@ register('home', app => {
   };
   const iv = setInterval(() => { if(dayDone() && !app.querySelector('.rest')) return rerender(); live(); }, 1000);
   const wn = setTimeout(() => { whatsNew(); offerRemind(); }, 800);   // offerRemind skips itself while «Что нового» is open
-  return () => { clearInterval(iv); clearTimeout(wn); };
+  return () => { clearInterval(iv); clearTimeout(wn); removeEventListener('resize', fitCv); };
 });
