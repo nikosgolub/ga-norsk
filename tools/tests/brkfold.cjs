@@ -23,7 +23,7 @@ run('brkfold', async ({ ok, page }) => {
     await p.click('.bbar'); await p.waitForSelector('.pop-card[data-k="break"]'); ok(scheme + ': bar reopens the break screen', true);
     await p.click('#pop-x'); await p.waitForSelector('.bbar');
     await p.waitForFunction(() => /Перерыв закончился/.test(document.querySelector('.bbar').innerText), null, { timeout: 12000 });
-    ok(scheme + ': at 0 the bar says «Перерыв закончился · Ещё 30 минут»', /Ещё 30 минут/.test(N(await p.innerText('.bbar'))));
+    ok(scheme + ': at 0 the bar says «Перерыв закончился · Продолжить»', /Продолжить/.test(N(await p.innerText('.bbar'))));
     await ctx.close();
   }
   // skip removes the bar

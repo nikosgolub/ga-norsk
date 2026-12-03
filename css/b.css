@@ -890,3 +890,4 @@ button.ab-v:active{opacity:.55}
 :root:not(.theme-light) .sw:not([aria-checked=true]){background:#4A4A5A}
 .rm-t{border:0;background:none;padding:0;font-family:inherit;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;color-scheme:light dark}
 @media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
+.pop-card[data-k=rm] .rm-row{margin:16px 8px 0;border-top:1px solid var(--line)}   /* reminder offer: the Stats time row inside the popup (owner 3.12) */

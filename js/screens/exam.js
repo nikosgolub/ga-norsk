@@ -2,20 +2,20 @@
 // no text on screen; scored per line (≥ 80 % of words or ≤ 1 missed word); only failed lines are retried, one at a time, with the
 // previous line as an audible cue and the Russian translation of the target line. All lines passed → the dialog is «пройден».
 // Phases inside one screen: start → live → (checking, fallback engine only) → result → retry → result.
-import { DIALOGS } from '../data/dialogs.js?v=1c44960691';
-import { register, back, trapBack } from '../core/router.js?v=1c44960691';
-import { L } from '../core/i18n.js?v=1c44960691';
-import { buzz, TG, inTelegram } from '../core/tg.js?v=1c44960691';
-import { BUILD } from '../core/build.js?v=1c44960691';
-import { addTime, examOf, saveExam } from '../core/path.js?v=1c44960691';
-import { playing, toggle } from '../core/player.js?v=1c44960691';
-import { confetti } from '../features/confetti.js?v=1c44960691';
-import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=1c44960691';
-import { engine, take, once, micDenied } from '../exam/live.js?v=1c44960691';
-import { emojisFor, keysOf, penOf } from '../features/emoji.js?v=1c44960691';
-import { clean } from '../features/lookup.js?v=1c44960691';
-import { dnum } from './path.js?v=1c44960691';
-import { icon } from '../core/icons.js?v=1c44960691';
+import { DIALOGS } from '../data/dialogs.js?v=d62a7028ef';
+import { register, back, trapBack } from '../core/router.js?v=d62a7028ef';
+import { L } from '../core/i18n.js?v=d62a7028ef';
+import { buzz, TG, inTelegram } from '../core/tg.js?v=d62a7028ef';
+import { BUILD } from '../core/build.js?v=d62a7028ef';
+import { addTime, examOf, saveExam } from '../core/path.js?v=d62a7028ef';
+import { playing, toggle } from '../core/player.js?v=d62a7028ef';
+import { confetti } from '../features/confetti.js?v=d62a7028ef';
+import { score, scoreLines, stripSpeaker, passes, missIdx } from '../exam/score.js?v=d62a7028ef';
+import { engine, take, once, micDenied } from '../exam/live.js?v=d62a7028ef';
+import { emojisFor, keysOf, penOf } from '../features/emoji.js?v=d62a7028ef';
+import { clean } from '../features/lookup.js?v=d62a7028ef';
+import { dnum } from './path.js?v=d62a7028ef';
+import { icon } from '../core/icons.js?v=d62a7028ef';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const BACK = icon('chevron-left');

@@ -27,12 +27,12 @@ run('remind', async ({ ok, page }) => {
     const T = scheme + ' ' + w;
     const [ctx, p] = await page(st(), { w, h, scheme, init }); await route(p); await p.waitForSelector('#go');
     const pop = await p.waitForSelector('.pop-card[data-k=rm]', { timeout: 4000 }).catch(() => null);
-    const g = pop && await p.evaluate(() => { const c = document.querySelector('.pop-card[data-k=rm]'), t = s => c.querySelector(s).textContent.replace(/\s/g, ' '), R = c.getBoundingClientRect(); return { h: t('.pop-h'), p: t('.pop-p'), m: t('#pop-main'), l: t('#pop-link'), fit: R.top >= 0 && R.bottom <= innerHeight }; });
-    ok(T + ': offer after the first counted day (' + JSON.stringify(g) + ')', g && g.h === 'Напоминать утром?' && g.p === 'Первый час после пробуждения — лучший для матрицы.' && g.m === 'Напоминать в 7:30' && g.l === 'Не нужно' && g.fit);
+    const g = pop && await p.evaluate(() => { const c = document.querySelector('.pop-card[data-k=rm]'), t = s => c.querySelector(s).textContent.replace(/\s/g, ' '), R = c.getBoundingClientRect(); return { h: t('.pop-h'), p: t('.pop-p'), m: t('#pop-main'), l: t('#pop-link'), tv: c.querySelector('#rm-pt').value, fit: R.top >= 0 && R.bottom <= innerHeight }; });
+    ok(T + ': offer after the first counted day (' + JSON.stringify(g) + ')', g && g.h === 'Напоминать утром?' && g.p === 'Первый час после пробуждения — лучший для матрицы.' && g.m === 'Напоминать' && g.tv === '07:30' && g.l === 'Не нужно' && g.fit);
     if(scheme === 'light' && w === 393){
-      calls.length = 0; await p.click('#pop-main'); await p.waitForTimeout(500);
+      calls.length = 0; await p.fill('#rm-pt', '06:15'); await p.click('#pop-main'); await p.waitForTimeout(500);
       const r = await saved(p), sub = calls.find(c => c[0] === '/sub');
-      ok('«Напоминать в 7:30» → write access → /sub 07:30 + device offset → on (' + JSON.stringify([r, sub]) + ')', r.on === true && r.asked && sub && sub[1].t === '07:30' && sub[1].tz === await p.evaluate(() => -new Date().getTimezoneOffset()));
+      ok('time 06:15 + «Напоминать» → write access → /sub 06:15 + device offset → on (' + JSON.stringify([r, sub]) + ')', r.on === true && r.asked && sub && sub[1].t === '06:15' && r.t === '06:15' && sub[1].tz === await p.evaluate(() => -new Date().getTimezoneOffset()));
     }
     await ctx.close();
   }

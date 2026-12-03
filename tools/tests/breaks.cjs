@@ -19,9 +19,9 @@ run('breaks', async ({ ok, page }) => {
     ok(T + ': short break: walk image, heading, countdown, only the skip link, ✕ 44, fits without scroll, no blur, no confetti', i.k === 'break' && /walk/.test(i.img) && i.h === 'Встань на пять минут' && /^0:0\d$/.test(i.cd) && i.btns.join() === 'Пропустить перерыв' && i.x && i.inView && !i.scroll && i.sx && (!i.blur || i.blur === 'none') && !i.canvas);
     await p.reload(); await p.waitForSelector('.pop-card'); ok(T + ': break survives reload', (await info(p)).k === 'break');
     await p.waitForTimeout(4300); i = await info(p);
-    ok(T + ': finished → «Перерыв закончился» (NO-BLOCK) + «Ещё 30 минут» (NO-BLOCK)', i.k === 'break-end' && /Перерыв закончился/.test(i.h) && /Диалог продолжится с того же места/.test(N(i.p)) && i.btns.join() === 'Ещё 30 минут');
+    ok(T + ': finished → «Перерыв закончился» (NO-BLOCK) + «Продолжить» (NO-BLOCK)', i.k === 'break-end' && /Перерыв закончился/.test(i.h) && /Диалог продолжится с того же места/.test(N(i.p)) && i.btns.join() === 'Продолжить');
     await closeBy.x(p); await p.waitForSelector('.bbar'); await p.waitForTimeout(300);
-    ok(T + ': «Перерыв закончился» ✕ → closed, bar «Перерыв закончился · Ещё 30 минут»', !(await p.$('.pop')) && /Ещё 30 минут/.test(N(await p.innerText('.bbar'))));
+    ok(T + ': «Перерыв закончился» ✕ → closed, bar «Перерыв закончился · Продолжить»', !(await p.$('.pop')) && /Продолжить/.test(N(await p.innerText('.bbar'))));
     await ctx.close();
     // close a running countdown three ways → collapsed to the bar, timer keeps running
     for(const how of ['x', 'bg', 'back']){

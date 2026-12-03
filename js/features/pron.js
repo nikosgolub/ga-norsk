@@ -2,10 +2,10 @@
 // a tapped line plays once → at its natural end the mic records the user's repeat (exam/rec.js) → Whisper (worker/stt) → the line's missed
 // words get the pen underline, one result line under the text: «Всё слышно» / «Не расслышал: N слова». No score, no percentages.
 // Silence, a network error or no answer within 6 s → the result is dropped silently. A new tap on any line cancels the take in flight.
-import { L } from '../core/i18n.js?v=1c44960691';
-import { openMic, record, transcribe } from '../exam/rec.js?v=1c44960691';
-import { score } from '../exam/score.js?v=1c44960691';
-import { penOf } from './emoji.js?v=1c44960691';
+import { L } from '../core/i18n.js?v=d62a7028ef';
+import { openMic, record, transcribe } from '../exam/rec.js?v=d62a7028ef';
+import { score } from '../exam/score.js?v=d62a7028ef';
+import { penOf } from './emoji.js?v=d62a7028ef';
 
 export const TIMEOUT = 6000;
 const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'слово' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'слова' : 'слов';

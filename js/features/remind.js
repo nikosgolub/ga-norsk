@@ -1,11 +1,11 @@
 // Morning reminder (EASY-START §3, AD 3.12): the bot @ganorsk_app writes once a morning «Доброе утро! …» (worker/remind).
 // state.remind = { on, t: 'HH:MM', tz, asked, done: local day reported as counted }. Off by default; offered once after the first counted day.
 // Enabling asks Telegram for write access (requestWriteAccess) inside the tap; declined → stays off, no message. Test hooks: __gaInit, __gaWrite.
-import { L } from '../core/i18n.js?v=1c44960691';
-import { state, update, subscribe } from '../core/store.js?v=1c44960691';
-import { TG, inTelegram } from '../core/tg.js?v=1c44960691';
-import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=1c44960691';
-import { popup, popupOpen, closePopup } from './popup.js?v=1c44960691';
+import { L } from '../core/i18n.js?v=d62a7028ef';
+import { state, update, subscribe } from '../core/store.js?v=d62a7028ef';
+import { TG, inTelegram } from '../core/tg.js?v=d62a7028ef';
+import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=d62a7028ef';
+import { popup, popupOpen, closePopup } from './popup.js?v=d62a7028ef';
 
 export const REMIND_URL = 'https://ga-remind.nikosgolub.workers.dev';
 export const DEFAULT_T = '07:30';
@@ -56,11 +56,12 @@ subscribe(() => {
 const counted = () => Object.values(state.days || {}).some(r => (r.l || 0) + (r.f || 0) + (r.s || 0) >= STREAK_MIN_SEC);
 export function offerRemind(){
   if(!init() || R().asked || R().on || !counted() || popupOpen() || document.querySelector('.modal') || document.documentElement.classList.contains('is-ob')) return false;
-  const t = R().t || DEFAULT_T, hm = t.replace(/^0/, '');
+  const t0 = R().t || DEFAULT_T;
   set({ asked: true });                                                   // once, whatever the answer
-  popup({ k: 'rm', title: L('Напоминать утром?', 'Morning reminder?'),
+  const p = popup({ k: 'rm', title: L('Напоминать утром?', 'Morning reminder?'),
     text: L('Первый час после пробуждения — лучший для матрицы.', 'The first hour after waking up is the best one for the matrix.'),
-    primary: { label: L('Напоминать в ', 'Remind me at ') + hm, on: () => { closePopup(); enable(t); } },
+    extra: '<div class="srow rm-row"><span>' + L('Время', 'Time') + '</span><input class="rm-t" id="rm-pt" type="time" value="' + t0 + '" aria-label="' + L('Время напоминания', 'Reminder time') + '"></div>',   // owner 3.12: the user picks the time (same row as Stats)
+    primary: { label: L('Напоминать', 'Remind me'), on: () => { const v = p.el.querySelector('#rm-pt').value; closePopup(); enable(/^\d\d:\d\d$/.test(v) ? v : t0); } },
     link: { label: L('Не нужно', 'No, thanks'), on: closePopup }, onClose: closePopup });
   return true;
 }

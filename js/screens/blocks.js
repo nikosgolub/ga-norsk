@@ -1,16 +1,16 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=1c44960691';
-import { state, update, subscribe } from '../core/store.js?v=1c44960691';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=1c44960691';
-import { currentIndex } from '../core/path.js?v=1c44960691';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=1c44960691';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=1c44960691';
-import * as P from '../core/player.js?v=1c44960691';
-import { ringSVG, setRing } from '../core/ring.js?v=1c44960691';
-import { confetti } from '../features/confetti.js?v=1c44960691';
-import { buzz } from '../core/tg.js?v=1c44960691';
-import { seen, markSeen } from '../features/hints.js?v=1c44960691';
-import { icon } from '../core/icons.js?v=1c44960691';
+import { L } from '../core/i18n.js?v=d62a7028ef';
+import { state, update, subscribe } from '../core/store.js?v=d62a7028ef';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=d62a7028ef';
+import { currentIndex } from '../core/path.js?v=d62a7028ef';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=d62a7028ef';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=d62a7028ef';
+import * as P from '../core/player.js?v=d62a7028ef';
+import { ringSVG, setRing } from '../core/ring.js?v=d62a7028ef';
+import { confetti } from '../features/confetti.js?v=d62a7028ef';
+import { buzz } from '../core/tg.js?v=d62a7028ef';
+import { seen, markSeen } from '../features/hints.js?v=d62a7028ef';
+import { icon } from '../core/icons.js?v=d62a7028ef';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Полчаса\u00a0', 'Half-hour\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Полчаса\u00a0', 'Half-hour\u00a0') + n);   // NO-BLOCK SPEC 2.12: screen-reader only, the unit has no visible name
 
@@ -91,7 +91,7 @@ export function openBreak(){
   const collapse = () => { stop(); update(s => { ensureBlocks(s).breakMin = true; }); buzz('tap'); closePopup(); settle(); };
   const endView = () => ({ k: 'break-end', title: L('Перерыв закончился', 'Break is over'), extra: '',
     text: L('Диалог продолжится с\u00a0того же места.', 'The dialogue picks up where you left off.'),
-    primary: { label: L('Ещё 30\u00a0минут', '30 more minutes'), on: () => { stop(); startNext(); } }, link: null });
+    primary: { label: L('Продолжить', 'Continue'), on: () => { stop(); startNext(); } }, link: null });
   const left0 = blk().breakUntil - Date.now();
   const pop = popup(left0 <= 0 ? Object.assign({ img: IMG[long ? 'long' : 'short'], onClose: collapse }, endView()) : {
     k: 'break', img: IMG[long ? 'long' : 'short'], onClose: collapse,
@@ -155,7 +155,7 @@ export function mountBreakBar(name){
     const left = blk().breakUntil - Date.now(), end = left <= 0;
     if(end && buzzedFor !== b.breakUntil){ buzzedFor = b.breakUntil; buzz('win'); }
     el.innerHTML = '<img src="' + IMG[b.breakLong ? 'long' : 'short'] + '" alt="" width="40" height="40"><span class="mini-tx"><b>' + (end ? L('Перерыв закончился', 'Break is over') : L('Перерыв', 'Break')) + '</b><small>' +
-      (end ? L('Ещё 30\u00a0минут', '30 more minutes') : L('Звук вернётся после перерыва', 'Sound returns after the break')) + '</small></span>' +
+      (end ? L('Продолжить', 'Continue') : L('Звук вернётся после перерыва', 'Sound returns after the break')) + '</small></span>' +
       (end ? '' : '<span class="bbar-c">' + ringSVG(24, 4, left / breakMs(b.breakLong)) + '<b>' + fmt(left) + '</b></span>');
   };
   draw(); const iv = setInterval(draw, 1000);

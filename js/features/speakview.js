@@ -1,7 +1,7 @@
 // «Говорить» text (SPEAK-SPEC 1.12, owner: the person speaks ALONE and hears their own voice): the whole dialogue, all lines readable,
 // nothing sounds by itself. A tap on a line plays THAT line once (its words fill as they sound) and stops at its end; tap again = replay,
 // another line = switch. The last played line keeps a quiet «played» mark. Same markup as the karaoke (.kl/.kw), so emoji and styles apply.
-import { decorate } from './emoji.js?v=1c44960691';
+import { decorate } from './emoji.js?v=d62a7028ef';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LEAD = 0.05, TAIL = 0.12;   // start a hair before the first word; let the last word ring out
