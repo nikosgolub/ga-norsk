@@ -8,7 +8,7 @@ run('breaks', async ({ ok, page }) => {
   const info = p => p.evaluate(() => { const c = document.querySelector('.pop-card'); if(!c) return null; const r = c.getBoundingClientRect();
     return { k: c.dataset.k, img: (c.querySelector('.pop-img') || {}).getAttribute('src'), h: c.querySelector('.pop-h').textContent.replace(/ /g, ' '), p: (c.querySelector('.pop-p') || {}).textContent,
       btns: [...c.querySelectorAll('.pop-btns button')].map(x => x.textContent.replace(/ /g, ' ').trim()), cd: (c.querySelector('#brk-time') || { textContent: '' }).textContent,
-      canvas: document.querySelectorAll('body > canvas').length, inView: r.top >= 0 && r.bottom <= innerHeight, scroll: c.scrollHeight > c.clientHeight + 1, sx: document.documentElement.scrollWidth <= innerWidth,
+      canvas: document.querySelectorAll('body > canvas').length, under: (c.querySelector('.pop-h').nextElementSibling || {}).id === 'brk-time', cdFs: (c.querySelector('#brk-time') ? getComputedStyle(c.querySelector('#brk-time')).fontSize : ''), ring: !!c.querySelector('svg.ring, #bpie'), inView: r.top >= 0 && r.bottom <= innerHeight, scroll: c.scrollHeight > c.clientHeight + 1, sx: document.documentElement.scrollWidth <= innerWidth,
       x: (() => { const b = c.querySelector('#pop-x').getBoundingClientRect(); return b.width === 44 && b.height === 44; })(), blur: getComputedStyle(document.querySelector('.pop-bg')).backdropFilter }; });
   const st = p => p.evaluate(() => JSON.parse(localStorage.getItem('ga2_state')).blocks);
   const closeBy = { x: p => p.click('#pop-x'), bg: p => p.mouse.click(5, 5), back: p => p.keyboard.press('Escape') };
@@ -16,7 +16,7 @@ run('breaks', async ({ ok, page }) => {
     const T = scheme + ' ' + w; let ctx, p, i;
     // short break
     [ctx, p] = await page(mk({ done: 2, pendingEnd: true }), { w, h, scheme }); await p.waitForSelector('.pop-card'); await p.waitForTimeout(400); i = await info(p);
-    ok(T + ': short break: walk image, heading, countdown, only the skip link, ✕ 44, fits without scroll, no blur, no confetti', i.k === 'break' && /walk/.test(i.img) && i.h === 'Встань на пять минут' && /^0:0\d$/.test(i.cd) && i.btns.join() === 'Пропустить перерыв' && i.x && i.inView && !i.scroll && i.sx && (!i.blur || i.blur === 'none') && !i.canvas);
+    ok(T + ': short break: walk image, «Сними наушники…» / «Дай ушам отдохнуть.», time right under the title at 24, no ring, only the skip link, ✕ 44, fits without scroll, no blur, no confetti', i.k === 'break' && /walk/.test(i.img) && i.h === 'Сними наушники на пять минут' && N(i.p) === 'Дай ушам отдохнуть.' && i.under && i.cdFs === '24px' && /^0:0\d$/.test(i.cd) && i.btns.join() === 'Пропустить перерыв' && !i.ring && i.x && i.inView && !i.scroll && i.sx && (!i.blur || i.blur === 'none') && !i.canvas);
     await p.reload(); await p.waitForSelector('.pop-card'); ok(T + ': break survives reload', (await info(p)).k === 'break');
     await p.waitForTimeout(4300); i = await info(p);
     ok(T + ': finished → «Перерыв закончился» (NO-BLOCK) + «Продолжить» (NO-BLOCK)', i.k === 'break-end' && /Перерыв закончился/.test(i.h) && /Диалог продолжится с того же места/.test(N(i.p)) && i.btns.join() === 'Продолжить');
@@ -29,6 +29,15 @@ run('breaks', async ({ ok, page }) => {
       await p.waitForSelector('.dlg'); await p.waitForTimeout(400);
       ok(T + ': break taken on Follow → «Продолжить» resumes Follow', await p.evaluate(() => { const d = document.querySelector('.dlg'); return d.classList.contains('m-follow') && !d.classList.contains('m-speak'); }) && !(await p.$('.pop-card[data-k=wu]')));
       await ctx.close(); }
+    if(scheme === 'light' && w === 393){
+      // A1: lock screen shows «Перерыв · m:ss» while the break runs; the end chimes once when the app is in front
+      [ctx, p] = await page(mk({ done: 1, breakUntil: Date.now() + 2500, breakShortMs: 60000 }), { w, h, scheme }); await p.waitForSelector('.pop-card[data-k=break]'); await p.waitForTimeout(300);
+      const ms = await p.evaluate(() => navigator.mediaSession.metadata && [navigator.mediaSession.metadata.title, navigator.mediaSession.metadata.artist]);
+      await p.waitForSelector('.pop-card[data-k=break-end]', { timeout: 6000 }); await p.waitForTimeout(1200);
+      const end = await p.evaluate(() => [window.__gaChime || 0, navigator.mediaSession.metadata]);
+      ok('media session «Перерыв · 0:0x» / «Gå!» during the break → cleared + one chime at the end (' + JSON.stringify([ms, end]) + ')', ms && /^Перерыв · 0:0\d$/.test(ms[0]) && ms[1] === 'Gå!' && end[0] === 1 && !end[1]);
+      await ctx.close();
+    }
     // close a running countdown three ways → collapsed to the bar, timer keeps running
     for(const how of ['x', 'bg', 'back']){
       [ctx, p] = await page(mk({ done: 1, breakUntil: Date.now() + 60000, breakShortMs: 60000 }), { w, h, scheme }); await p.waitForSelector('.pop-card[data-k=break]'); await p.waitForTimeout(300);
@@ -41,11 +50,13 @@ run('breaks', async ({ ok, page }) => {
     }
     // long offer
     [ctx, p] = await page(mk({ done: 3, pendingEnd: true, breakLong: true }, 5400), { w, h, scheme }); await p.waitForSelector('.pop-card'); await p.waitForTimeout(500); i = await info(p);
-    ok(T + ': long offer: meditate image, «Начать перерыв» + skip link, fits, NO confetti', i.k === 'long' && /meditate/.test(i.img) && i.btns.join() === 'Начать перерыв,Пропустить перерыв' && i.inView && !i.scroll && !i.canvas);
+    ok(T + ': long offer: meditate image, «…без звука и экрана», «Начать перерыв» + skip link, fits, NO confetti', /Двадцать минут без звука и экрана\./.test(N(i.p)) && i.k === 'long' && /meditate/.test(i.img) && i.btns.join() === 'Начать перерыв,Пропустить перерыв' && i.inView && !i.scroll && !i.canvas);
     await p.click('#pop-main'); await p.waitForSelector('.pop-card[data-k=break]'); i = await info(p); ok(T + ': «Начать перерыв» → 20 min countdown popup', /meditate/.test(i.img) && /^0:0\d$/.test(i.cd)); await ctx.close();
     [ctx, p] = await page(mk({ done: 3, pendingEnd: true, breakLong: true }, 5400), { w, h, scheme }); await p.waitForSelector('.pop-card[data-k=long]'); await p.waitForTimeout(300);
-    await closeBy.bg(p); await p.waitForSelector('.bbar'); const s2 = await st(p);
-    ok(T + ': long offer closed → break started and collapsed to the bar', s2.breakUntil > Date.now() && s2.breakMin === true && !s2.pendingEnd); await ctx.close();
+    await closeBy.bg(p); await p.waitForTimeout(400);
+    ok(T + ': long offer: a backdrop tap does nothing', (await info(p) || {}).k === 'long');
+    await closeBy.x(p); await p.waitForFunction(() => !document.querySelector('.pop'), null, { timeout: 5000 }).catch(() => {}); const s2 = await st(p);
+    ok(T + ': long offer ✕ = later: no break, offered again after 5 more min (' + JSON.stringify([s2.breakUntil, s2.pendingEnd, s2.longLater]) + ')', !s2.breakUntil && !s2.pendingEnd && s2.longLater === 300 && !(await p.$('.bbar'))); await ctx.close();
     [ctx, p] = await page(mk({ done: 3, pendingEnd: true, breakLong: true }, 5400), { w, h, scheme }); await p.waitForSelector('#pop-link'); await p.click('#pop-link'); await p.waitForSelector('#go'); await p.waitForFunction(() => !document.querySelector('.pop'), null, { timeout: 5000 }).catch(() => {});
     ok(T + ': skip → closed, Home with Play, logged', !(await p.$('.pop')) && !(await p.$('.bbar')) && (await st(p)).skips === 1); await ctx.close();
     // goal

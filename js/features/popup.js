@@ -1,10 +1,10 @@
 // Centred popup over the current screen (POPUPS SPEC 1.12): breaks, day goal, rest — and future «обращения»/rewards.
-// popup({ k, img, title, text, extra, primary: {label, on}, link: {label, on}, foot (html under the buttons), onClose }) → { el, set(opts), close() }
+// popup({ k, img, title, text, sub (html right under the title), extra, primary: {label, on}, link: {label, on}, foot (html under the buttons), onClose, backdrop }) → { el, set(opts), close() }
 // ✕, a tap on the backdrop, Telegram «Назад» and Esc all call onClose (the caller decides what closing means); close() just removes it.
-import { L } from '../core/i18n.js?v=bc559e4e3d';
-import { setOverlayBack } from '../core/router.js?v=bc559e4e3d';
-import { icon } from '../core/icons.js?v=bc559e4e3d';
-import { typo } from '../core/typo.js?v=bc559e4e3d';   // popups live outside #app, so the screen-level typo watcher never sees them
+import { L } from '../core/i18n.js?v=3c86ab11c9';
+import { setOverlayBack } from '../core/router.js?v=3c86ab11c9';
+import { icon } from '../core/icons.js?v=3c86ab11c9';
+import { typo } from '../core/typo.js?v=3c86ab11c9';   // popups live outside #app, so the screen-level typo watcher never sees them
 
 let cur = null;
 const X = icon('x', 16);
@@ -12,7 +12,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function body(o){
   return (o.img ? '<div class="pop-art"><img class="pop-img" src="' + o.img + '" alt="" width="400" height="267"></div>' : '') +
-    '<h2 class="pop-h" id="pop-h">' + o.title + '</h2>' + (o.text ? '<p class="pop-p">' + o.text + '</p>' : '') + (o.extra || '') +
+    '<h2 class="pop-h" id="pop-h">' + o.title + '</h2>' + (o.sub || '') + (o.text ? '<p class="pop-p">' + o.text + '</p>' : '') + (o.extra || '') +
     (o.primary || o.link ? '<div class="pop-btns">' + (o.primary ? '<button class="btn pop-main" id="pop-main">' + o.primary.label + '</button>' : '') +
       (o.link ? '<button class="pop-link" id="pop-link">' + o.link.label + '</button>' : '') + '</div>' : '') + (o.foot || '');
 }
@@ -46,7 +46,7 @@ export function popup(o){
     },
   };
   set(o);
-  el.querySelector('.pop-bg').onclick = dismiss;
+  el.querySelector('.pop-bg').onclick = () => { if(opts.backdrop !== false) dismiss(); };   // backdrop:false → only the buttons and ✕ decide (long-break offer, AD 3.12)
   el.querySelector('#pop-x').onclick = dismiss;
   document.addEventListener('keydown', onKey);
   document.body.appendChild(el);
