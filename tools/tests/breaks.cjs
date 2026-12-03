@@ -23,6 +23,12 @@ run('breaks', async ({ ok, page }) => {
     await closeBy.x(p); await p.waitForSelector('.bbar'); await p.waitForTimeout(300);
     ok(T + ': «Перерыв закончился» ✕ → closed, bar «Перерыв закончился · Продолжить»', !(await p.$('.pop')) && /Продолжить/.test(N(await p.innerText('.bbar'))));
     await ctx.close();
+    // owner 3.12: a break taken on Follow → «Продолжить» returns to Follow, not the next task (Speak)
+    { const sf = mk({ done: 2, breakUntil: Date.now() + 1500 }); sf.path['01nor'].last = 'follow'; sf.path['01nor'].sec.f = 600;
+      [ctx, p] = await page(sf, { w, h, scheme }); await p.waitForSelector('.pop-card[data-k=break-end]', { timeout: 6000 }); await p.click('#pop-main');
+      await p.waitForSelector('.dlg'); await p.waitForTimeout(400);
+      ok(T + ': break taken on Follow → «Продолжить» resumes Follow', await p.evaluate(() => { const d = document.querySelector('.dlg'); return d.classList.contains('m-follow') && !d.classList.contains('m-speak'); }) && !(await p.$('.pop-card[data-k=wu]')));
+      await ctx.close(); }
     // close a running countdown three ways → collapsed to the bar, timer keeps running
     for(const how of ['x', 'bg', 'back']){
       [ctx, p] = await page(mk({ done: 1, breakUntil: Date.now() + 60000, breakShortMs: 60000 }), { w, h, scheme }); await p.waitForSelector('.pop-card[data-k=break]'); await p.waitForTimeout(300);

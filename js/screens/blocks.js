@@ -1,16 +1,17 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=fbe32c0acb';
-import { state, update, subscribe } from '../core/store.js?v=fbe32c0acb';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=fbe32c0acb';
-import { currentIndex } from '../core/path.js?v=fbe32c0acb';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=fbe32c0acb';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=fbe32c0acb';
-import * as P from '../core/player.js?v=fbe32c0acb';
-import { ringSVG, setRing } from '../core/ring.js?v=fbe32c0acb';
-import { confetti } from '../features/confetti.js?v=fbe32c0acb';
-import { buzz } from '../core/tg.js?v=fbe32c0acb';
-import { seen, markSeen } from '../features/hints.js?v=fbe32c0acb';
-import { icon } from '../core/icons.js?v=fbe32c0acb';
+import { L } from '../core/i18n.js?v=59c2bfbded';
+import { state, update, subscribe } from '../core/store.js?v=59c2bfbded';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=59c2bfbded';
+import { currentIndex, lastTask } from '../core/path.js?v=59c2bfbded';
+import { DIALOGS } from '../data/dialogs.js?v=59c2bfbded';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=59c2bfbded';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=59c2bfbded';
+import * as P from '../core/player.js?v=59c2bfbded';
+import { ringSVG, setRing } from '../core/ring.js?v=59c2bfbded';
+import { confetti } from '../features/confetti.js?v=59c2bfbded';
+import { buzz } from '../core/tg.js?v=59c2bfbded';
+import { seen, markSeen } from '../features/hints.js?v=59c2bfbded';
+import { icon } from '../core/icons.js?v=59c2bfbded';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Полчаса\u00a0', 'Half-hour\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Полчаса\u00a0', 'Half-hour\u00a0') + n);   // NO-BLOCK SPEC 2.12: screen-reader only, the unit has no visible name
 
@@ -80,7 +81,7 @@ function openGoal(){
 // ── break countdown (5 min / 20 min) and «Перерыв закончился». Close = collapse to the bar, the timer keeps running. ──
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const finish = () => update(s => { const x = ensureBlocks(s); x.breakUntil = 0; x.pendingEnd = false; x.breakMin = false; });
-const startNext = () => { finish(); closePopup(); goRoot('home'); setTimeout(() => { const c = P.current(), k = currentIndex(); go('dialog', { i: k, task: c && c.i === k ? c.mode : undefined, autoplay: true }); }, 0); };
+const startNext = () => { finish(); closePopup(); goRoot('home'); setTimeout(() => { const c = P.current(), k = currentIndex(); go('dialog', { i: k, task: c && c.i === k ? c.mode : lastTask(DIALOGS[k].id) || undefined, autoplay: true }); }, 0); };   // owner 3.12: the block end unloads the player, so «Продолжить» resumes the dialog's last task (was: recTask → Follow jumped to Speak)
 export function openBreak(){
   if(!onBreak()) return;
   if(blk().breakMin) update(s => { ensureBlocks(s).breakMin = false; });

@@ -1,13 +1,13 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=fbe32c0acb';
-import { state } from '../core/store.js?v=fbe32c0acb';
-import { L } from '../core/i18n.js?v=fbe32c0acb';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=fbe32c0acb';
-import { DIALOGS } from '../data/dialogs.js?v=fbe32c0acb';
-import { nbTitle, numTitle } from './path.js?v=fbe32c0acb';
-import { rerender } from '../core/router.js?v=fbe32c0acb';
-import { enable, disable, setTime, remindAvailable, DEFAULT_T } from '../features/remind.js?v=fbe32c0acb';
-import { buzz } from '../core/tg.js?v=fbe32c0acb';
+import { register } from '../core/router.js?v=59c2bfbded';
+import { state } from '../core/store.js?v=59c2bfbded';
+import { L } from '../core/i18n.js?v=59c2bfbded';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=59c2bfbded';
+import { DIALOGS } from '../data/dialogs.js?v=59c2bfbded';
+import { nbTitle, numTitle } from './path.js?v=59c2bfbded';
+import { rerender } from '../core/router.js?v=59c2bfbded';
+import { enable, disable, setTime, remindAvailable, DEFAULT_T } from '../features/remind.js?v=59c2bfbded';
+import { buzz } from '../core/tg.js?v=59c2bfbded';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];
