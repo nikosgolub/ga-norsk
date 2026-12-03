@@ -2,34 +2,33 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=d3527a34f8';
-import { cover } from '../data/covers.js?v=d3527a34f8';
-import { register, back, go } from '../core/router.js?v=d3527a34f8';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=d3527a34f8';
-import { state, update } from '../core/store.js?v=d3527a34f8';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=d3527a34f8';
-import * as P from '../core/player.js?v=d3527a34f8';
-import { endBlock } from '../core/player.js?v=d3527a34f8';
-import { karaoke } from '../features/karaoke.js?v=d3527a34f8';
-import { speakView } from '../features/speakview.js?v=d3527a34f8';
-import { warmup } from '../features/warmup.js?v=d3527a34f8';
-import { pronCheck } from '../features/pron.js?v=d3527a34f8';
-import { openMic, closeMic } from '../exam/rec.js?v=d3527a34f8';
-import { buzz, swipes } from '../core/tg.js?v=d3527a34f8';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=d3527a34f8';
-import { toast } from '../features/toast.js?v=d3527a34f8';
-import { hint, seen, markSeen } from '../features/hints.js?v=d3527a34f8';
-import { BUILD } from '../core/build.js?v=d3527a34f8';
-import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=d3527a34f8';
-import { TASK_LABEL } from './hub.js?v=d3527a34f8';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=d3527a34f8';
-import { ringSVG, setRing } from '../core/ring.js?v=d3527a34f8';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=d3527a34f8';
-import { icon } from '../core/icons.js?v=d3527a34f8';
+import { DIALOGS } from '../data/dialogs.js?v=4f15a8ea5c';
+import { cover } from '../data/covers.js?v=4f15a8ea5c';
+import { register, back, go } from '../core/router.js?v=4f15a8ea5c';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=4f15a8ea5c';
+import { state, update } from '../core/store.js?v=4f15a8ea5c';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=4f15a8ea5c';
+import * as P from '../core/player.js?v=4f15a8ea5c';
+import { endBlock } from '../core/player.js?v=4f15a8ea5c';
+import { karaoke } from '../features/karaoke.js?v=4f15a8ea5c';
+import { speakView } from '../features/speakview.js?v=4f15a8ea5c';
+import { warmup } from '../features/warmup.js?v=4f15a8ea5c';
+import { pronCheck } from '../features/pron.js?v=4f15a8ea5c';
+import { openMic, closeMic } from '../exam/rec.js?v=4f15a8ea5c';
+import { buzz, swipes } from '../core/tg.js?v=4f15a8ea5c';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=4f15a8ea5c';
+import { toast } from '../features/toast.js?v=4f15a8ea5c';
+import { hint, seen, markSeen } from '../features/hints.js?v=4f15a8ea5c';
+import { BUILD } from '../core/build.js?v=4f15a8ea5c';
+import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=4f15a8ea5c';
+import { TASK_LABEL } from './hub.js?v=4f15a8ea5c';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=4f15a8ea5c';
+import { ringSVG, setRing } from '../core/ring.js?v=4f15a8ea5c';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=4f15a8ea5c';
+import { icon } from '../core/icons.js?v=4f15a8ea5c';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = icon('play', 28);
-const MIC = icon('mic', 28);
 const PAUSE = icon('pause', 28);
 const ICON = {
   back: icon('chevron-left'),
@@ -146,7 +145,7 @@ register('dialog', (app, { i, task, autoplay }) => {
       set(true);                                                  // optimistic: the mic prompt opens now, inside this tap
       try{ await openMic(); }catch(e){ set(false); toast(L('Нужен доступ к микрофону', 'Microphone access needed')); }
     };
-    q('#play').onclick = () => { if(speak){ sessOn === null ? sessStart() : sessStop(); buzz('tap'); return; } P.toggle(); };
+    q('#play').onclick = () => { if(speak){ if(sessOn === null){ userPaused = false; sessStart(); } else { userPaused = true; sessStop(); } buzz('tap'); return; } P.toggle(); };   // E2: Play/Pause like Listen/Follow
     if(q('#trk')) q('#trk').onclick = e => { if(!audio.duration) return; const r = q('#trk').getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
   }
 
@@ -156,7 +155,7 @@ register('dialog', (app, { i, task, autoplay }) => {
     if(dayDone()){ el.hidden = true; return; }                  // no block countdown after the day goal
     const left = Math.max(0, Math.ceil(remaining(P.pending() + sessPending()))), fr = left / blockLen();
     const t = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-    if(!el.firstChild) el.innerHTML = ringSVG(24, 4, fr) + '<b></b>';
+    if(!el.firstChild) el.innerHTML = ringSVG(24, 4, fr) + '<b></b>';   // E8: a visible «до перерыва» caption truncated even one-line titles at 393 → aria-label only (below)
     setRing(el.firstChild, fr);
     if(el.lastChild.textContent !== t) el.lastChild.textContent = t;
     el.setAttribute('role', 'timer'); el.setAttribute('aria-label', L('До перерыва: ', 'Until the break: ') + t);
@@ -170,7 +169,7 @@ register('dialog', (app, { i, task, autoplay }) => {
     ringTick();
   }
   let shown = null;   // write to #play only when its state changes: per-tick writes restart its press transition (AD 2.12)
-  const sync = () => { const p = app.querySelector('#play'), on = speak ? sessOn !== null : !audio.paused; if(p && (shown !== on || p.dataset.st !== String(on))){ shown = on; p.dataset.st = String(on); p.innerHTML = on ? PAUSE : speak ? MIC : PLAY; p.classList.toggle('on', on); p.setAttribute('aria-label', on ? L('Пауза', 'Pause') : speak ? L('Я говорю', 'I am speaking') : L('Играть', 'Play')); } tick(); };
+  const sync = () => { const p = app.querySelector('#play'), on = speak ? sessOn !== null : !audio.paused; if(p && (shown !== on || p.dataset.st !== String(on))){ shown = on; p.dataset.st = String(on); p.innerHTML = on ? PAUSE : PLAY; p.classList.toggle('on', on); p.setAttribute('aria-label', on ? L('Пауза', 'Pause') : speak ? L('Продолжить', 'Resume') : L('Играть', 'Play')); } tick(); };
   const off = P.subscribe(sync);
   const iv = setInterval(() => {
     tick();
@@ -203,13 +202,17 @@ register('dialog', (app, { i, task, autoplay }) => {
   bRaf = requestAnimationFrame(barFrame);
   audio.addEventListener('error', () => toast(L('Звук не загрузился. Проверь сеть.', 'Audio failed to load. Check your connection.')), { once: true });
 
-  // «Говорить» session (SPEAK-SPEC §4): wall-clock time while «Я говорю» is on counts as «Проговаривание» for the day ring and the block;
-  // the tapped reference line is part of practice and does not pause it. Leaving the app (hidden) stops it, so it never runs on by itself.
-  let sessOn = null, sessCarry = 0, sessShown = 0, sessFl = 0;
+  // «Говорить» session (font-dialogs SPEC E3, owner 3.12): wall-clock time on the open, visible Speak screen counts as «Проговаривание»
+  // for the day ring and the block — no button press needed. Pause stops it (userPaused). Hidden/locked → stops, and resumes on return
+  // unless the person paused. Idle rule: no touch, scroll, key or playing line for IDLE_MS → auto-pause (the idle minutes before it still count);
+  // the next touch resumes. The tapped reference line is part of practice and does not pause it.
+  const IDLE_MS = 180000;
+  let sessOn = null, sessCarry = 0, sessFl = 0, userPaused = false, idlePaused = false, lastAct = performance.now();
+  const act = () => { lastAct = performance.now(); if(speak && idlePaused && !userPaused && !document.hidden){ idlePaused = false; sessStart(); } };
   const sessPending = () => (sessOn === null ? 0 : sessCarry + (performance.now() - sessOn) / 1000);
   function sessFlush(){
     if(sessOn === null) return;
-    const now = performance.now(); sessCarry += (now - sessOn) / 1000; sessShown += (now - sessOn) / 1000; sessOn = now;
+    const now = performance.now(); sessCarry += (now - sessOn) / 1000; sessOn = now;
     const whole = Math.floor(sessCarry); if(whole > 0){ sessCarry -= whole; addTime(d.id, 's', whole); }
   }
   function sessStart(){ if(sessOn !== null || disposed) return; sessOn = performance.now(); sync(); }
@@ -217,20 +220,24 @@ register('dialog', (app, { i, task, autoplay }) => {
   function sessTick(){
     if(sessOn !== null){
       if(++sessFl >= 15){ sessFl = 0; sessFlush(); }
+      if(!audio.paused) lastAct = performance.now();             // AD 3.12: a playing line counts as activity; the idle clock starts when it ends
+      if(performance.now() - lastAct > IDLE_MS){ idlePaused = true; sessStop(); return; }
       if(!dayDone() && remaining(sessPending()) <= 0){ sessStop(); if(sv) sv.stop(); endBlock(); return; }   // the block is over → break screen
     }
     const el = app.querySelector('#spst'); if(!el) return;
-    const t = sessShown + (sessOn === null ? 0 : (performance.now() - sessOn) / 1000);
-    const h = sessOn !== null ? L('Говоришь', 'Speaking') + ' · <b>' + mmss(t) + '</b>' : t >= 1 ? L('Пауза', 'Paused') + ' · <b>' + mmss(t) + '</b>' : L('Нажми, когда начнёшь говорить', 'Tap when you start speaking');
+    const h = sessOn !== null ? L('Говори вслух — время идёт', 'Speak aloud — time is counting') : L('Пауза — время не\u00a0идёт', 'Paused — time is not counting');   // E4: one timer — the header countdown; the dock names the state only
     if(el.innerHTML !== h) el.innerHTML = h;
   }
   // owner 2.12: Follow needs the text on screen — app hidden or screen left → pause (no Follow time without the text); Listen keeps playing
-  const onHide = () => { if(!document.hidden) return; sessStop(); if(mode === 'follow' && !audio.paused) audio.pause(); };
+  const onHide = () => { if(!document.hidden){ lastAct = performance.now(); if(speak && !userPaused){ idlePaused = false; sessStart(); } return; } sessStop(); if(mode === 'follow' && !audio.paused) audio.pause(); };
+  const ACT = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+  if(speak) ACT.forEach(e => document.addEventListener(e, act, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', onHide);
   if(speak && !audio.paused) audio.pause();                         // SPEAK-SPEC: silence on open, even if «Слушать» was still playing
 
   draw();
+  if(speak && !document.hidden) sessStart();                       // E3: the open Speak screen counts from the start
   if(speak) setTimeout(() => { if(!disposed) warmup(); }, 300);   // EASY-START §3: once a day, before the first spoken line
   if(autoplay && !speak && audio.paused) audio.play().catch(() => {});
-  return () => { sessStop(); if(mode === 'follow' && !audio.paused) audio.pause(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } if(pc){ pc.dispose(); pc = null; } if(speak) closeMic(); disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
+  return () => { sessStop(); if(speak) ACT.forEach(e => document.removeEventListener(e, act, { capture: true })); if(mode === 'follow' && !audio.paused) audio.pause(); document.removeEventListener('visibilitychange', onHide); if(sv){ sv.dispose(); sv = null; } if(pc){ pc.dispose(); pc = null; } if(speak) closeMic(); disposed = true; cancelAnimationFrame(bRaf); clearInterval(iv); off(); closeSheet(); if(kar) kar.dispose(); swipes(true); };
 });

@@ -1,6 +1,6 @@
 // Task screens (hub SPEC 1.12, built on three-modes): header = Back + ring/timer in one row (owner 2.12: info row hidden, kept for screen readers; no switch);
 // Слушать = square cover, title, translation, no text lines / bar; Говорить (SPEAK-SPEC 1.12) = silent text, a tap plays one line and stops,
-// «Я говорю» runs the session timer (counted as Говорить), the reference line is not counted.
+// the open screen counts as Говорить by itself (E3, owner 3.12): Play/Pause button, 3-min idle auto-pause, a touch resumes, manual pause wins.
 const { run, dk, base, SIZES, SCHEMES, toTask } = require('./lib.cjs');
 const N = s => String(s).replace(/ /g, ' ');
 run('modes', async ({ ok, page }) => {
@@ -21,7 +21,7 @@ run('modes', async ({ ok, page }) => {
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(800);
     const S = await p.evaluate(() => { const a = [...document.querySelectorAll('audio')]; return { tr: document.querySelector('#kh').classList.contains('tr-on'), seg: !!document.querySelector('.seg-s, .roles'), trk: !!document.querySelector('#trk'), on: !!document.querySelector('#kh .kl.on'),
       hint: (document.querySelector('.sp-hint') || {}).textContent || '', mic: document.querySelector('#play').getAttribute('aria-label'), st: document.querySelector('#spst').textContent, words: !!document.querySelector('.more-btn') }; });
-    ok(T + ': Говорить: silent text view, no mode switch / roles / progress bar / «…», first-visit hint, «Я говорю»', !S.tr && !S.seg && !S.trk && !S.on && !S.words && /^Говори вслух\. Диктор/.test(N(S.hint)) && S.mic === 'Я говорю' && /Нажми, когда начнёшь говорить/.test(N(S.st)));
+    ok(T + ': Говорить: silent text view, no mode switch / roles / progress bar / «…», first-visit hint, session already counting (Pause button)', !S.tr && !S.seg && !S.trk && !S.on && !S.words && /^Говори вслух\. Диктор/.test(N(S.hint)) && S.mic === 'Пауза' && /^Говори вслух — время идёт$/.test(N(S.st)));
     ok(T + ': Говорить: audio is paused on open (even after Слушать played)', await p.evaluate(() => { const P = window.__gaAudio && window.__gaAudio(); return !P || P.paused; }));
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/speak-' + scheme + '.png' });
     if(scheme === 'light' && w === 393){
@@ -32,14 +32,23 @@ run('modes', async ({ ok, page }) => {
       await p.waitForFunction(() => window.__gaAudio().paused, null, { timeout: 15000 }); await p.waitForTimeout(300);
       const a2 = await p.evaluate(() => { const a = window.__gaAudio(), l = document.querySelector('#kh .kl[data-k="1"]'); return { t: a.currentTime, on: l.classList.contains('on'), played: l.classList.contains('played'), any: !!document.querySelector('#kh .kl.on'), loop: a.loop }; });
       ok('говорить: stops by itself at the line end (' + a2.t.toFixed(2) + ' ≤ ' + (sp[1] + 0.35).toFixed(2) + '), played mark, nothing else sounds', a2.t >= sp[1] - 0.2 && a2.t <= sp[1] + 0.35 && !a2.on && a2.played && !a2.any && !a2.loop);
-      const s0 = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('ga2_state')); return Object.values(s.days)[0] ? (Object.values(s.days)[0].s || 0) : 0; });
-      ok('говорить: the reference line itself is not counted as speaking time', s0 === 0);
-      await p.click('#play'); await p.waitForTimeout(3300);
-      const r1 = await p.evaluate(() => ({ lab: document.querySelector('#play').getAttribute('aria-label'), st: document.querySelector('#spst').textContent, a: window.__gaAudio().paused }));
-      ok('говорить: «Я говорю» starts the session timer only (no audio): «Говоришь · 0:03»', r1.lab === 'Пауза' && /Говоришь · 0:0[234]/.test(N(r1.st)) && r1.a);
+      // E3 (owner 3.12): the open Speak screen counts by itself; the button is Play/Pause; the dock names the state, no count-up (one timer)
       await p.click('#play'); await p.waitForTimeout(200);
-      const r2 = await p.evaluate(() => ({ lab: document.querySelector('#play').getAttribute('aria-label'), st: document.querySelector('#spst').textContent, s: Object.values(JSON.parse(localStorage.getItem('ga2_state')).days)[0].s }));
-      ok('говорить: pause stops it, time counted as Проговаривание (' + r2.s + ' s)', r2.lab === 'Я говорю' && /Пауза · 0:0[34]/.test(N(r2.st)) && r2.s >= 3);
+      const r1 = await p.evaluate(() => ({ lab: document.querySelector('#play').getAttribute('aria-label'), st: document.querySelector('#spst').textContent, s: Object.values(JSON.parse(localStorage.getItem('ga2_state')).days)[0].s || 0, a: window.__gaAudio().paused }));
+      ok('говорить: time counted without any press, Pause stops it (' + r1.s + ' s, «' + N(r1.st) + '»)', r1.lab === 'Продолжить' && /^Пауза — время не идёт$/.test(N(r1.st)) && r1.s >= 3 && r1.a);
+      await p.waitForTimeout(2200);
+      const r2 = await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ga2_state')).days)[0].s);
+      ok('говорить: paused → no time accrues (' + r1.s + ' → ' + r2 + ')', r2 === r1.s);
+      await p.click('#play'); await p.waitForTimeout(300);
+      // idle rule: shift the page clock by 181 s with no activity → auto-pause; the next touch resumes (manual pause would win)
+      await p.evaluate(() => { const o = performance.now.bind(performance); let off = 0; performance.now = () => o() + off; window.__skip = s => { off += s * 1000; }; window.__skip(181); });
+      await p.waitForTimeout(1300);
+      const r3 = await p.evaluate(() => ({ lab: document.querySelector('#play').getAttribute('aria-label'), st: document.querySelector('#spst').textContent }));
+      ok('говорить: 3 min without touch, scroll, key or sound → auto-pause, same «Пауза» line (' + JSON.stringify(r3) + ')', r3.lab === 'Продолжить' && /^Пауза — время не идёт$/.test(N(r3.st)));
+      await p.mouse.move(200, 400); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(300);
+      ok('говорить: the next touch resumes it', await p.evaluate(() => document.querySelector('#play').getAttribute('aria-label') === 'Пауза'));
+      await p.click('#play'); await p.waitForTimeout(200); await p.mouse.move(200, 400); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(300);
+      ok('говорить: after a manual Pause a touch does not resume', await p.evaluate(() => document.querySelector('#play').getAttribute('aria-label') === 'Продолжить'));
       await p.click('#kh .kl[data-k="2"] .kw'); await p.waitForTimeout(400);
       ok('говорить: a tap on a word plays the line too (no word card)', await p.evaluate(() => !document.querySelector('.modal-sheet') && document.querySelector('#kh .kl[data-k="2"]').classList.contains('played')));
     }

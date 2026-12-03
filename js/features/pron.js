@@ -1,14 +1,19 @@
 // Pronunciation check on «Говорить» (EASY-START §2, AD 3.12). Behind the dock toggle «Проверять произношение» (state.pron, off by default):
 // a tapped line plays once → at its natural end the mic records the user's repeat (exam/rec.js) → Whisper (worker/stt) → the line's missed
-// words get the pen underline, one result line under the text: «Всё слышно» / «Не расслышал: N слова». No score, no percentages.
-// Silence, a network error or no answer within 6 s → the result is dropped silently. A new tap on any line cancels the take in flight.
-import { L } from '../core/i18n.js?v=d3527a34f8';
-import { openMic, record, transcribe } from '../exam/rec.js?v=d3527a34f8';
-import { score } from '../exam/score.js?v=d3527a34f8';
+// words fade, one result line under the text: «Всё слышно» / «Не расслышал: hus, gammel и ещё 2». No score, no percentages.
+// E5 (AD 3.12): no speech → «Не услышал тебя — попробуй громче»; network/worker error or no answer in 6 s → «Не получилось проверить — нет сети». A new tap on any line cancels the take in flight.
+import { L } from '../core/i18n.js?v=4f15a8ea5c';
+import { openMic, record, transcribe } from '../exam/rec.js?v=4f15a8ea5c';
+import { score } from '../exam/score.js?v=4f15a8ea5c';
 
 export const TIMEOUT = 6000;
-const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'слово' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'слова' : 'слов';
-export const resultText = miss => miss ? L('Не расслышал: ' + miss + ' ' + plural(miss), 'Missed: ' + miss + ' word' + (miss === 1 ? '' : 's')) : L('Всё слышно', 'All clear');
+const MAX_NAMED = 3;
+// missed: the missed words as shown (punctuation stripped) → «Не расслышал: hus, gammel» / «… и ещё 2» (E6: named, not colour alone)
+export const resultText = (missed = []) => { if(!missed.length) return L('Всё слышно', 'All clear');
+  const named = missed.slice(0, MAX_NAMED).join(', '), rest = missed.length - MAX_NAMED;
+  return L('Не расслышал: ', 'Missed: ') + named + (rest > 0 ? L(' и\u00a0ещё\u00a0', ' and\u00a0') + rest + L('', '\u00a0more') : ''); };
+export const NO_SPEECH = () => L('Не услышал тебя — попробуй громче', 'Didn\'t hear you — try louder');   // E5: never fail silently
+export const NO_NET = () => L('Не получилось проверить — нет сети', 'Couldn\'t check — no connection');
 
 // host: the #kh element of speakView; words(k) → the line's words in .kw order. Test hook: window.__gaSTT(wav) replaces the network call.
 export function pronCheck({ host, words }){
@@ -34,16 +39,18 @@ export function pronCheck({ host, words }){
       rec = record({ maxMs: 12000, silenceMs: 1200, waitMs: 5000 });
       const r = await rec.done; rec = null;
       if(my !== gen) return;
-      if(!r.speech || r.dead) return drop();
+      if(!r.speech || r.dead) return out(el, NO_SPEECH(), 'err');
       const stt = window.__gaSTT || transcribe;
-      const t = await Promise.race([stt(r.wav), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), TIMEOUT))]);
+      let t;
+      try{ t = await Promise.race([stt(r.wav), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), TIMEOUT))]); }
+      catch(e){ if(my === gen) out(el, NO_NET(), 'err'); return; }
       if(my !== gen) return;
-      const s = score(words(k).join(' '), t.text);
-      if(!t.text || !s.hit) return drop();                          // heard nothing usable: say nothing (Whisper on noise, a cough)
-      const kws = el.querySelectorAll('.kw'); let miss = 0;
-      s.tokens.forEach((x, j) => { if(x.ok === false && kws[j]){ miss++; kws[j].classList.add('miss'); } });   // AD 3.12: faded = not heard; the pen underline belongs to emoji-card words
-      out(el, resultText(miss), miss ? 'miss' : 'ok');
-    }catch(e){ drop(); }
+      const s = score(words(k).join(' '), (t && t.text) || '');
+      if(!t || !t.text || !s.hit) return out(el, NO_SPEECH(), 'err');   // Whisper heard nothing usable (noise, a cough)
+      const kws = el.querySelectorAll('.kw'), missed = [];
+      s.tokens.forEach((x, j) => { if(x.ok === false && kws[j]){ kws[j].classList.add('miss'); missed.push(kws[j].textContent.replace(/[^\p{L}\p{N}'-]/gu, '')); } });   // faded = not heard
+      out(el, resultText(missed.filter(Boolean)), missed.length ? 'miss' : 'ok');
+    }catch(e){ drop(); }   // the mic could not open: the toggle / mic-denied flow handles that
   }
   return { take, cancel, clear: k => clear(lineEl(k)), dispose(){ cancel(); } };
 }

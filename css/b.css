@@ -448,7 +448,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .tg-native .m-listen .listen .art{width:min(100%,calc(100dvh - 450px))}   /* no own Back row in Telegram */   /* AD edit 6: title + hint stay above the player on short screens */
 .m-listen .listen .lt{font-size:var(--t-h2);line-height:var(--t-h2-lh);letter-spacing:-.03em;margin-top:20px;text-wrap:balance}
 .m-listen .listen .sub{font-size:var(--t-ui);line-height:var(--t-ui-lh);margin-top:4px}
-.hint1{margin-top:20px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-3)}   /* AD edit 7 */
+.hint1{margin-top:20px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2)}   /* AD edit 7 */
 /* Говорить · После диктора: «Твоя очередь» row under the current line */
 .turn{display:flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;width:100%;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600;color:var(--ink-2);text-align:left}
 .turn-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
