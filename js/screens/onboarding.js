@@ -1,6 +1,6 @@
 // Онбординг «Как это работает» — 4 экрана (тексты утверждены владельцем 28.11, пока только русский).
-import { register, back } from '../core/router.js?v=3639ad61fe';
-import { update } from '../core/store.js?v=3639ad61fe';
+import { register, back } from '../core/router.js?v=12f4fff464';
+import { update } from '../core/store.js?v=12f4fff464';
 
 const SLIDES = [
   { img: 'img/onboarding-3.webp', pos: '50% 0%', h: 'Язык учат ушами и ртом', p: 'Как с велосипедом: правила не помогают, помогает практика. Уши учатся различать звуки, речь — произносить. Это метод Николая Замяткина: сначала очень много слушать, потом очень громко проговаривать.' },

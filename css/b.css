@@ -752,7 +752,7 @@ button.ab-l{background:none;border:0;font-family:inherit;cursor:pointer}
 .ws-r b{font-weight:600;font-variant-numeric:tabular-nums}
 .ws-r b.up{color:var(--link)}
 .modal-sheet .ws-go{align-self:center;width:auto;min-width:160px;height:44px;min-height:44px;padding:0 24px;margin-top:20px}
-.ws-f{margin:16px 0 0;font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2);text-align:center;text-wrap:pretty}
+.ws-f{margin:16px 0 0;font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2);text-wrap:pretty}
 /* Narrow phones with both pills: streak = flame + number (full text in aria-label), pills 12 px side padding — keeps the 44 px theme button whole. */
 @media (max-width:389px){ .hdr:has(.wpill) .streak{padding:0 12px} .hdr:has(.wpill) .streak .dw{display:none} }
 .hdr .streak .sn{word-spacing:normal}   /* one ordinary space between number and word (AD 1.12) */
