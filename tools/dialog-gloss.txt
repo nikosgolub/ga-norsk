@@ -393,7 +393,7 @@ synes|å synes|думает, считает|thinks
 sånn|sånn|такой; так|such; like that
 takke|å takke|благодарить|to thank
 taler|å tale|говорит|speaks
-tapper|tapper|храбрый; (tapper i vann — наливать воду)|brave
+tapper|å tappe|наливаю, набираю (tapper i vann — набираю воду)|run, pour (tapper i vann = run the water)
 tenke|å tenke|думать|to think
 tenkt|å tenke|думал; (tenkt å — собираюсь)|thought
 tenkte|å tenke|думал(а)|thought
