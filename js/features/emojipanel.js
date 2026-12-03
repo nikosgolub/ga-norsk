@@ -1,10 +1,10 @@
 // In-app emoji panel for «Свой значок» (EMOJI-SPEC UPDATE 1.12): a web view cannot open the iOS emoji keyboard, so the app shows
 // every emoji itself — «Твои значки», then iOS keyboard sections with a tab bar, plus Russian keyword search (prefix per word, ё = е).
 // The data (≈50 KB gzip) is loaded on the first open only.
-import { L } from '../core/i18n.js?v=9014ac0cea';
-import { BUILD } from '../core/build.js?v=9014ac0cea';
-import { recent } from './emoji.js?v=9014ac0cea';
-import { icon } from '../core/icons.js?v=9014ac0cea';
+import { L } from '../core/i18n.js?v=f477d2dd20';
+import { BUILD } from '../core/build.js?v=f477d2dd20';
+import { recent } from './emoji.js?v=f477d2dd20';
+import { icon } from '../core/icons.js?v=f477d2dd20';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SN = ['Смайлы и люди', 'Животные и природа', 'Еда и напитки', 'Занятия', 'Путешествия и места', 'Предметы', 'Символы', 'Флаги'];
