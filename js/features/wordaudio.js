@@ -1,11 +1,11 @@
 // Word audio (WORD-AUDIO SPEC 1.12): mp3 from audio/w/<hash>.mp3 (Pernille via edge-tts, tools/make-word-audio.py) →
 // fallback phone voice nb-NO for a missing file → silent if the device has no Norwegian voice.
 // Always the speaker's own speed (owner 2.12: speed never changes; a 2nd tap just replays). One sound at a time (word ↔ phrase), the main player pauses.
-import * as P from '../core/player.js?v=a6576d3fd4';
-import { stopContext } from './ctxaudio.js?v=a6576d3fd4';
-import { wordText, wordHash } from './wordhash.js?v=a6576d3fd4';
-import { toast } from './toast.js?v=a6576d3fd4';
-import { L } from '../core/i18n.js?v=a6576d3fd4';
+import * as P from '../core/player.js?v=5a61a6201c';
+import { stopContext } from './ctxaudio.js?v=5a61a6201c';
+import { wordText, wordHash } from './wordhash.js?v=5a61a6201c';
+import { toast } from './toast.js?v=5a61a6201c';
+import { L } from '../core/i18n.js?v=5a61a6201c';
 
 let a = null, btnOn = null;
 const off = () => { if(btnOn){ btnOn.classList.remove('on'); btnOn.removeAttribute('aria-pressed'); btnOn = null; } };

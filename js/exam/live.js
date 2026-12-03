@@ -1,7 +1,7 @@
 // Exam recognition engines (EXAM-SPEC: built-in recognizer first, ga-stt fallback where it is missing).
 // Built-in = webkitSpeechRecognition nb-NO (Apple on iOS): live text while the person speaks, so the result is ready right after «Готово».
 // Fallback = raw PCM through rec.js, sent to ga-stt in ≤25 s pieces after the take (no live text, the result waits for the server).
-import { micSupport, openMic, record, transcribe } from './rec.js?v=a6576d3fd4';
+import { micSupport, openMic, record, transcribe } from './rec.js?v=5a61a6201c';
 
 const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 export const engine = () => (SR() ? 'builtin' : micSupport().gum && micSupport().audio ? 'stt' : null);

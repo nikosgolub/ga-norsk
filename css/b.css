@@ -900,7 +900,8 @@ button.ab-v:active{opacity:.55}
 .ccard.wrap .cv{aspect-ratio:8/3}   /* AD 3.12: wrapped title → shorter cover */
 .ab-v .ab-ch{color:var(--ink-2)}
 /* Stage C5 (AD 3.12): inactive tabs show a 12/16 label under the icon; the active one stays the capsule with icon + label in a row */
-.tab:not([aria-current=page]){flex-direction:column;gap:2px;padding:0 6px}
+.tab:not([aria-current=page]){flex-direction:column;gap:2px;padding:0 2px;min-width:52px}
+.ftr{gap:4px}   /* C5: the Cards capsule with its badge + «Статистика» label must fit 343 at 375 */
 .tab:not([aria-current=page]) .ti-l{max-width:none;opacity:1;font-size:var(--t-cap);line-height:var(--t-cap-lh);font-weight:500}
 .tab:not([aria-current=page]) .badge{top:-4px;right:calc(50% - 22px)}
 .pop-h:focus{outline:none}   /* C4: programmatic focus target only */

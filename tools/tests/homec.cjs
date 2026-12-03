@@ -11,6 +11,12 @@ run('homec', async ({ ok, page }) => {
         return { on: b.hasAttribute('aria-current'), fs: s.fontSize + '/' + s.lineHeight, vis: +s.opacity > .9 && l.scrollWidth <= l.clientWidth + 1 && l.getBoundingClientRect().width > 10, inBar: r.left >= f.left && r.right <= f.right && r.bottom <= f.bottom, label: b.getAttribute('aria-label') }; }); });
     ok(scheme + ': inactive tabs show a 12/16 label that fits at 375 (' + JSON.stringify(t.map(x => x.fs + (x.vis ? '' : ' CLIPPED') + (x.inBar ? '' : ' OUT'))) + ')',
       t.filter(x => !x.on).every(x => x.fs === '12px/16px' && x.vis && x.inBar) && t.every(x => x.inBar));
+    for(const tab of ['path', 'cards', 'stats']){
+      await p.click('.tab[data-tab=' + tab + ']'); await p.waitForTimeout(500);
+      const fit = await p.evaluate(() => { const f = document.querySelector('.ftr').getBoundingClientRect(); return [...document.querySelectorAll('.tab')].every(b => { const r = b.getBoundingClientRect(), l = b.querySelector('.ti-l'); return r.left >= f.left + 15 && r.right <= f.right - 15 && l.scrollWidth <= l.clientWidth + 1; }); });
+      ok(scheme + ': all tabs and labels fit at 375 with «' + tab + '» active', fit);
+    }
+    await p.click('.tab[data-tab=home]'); await p.waitForSelector('#go'); await p.waitForTimeout(400);
     const cl = t.find(x => /Карточки/.test(x.label)) || {};
     ok(scheme + ': Cards tab label names the due count (' + cl.label + ')', /^Карточки, \d+ карточ(ка|ки|ек) на повтор$/.test(cl.label || ''));
     if(scheme === 'light'){
