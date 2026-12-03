@@ -1,29 +1,31 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=5aadd5247c';
-import { cover } from '../data/covers.js?v=5aadd5247c';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=5aadd5247c';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, dlgTotal, lastTask, examOf } from '../core/path.js?v=5aadd5247c';
-import { TASK_LABEL } from './hub.js?v=5aadd5247c';
-import { ringSVG, setRing } from '../core/ring.js?v=5aadd5247c';
-import { GA_LOGO } from '../core/logo.js?v=5aadd5247c';
-import * as P from '../core/player.js?v=5aadd5247c';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=5aadd5247c';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=5aadd5247c';
-import { number, dayDone } from '../core/blocks.js?v=5aadd5247c';
-import { register, go, rerender } from '../core/router.js?v=5aadd5247c';
-import { toggleTheme } from '../core/theme.js?v=5aadd5247c';
-import { state, update } from '../core/store.js?v=5aadd5247c';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=5aadd5247c';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=5aadd5247c';
-import * as cards from '../features/cards.js?v=5aadd5247c';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=5aadd5247c';
-import { typo } from '../core/typo.js?v=5aadd5247c';
-import { icon } from '../core/icons.js?v=5aadd5247c';
+import { DIALOGS } from '../data/dialogs.js?v=165ba0f4ec';
+import { cover } from '../data/covers.js?v=165ba0f4ec';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=165ba0f4ec';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, easyStart, dlgTotal, lastTask, examOf } from '../core/path.js?v=165ba0f4ec';
+import { TASK_LABEL } from './hub.js?v=165ba0f4ec';
+import { ringSVG, setRing } from '../core/ring.js?v=165ba0f4ec';
+import { GA_LOGO } from '../core/logo.js?v=165ba0f4ec';
+import * as P from '../core/player.js?v=165ba0f4ec';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=165ba0f4ec';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=165ba0f4ec';
+import { number, dayDone } from '../core/blocks.js?v=165ba0f4ec';
+import { register, go, rerender } from '../core/router.js?v=165ba0f4ec';
+import { toggleTheme } from '../core/theme.js?v=165ba0f4ec';
+import { state, update } from '../core/store.js?v=165ba0f4ec';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=165ba0f4ec';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=165ba0f4ec';
+import * as cards from '../features/cards.js?v=165ba0f4ec';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=165ba0f4ec';
+import { typo } from '../core/typo.js?v=165ba0f4ec';
+import { icon } from '../core/icons.js?v=165ba0f4ec';
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 const ring = sec => ringSVG(72, 9, dayDone() ? 1 : Math.min(1, sec / DAY_GOAL_SEC), 'id="dring"');
-// Day line (owner 30.11): goal 3 h, minimum 1.5 h; the streak still counts from 10 min
-const remain = sec => dayDone() ? L('цель дня выполнена', 'goal reached') : sec < 90 * 60 ? L('цель 3 ч, минимум 1,5 ч', 'goal 3 h, minimum 1.5 h')
+// Day line (owner 30.11): goal 3 h, minimum 1.5 h; the streak still counts from 10 min.
+// EASY-START 3.12: the first 14 days «день засчитан от 10 минут» → after 10 min «день засчитан · цель 3 ч»; no «минимум» at all.
+const remain = sec => !dayDone() && sec < DAY_GOAL_SEC && easyStart() ? (sec < STREAK_MIN_SEC ? L('день засчитан от 10 минут', 'a day counts from 10 minutes') : L('день засчитан · цель 3 ч', 'day counted · goal 3 h'))
+  : dayDone() ? L('цель дня выполнена', 'goal reached') : sec < 90 * 60 ? L('цель 3 ч, минимум 1,5 ч', 'goal 3 h, minimum 1.5 h')
   : sec >= DAY_GOAL_SEC ? L('цель дня выполнена', 'goal reached') : L('минимум есть · до цели ещё ', 'minimum done · to the goal: ') + fmtDur(DAY_GOAL_SEC - sec);
 const dayWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'дней' : k === 1 ? 'день' : k >= 2 && k <= 4 ? 'дня' : 'дней', n === 1 ? 'day' : 'days'); };
 function streakHTML(){

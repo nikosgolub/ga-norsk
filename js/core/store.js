@@ -1,6 +1,6 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=5aadd5247c';
+import { TG, hasCloud } from './tg.js?v=165ba0f4ec';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 40;       // Telegram allows 1024 keys per bot user; 40 × 3.8 KB is plenty even with all 662 words graded
@@ -18,6 +18,7 @@ function migrate(s){
     const i = ['listen', 'follow', 'speak', 'exam', 'done'].indexOf(p.stage);
     p.tasks = { listen: i >= 1, follow: i >= 2, speak: i >= 3 };
   }
+  if(!d.startedAt){ const t = new Date(); d.startedAt = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }   // EASY-START 3.12: first open (existing users: from the update day)
   if(d.rate !== 1) d.rate = 1;   // owner 2.12: speed removed — users left on 0.75 return to normal
   d.v = 1;          // здесь — будущие миграции по номеру версии
   return d;
@@ -67,6 +68,7 @@ function mergeStates(a, b){                       // a, b: whole states; returns
   m.ts = mx(a.ts, b.ts);
   m.onboarded = !!(a.onboarded || b.onboarded);
   m.hints = Object.assign({}, older.hints, m.hints); m.news = Object.assign({}, older.news, m.news);   // hints / «Что нового» seen on either device stay seen
+  if(older.startedAt && (!m.startedAt || older.startedAt < m.startedAt)) m.startedAt = older.startedAt;   // the earliest start on any device
   if(older.hints && older.hints.wo) m.hints.wo = mx(m.hints.wo, older.hints.wo);
   for(const k in older.days || {}){ const o = older.days[k], n = m.days[k] || (m.days[k] = { l: 0, f: 0, s: 0 }); n.l = mx(n.l, o.l); n.f = mx(n.f, o.f); n.s = mx(n.s, o.s); }
   for(const k in older.hours || {}){ const o = older.hours[k], n = (m.hours || (m.hours = {}))[k] || (m.hours[k] = {}); for(const h in o) n[h] = mx(n[h], o[h]); }

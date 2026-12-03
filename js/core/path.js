@@ -1,7 +1,7 @@
 // Модель пути: этап диалога, секунды по этапам. Этапы переключает человек, не таймер.
-import { state, update } from './store.js?v=5aadd5247c';
-import { ensureBlocks } from './blocks.js?v=5aadd5247c';
-import { DIALOGS } from '../data/dialogs.js?v=5aadd5247c';
+import { state, update } from './store.js?v=165ba0f4ec';
+import { ensureBlocks } from './blocks.js?v=165ba0f4ec';
+import { DIALOGS } from '../data/dialogs.js?v=165ba0f4ec';
 
 export const STAGES = ['listen', 'follow', 'speak', 'exam', 'done'];
 export const DAY_GOAL_SEC = 3 * 3600;
@@ -61,6 +61,10 @@ export function toggleHeard(id, k){
 
 // Серия: дни подряд, в каждом из которых активного времени ≥ STREAK_MIN_SEC. Сегодняшний день ещё может «догнать» — серия не рвётся до конца дня.
 export const STREAK_MIN_SEC = 10 * 60;
+// EASY-START SPEC §1 (owner 3.12): the first 14 days (day 1 = state.startedAt) a day counts from 10 min; «минимум 1,5 ч» is not shown.
+export const EASY_DAYS = 14;
+export const startDay = () => { const s = state.startedAt; if(!s) return 1; const [y, m, d] = s.split('-').map(Number), t = new Date(); return Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(y, m - 1, d)) / 864e5) + 1; };
+export const easyStart = () => startDay() <= EASY_DAYS;
 export function streak(){
   let n = 0, off = 0;
   if(daySec(dstr(0)) < STREAK_MIN_SEC) off = -1;          // сегодня пока мало — считаем от вчера
