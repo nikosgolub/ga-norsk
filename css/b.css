@@ -905,3 +905,5 @@ button.ab-v:active{opacity:.55}
 .tab:not([aria-current=page]) .ti-l{max-width:none;opacity:1;font-size:var(--t-cap);line-height:var(--t-cap-lh);font-weight:500}
 .tab:not([aria-current=page]) .badge{top:-4px;right:calc(50% - 22px)}
 .pop-h:focus{outline:none}   /* C4: programmatic focus target only */
+/* Stage D (font SPEC, owner 3.12): translations in Wix Madefor Text italic 500 — line translations (Follow/Speak) and the word card. Nothing else. */
+.kl-tr,#kh .kl-tr,#kh.spv.tr-on .kl-tr,.wcard-tr{font-style:italic;font-weight:500}

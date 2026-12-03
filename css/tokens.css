@@ -34,9 +34,9 @@
 
   --paper:#F4F2EE;        /* подложка иллюстраций в обеих темах */
 
-  /* --- Типографика: 6 кеглей, интерфейс Manrope, норвежский Bricolage --- */
-  --f-ui:'Manrope',-apple-system,system-ui,sans-serif;
-  --f-no:'Bricolage Grotesque','Manrope',system-ui,sans-serif;
+  /* --- Типографика: 6 кеглей, интерфейс Wix Madefor Text, норвежский Bricolage --- */
+  --f-ui:'Wix Madefor Text',-apple-system,system-ui,sans-serif;
+  --f-no:'Bricolage Grotesque','Wix Madefor Text',system-ui,sans-serif;
   /* type scale (AD SCALE.md 2.12): size + paired line height; every text style is one of these */
   --t-cap:12px;--t-cap-lh:16px;      /* captions, strip labels, badges, speaker chips, axis labels */
   --t-sm:14px;--t-sm-lh:20px;        /* secondary text, meta, links, popup paragraphs, row subtitles */
