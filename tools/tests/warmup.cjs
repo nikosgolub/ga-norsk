@@ -12,11 +12,11 @@ run('warmup', async ({ ok, page }) => {
     const g = pop && await p.evaluate(() => {
       const c = document.querySelector('.pop-card[data-k=wu]'), R = e => e.getBoundingClientRect(), r = c.querySelector('.wu-r .rg');
       return { n: c.querySelectorAll('.wu-l li').length, title: c.querySelector('.pop-h').textContent.replace(/\s/g, ' '), ring: Math.round(R(r).width), t: c.querySelector('#wu-t').textContent,
-        main: c.querySelector('#pop-main').textContent, link: c.querySelector('#pop-link').textContent, off: c.querySelector('#wu-off').textContent.replace(/\s/g, ' '),
+        main: c.querySelector('#pop-main').textContent, link: !c.querySelector('#pop-link'), gap: Math.round(R(c.querySelector('#wu-off')).top - R(c.querySelector('#pop-main')).bottom), off: c.querySelector('#wu-off').textContent.replace(/\s/g, ' '),
         fit: R(c).bottom <= innerHeight && R(c).top >= 0 && c.scrollHeight <= c.clientHeight };
     });
-    ok(T + ': popup on Speak entry, 4 steps, 64 ring at 1:00, Начать / Пропустить / Больше не показывать, fits (' + JSON.stringify(g) + ')',
-      g && g.n === 4 && g.title === 'Разминка, 1 минута' && g.ring === 64 && g.t === '1:00' && g.main === 'Начать' && g.link === 'Пропустить' && g.off === 'Больше не показывать' && g.fit);
+    ok(T + ': popup on Speak entry, 4 steps, 64 ring at 1:00, Начать, no Пропустить, «Больше не показывать» 12 under the button, fits (' + JSON.stringify(g) + ')',
+      g && g.n === 4 && g.title === 'Разминка, 1 минута' && g.ring === 64 && g.t === '1:00' && g.main === 'Начать' && g.link && g.gap === 12 && g.off === 'Больше не показывать' && g.fit);
     if(w === 393 && scheme === 'light'){
       await p.click('#pop-main'); await p.waitForTimeout(1300);
       const r = await p.evaluate(() => [document.querySelector('#wu-t').textContent, document.querySelector('#pop-main').textContent, document.querySelector('.wu-r .arc').getAttribute('stroke-dashoffset') < document.querySelector('.wu-r .rg').dataset.c]);
@@ -29,10 +29,10 @@ run('warmup', async ({ ok, page }) => {
   }
   { // once a day; Skip keeps it on for tomorrow; Listen/Follow never show it
     const [ctx, p] = await page(st()); await toSpeak(p); await p.waitForSelector('.pop-card[data-k=wu]');
-    await p.click('#pop-link'); await p.waitForTimeout(300);
+    await p.click('#pop-x'); await p.waitForTimeout(300);
     const s = await saved(p);
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(700);
-    ok('Пропустить → closed; second Speak entry today: no popup; off not set (' + JSON.stringify(s) + ')', !(await p.$('.pop-card[data-k=wu]')) && !s.off && !!s.day);
+    ok('✕ → closed; second Speak entry today: no popup; off not set (' + JSON.stringify(s) + ')', !(await p.$('.pop-card[data-k=wu]')) && !s.off && !!s.day);
     await ctx.close();
   }
   { const [ctx, p] = await page(st({ day: '2026-01-01' })); await p.waitForSelector('#go'); await p.click('#go'); await p.waitForSelector('.hub');

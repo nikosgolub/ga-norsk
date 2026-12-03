@@ -2,7 +2,7 @@
 // next word and numbers to their units; typo(root) applies it to every text node of a rendered screen (Norwegian text is left alone).
 const NB = ' ';
 const SHORT = /(^|[\s(«"—])([А-Яа-яЁёA-Za-z]{1,3}) (?=\S)/g;                    // в / на / и / из / ты … + next word
-const UNIT = /(\d) (?=(ч|мин|сек|с|h|min|из|of|%|слов\w*|диалог\w*|дн\w*|блок\w*|раз\w*)(?![А-Яа-яA-Za-z]))/g;   // 5 ч, 12 мин, 3 из 6
+const UNIT = /(\d) (?=(ч|мин|сек|с|h|min|из|of|%|слов\w*|диалог\w*|дн\w*|блок\w*|раз\w*|круг\w*)(?![А-Яа-яA-Za-z]))/g;   // 5 ч, 12 мин, 3 из 6
 const NUMAFTER = /(из|of|ч|h|Блок|Block|блок\w*) (?=\d)/g;                       // из 6, 5 ч 12, Блок 3
 export function nbsp(t){
   if(!t || t.length < 3 || !/ /.test(t)) return t;

@@ -1,11 +1,11 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=51d58b8d2d';
-import { state } from '../core/store.js?v=51d58b8d2d';
-import { L } from '../core/i18n.js?v=51d58b8d2d';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=51d58b8d2d';
-import { DIALOGS } from '../data/dialogs.js?v=51d58b8d2d';
-import { nbTitle, numTitle } from './path.js?v=51d58b8d2d';
-import { rerender } from '../core/router.js?v=51d58b8d2d';
+import { register } from '../core/router.js?v=9014ac0cea';
+import { state } from '../core/store.js?v=9014ac0cea';
+import { L } from '../core/i18n.js?v=9014ac0cea';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=9014ac0cea';
+import { DIALOGS } from '../data/dialogs.js?v=9014ac0cea';
+import { nbTitle, numTitle } from './path.js?v=9014ac0cea';
+import { rerender } from '../core/router.js?v=9014ac0cea';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];

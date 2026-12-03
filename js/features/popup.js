@@ -1,10 +1,10 @@
 // Centred popup over the current screen (POPUPS SPEC 1.12): breaks, day goal, rest — and future «обращения»/rewards.
 // popup({ k, img, title, text, extra, primary: {label, on}, link: {label, on}, foot (html under the buttons), onClose }) → { el, set(opts), close() }
 // ✕, a tap on the backdrop, Telegram «Назад» and Esc all call onClose (the caller decides what closing means); close() just removes it.
-import { L } from '../core/i18n.js?v=51d58b8d2d';
-import { setOverlayBack } from '../core/router.js?v=51d58b8d2d';
-import { icon } from '../core/icons.js?v=51d58b8d2d';
-import { typo } from '../core/typo.js?v=51d58b8d2d';   // popups live outside #app, so the screen-level typo watcher never sees them
+import { L } from '../core/i18n.js?v=9014ac0cea';
+import { setOverlayBack } from '../core/router.js?v=9014ac0cea';
+import { icon } from '../core/icons.js?v=9014ac0cea';
+import { typo } from '../core/typo.js?v=9014ac0cea';   // popups live outside #app, so the screen-level typo watcher never sees them
 
 let cur = null;
 const X = icon('x', 16);
