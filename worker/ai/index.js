@@ -37,7 +37,9 @@ async function spend(kv, uid){
 }
 
 // Предпочитаемые модели. Если Google их переименует — воркер сам найдёт живую (см. discoverModels).
-const MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+// 3.12: 2.5-flash is retired (404) and the flash models return 503 «high demand» at peaks → a lite model is the fallback (Google's own suggestion).
+// lite goes first: answers in ~1 s and is enough for 1–3 sentence hints; the full flash models stay as fallbacks.
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash'];
 
 const BAD = /preview|exp|thinking|image|audio|tts|live|embedding|vision|learnlm|gemma/i;
 
@@ -296,7 +298,9 @@ export default {
     // 2) ничего из списка не подошло — спрашиваем у Google живые модели
     if (!tried.some(t => t.status === 429)) {
       const found = await discoverModels(env.GEMINI_KEY);
-      for (const model of found.slice(0, 4)) {
+      // untried models only; lite first: when the full flash models are overloaded, the lite ones usually still answer
+      const rest = found.filter(m => !seen.has(m)).sort((a, b) => (b.indexOf('lite') >= 0) - (a.indexOf('lite') >= 0));
+      for (const model of rest.slice(0, 4)) {
         if (seen.has(model)) continue;
         seen.add(model);
         let r;
