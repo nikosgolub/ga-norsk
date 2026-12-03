@@ -17,7 +17,7 @@ run('pron', async ({ ok, page }) => {
   let reply = 'Mamma, jeg er vaken!', delay = 0, n = 0;
   const route = p => p.route(/ga-stt\.nikosgolub\.workers\.dev/, async r => { n++; if(delay) await new Promise(x => setTimeout(x, delay)); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ text: reply, ms: 300 }) }).catch(() => {}); });
   const playLine = async (p, k = 0) => { await p.click('#kh .kl[data-k="' + k + '"] .kl-no'); await p.waitForFunction(k => !document.querySelector('#kh .kl[data-k="' + k + '"]').classList.contains('on'), k, { timeout: 8000 }); };
-  const res = (p, k = 0) => p.evaluate(k => { const l = document.querySelector('#kh .kl[data-k="' + k + '"]'), r = l.querySelector('.pr-r'); return { t: r ? r.textContent.replace(/\s/g, ' ') : null, cls: r ? r.className : '', h: r ? r.getBoundingClientRect().height : 0, miss: [...l.querySelectorAll('.kw.miss')].map(w => w.textContent + (w.classList.contains('pen') ? '+pen' : '')) }; }, k);
+  const res = (p, k = 0) => p.evaluate(k => { const l = document.querySelector('#kh .kl[data-k="' + k + '"]'), r = l.querySelector('.pr-r'); return { t: r ? r.textContent.replace(/\s/g, ' ') : null, cls: r ? r.className : '', h: r ? r.getBoundingClientRect().height : 0, miss: [...l.querySelectorAll('.kw.miss')].map(w => { const o = l.querySelector('.kw:not(.miss)'), pr = document.createElement('i'); pr.style.color = 'var(--ink-3)'; l.appendChild(pr); const c3 = getComputedStyle(pr).color; pr.remove(); return w.textContent + (w.classList.contains('pen') ? '+pen' : '') + (getComputedStyle(w).color === c3 && (!o || getComputedStyle(o).color !== c3) ? '+faded' : ''); }) }; }, k);
 
   { const [ctx, p] = await page(st(), { init: fakeMic }); await route(p); await toSpeak(p);
     const d = await p.evaluate(() => { const dock = document.querySelector('.dock'), btns = [...dock.querySelectorAll('button')].filter(b => b.getBoundingClientRect().width), h = document.querySelector('.sp-hint'), r = document.querySelector('.pr-row'), sw = document.querySelector('#pr'), k = document.querySelector('#kh .kl'), lab = r.querySelector('span'), cs = getComputedStyle(lab);
@@ -33,10 +33,10 @@ run('pron', async ({ ok, page }) => {
     ok('on: line ends → «Слушаю…» (' + w.t + ', ' + w.h + ') → «Всё слышно», no misses, same 20 height (' + JSON.stringify(a) + ')', w.t === 'Слушаю…' && w.h === 20 && a.t === 'Всё слышно' && a.h === 20 && !a.miss.length && n === 1);
     reply = 'Mamma er';
     await playLine(p); const cleared = !(await res(p)).t || (await res(p)).cls.includes('wait');
-    await p.evaluate(() => window.__speak()); await p.waitForSelector('#kh .pr-r.miss', { timeout: 8000 }); const m = await res(p);
-    ok('tap again = retry (old result cleared ' + cleared + ') → «Не расслышал: 2 слова», «jeg» «våken!» pen-underlined (' + JSON.stringify(m) + ')', cleared && m.t === 'Не расслышал: 2 слова' && m.miss.join() === 'jeg+pen,våken!+pen');
+    await p.evaluate(() => window.__speak()); await p.waitForSelector('#kh .pr-r.miss', { timeout: 8000 }); await p.waitForTimeout(300); const m = await res(p);
+    ok('tap again = retry (old result cleared ' + cleared + ') → «Не расслышал: 2 слова», «jeg» «våken!» faded to --ink-3, no pen underline (' + JSON.stringify(m) + ')', cleared && m.t === 'Не расслышал: 2 слова' && m.miss.join() === 'jeg+faded,våken!+faded');
     reply = 'Mamma jeg er våken'; await playLine(p); await p.evaluate(() => window.__speak()); await p.waitForSelector('#kh .pr-r.ok', { timeout: 8000 });
-    ok('retry clears the underlines', !(await res(p)).miss.length);
+    ok('retry clears the fade', !(await res(p)).miss.length);
     delay = 7000; const n0 = n;
     await playLine(p); await p.evaluate(() => window.__speak()); await p.waitForTimeout(9500);
     ok('no answer in 6 s → dropped silently (' + JSON.stringify(await res(p)) + ')', n === n0 + 1 && !(await res(p)).t);

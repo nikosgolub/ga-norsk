@@ -881,7 +881,6 @@ button.ab-v:active{opacity:.55}
 /* Pronunciation check on Speak (EASY-START §2, AD 3.12): one 14/20 line under the text — «Слушаю…» and the result share the height (nothing jumps);
    missed words carry the pen underline (.pen pa/pb/pc from HOW-TO §4), heard words stay --ink */
 #kh.spv .pr-r{margin:4px 0 0;height:20px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#kh.spv .kw.miss{color:var(--ink)}
 /* Reminder setting in Stats (EASY-START §3): switch 52×32 (knob 28), time field as the row value */
 .sw{position:relative;width:52px;height:32px;flex:none;border:0;border-radius:16px;padding:0;background:var(--pill-fill);cursor:pointer;transition:background 200ms var(--ease);-webkit-tap-highlight-color:transparent}
 .sw i{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,20,40,.25);transition:transform 200ms var(--ease)}
@@ -898,3 +897,4 @@ button.ab-v:active{opacity:.55}
 @media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
 .pop-card[data-k=rm] .rm-row{margin:16px 8px 0;border-top:1px solid var(--line)}   /* reminder offer: the Stats time row inside the popup (owner 3.12) */
 .pop-card[data-k=rm] .pop-h{margin-right:48px}   /* no image: the title sits beside ✕ (3.12: «занятиях?» ran under it at 375) */
+#kh.spv .kw.miss,#kh.spv .kl.on .kw.miss{color:var(--ink-3);-webkit-text-fill-color:var(--ink-3);transition:color 200ms var(--ease)}   /* pronunciation check: a missed word fades (AD 3.12), no underline — that is the emoji-card marker */

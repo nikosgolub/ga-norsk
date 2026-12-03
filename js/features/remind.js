@@ -1,12 +1,12 @@
 // Morning reminder (EASY-START §3, AD 3.12): the bot @ganorsk_app writes once a morning «Доброе утро! …» (worker/remind).
 // state.remind = { on, t: 'HH:MM', tz, asked, done: local day reported as counted }. Off by default; offered once after the first counted day.
 // Enabling asks Telegram for write access (requestWriteAccess) inside the tap; declined → stays off, no message. Test hooks: __gaInit, __gaWrite.
-import { L } from '../core/i18n.js?v=ff793535ca';
-import { state, update, subscribe } from '../core/store.js?v=ff793535ca';
-import { TG, inTelegram } from '../core/tg.js?v=ff793535ca';
-import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=ff793535ca';
-import { popup, popupOpen, closePopup } from './popup.js?v=ff793535ca';
-import { icon } from '../core/icons.js?v=ff793535ca';
+import { L } from '../core/i18n.js?v=9acb8eb664';
+import { state, update, subscribe } from '../core/store.js?v=9acb8eb664';
+import { TG, inTelegram } from '../core/tg.js?v=9acb8eb664';
+import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=9acb8eb664';
+import { popup, popupOpen, closePopup } from './popup.js?v=9acb8eb664';
+import { icon } from '../core/icons.js?v=9acb8eb664';
 
 export const REMIND_URL = 'https://ga-remind.nikosgolub.workers.dev';
 export const DEFAULT_T = '07:30';

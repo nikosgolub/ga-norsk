@@ -2,10 +2,9 @@
 // a tapped line plays once → at its natural end the mic records the user's repeat (exam/rec.js) → Whisper (worker/stt) → the line's missed
 // words get the pen underline, one result line under the text: «Всё слышно» / «Не расслышал: N слова». No score, no percentages.
 // Silence, a network error or no answer within 6 s → the result is dropped silently. A new tap on any line cancels the take in flight.
-import { L } from '../core/i18n.js?v=ff793535ca';
-import { openMic, record, transcribe } from '../exam/rec.js?v=ff793535ca';
-import { score } from '../exam/score.js?v=ff793535ca';
-import { penOf } from './emoji.js?v=ff793535ca';
+import { L } from '../core/i18n.js?v=9acb8eb664';
+import { openMic, record, transcribe } from '../exam/rec.js?v=9acb8eb664';
+import { score } from '../exam/score.js?v=9acb8eb664';
 
 export const TIMEOUT = 6000;
 const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'слово' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'слова' : 'слов';
@@ -23,7 +22,7 @@ export function pronCheck({ host, words }){
   const clear = el => {
     if(!el) return;
     const r = el.querySelector('.pr-r'); if(r) r.remove();
-    el.querySelectorAll('.kw.miss').forEach(w => w.classList.remove('miss', 'pen', 'pa', 'pb', 'pc'));
+    el.querySelectorAll('.kw.miss').forEach(w => w.classList.remove('miss'));
   };
   function cancel(){ gen++; if(rec){ try{ rec.stop(); }catch(e){} rec = null; } host.querySelectorAll('.pr-r.wait').forEach(r => r.remove()); }
   async function take(k){
@@ -42,7 +41,7 @@ export function pronCheck({ host, words }){
       const s = score(words(k).join(' '), t.text);
       if(!t.text || !s.hit) return drop();                          // heard nothing usable: say nothing (Whisper on noise, a cough)
       const kws = el.querySelectorAll('.kw'); let miss = 0;
-      s.tokens.forEach((x, j) => { if(x.ok === false && kws[j]){ miss++; kws[j].classList.add('miss', 'pen', penOf(x.t)); } });
+      s.tokens.forEach((x, j) => { if(x.ok === false && kws[j]){ miss++; kws[j].classList.add('miss'); } });   // AD 3.12: faded = not heard; the pen underline belongs to emoji-card words
       out(el, resultText(miss), miss ? 'miss' : 'ok');
     }catch(e){ drop(); }
   }
