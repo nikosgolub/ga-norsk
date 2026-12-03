@@ -906,4 +906,5 @@ button.ab-v:active{opacity:.55}
 .tab:not([aria-current=page]) .badge{top:-4px;right:calc(50% - 22px)}
 .pop-h:focus{outline:none}   /* C4: programmatic focus target only */
 /* Stage D (font SPEC, owner 3.12): translations in Wix Madefor Text italic 500 — line translations (Follow/Speak) and the word card. Nothing else. */
-.kl-tr,#kh .kl-tr,#kh.spv.tr-on .kl-tr,.wcard-tr{font-style:italic;font-weight:500}
+/* AD 3.12 rule: Russian translation italic 500, Norwegian upright — also the review answer and the Russian line of Cards word rows (lesson rows stay upright) */
+.kl-tr,#kh .kl-tr,#kh.spv.tr-on .kl-tr,.wcard-tr,.rcard .rr,.clist .crow:not(.fold) .ctx-b > span{font-style:italic;font-weight:500}

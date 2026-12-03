@@ -12,5 +12,9 @@ run('font', async ({ ok, page }) => {
   ok('line translation (.kl-tr) is italic 500 and the true italic face loaded (' + JSON.stringify(tr) + ')', tr.style === 'italic' && tr.w === '500' && tr.loaded);
   const wc = await p.evaluate(() => { const d = document.createElement('div'); d.className = 'wcard-tr'; document.body.append(d); const s = getComputedStyle(d), r = { style: s.fontStyle, w: s.fontWeight }; d.remove(); return r; });
   ok('word card translation (.wcard-tr) is italic 500 (' + JSON.stringify(wc) + ')', wc.style === 'italic' && wc.w === '500');
+  const more = await p.evaluate(() => { const h = document.createElement('div'); h.innerHTML = '<div class="rcard"><div class="rr">дом</div></div><div class="clist"><div class="crow"><span class="ctx-b"><b>hus</b><span>дом</span><em>et hus</em></span></div><div class="crow fold"><span class="ctx-b"><b>01</b><span>40 слов</span></span></div></div>'; document.body.append(h);
+    const cs = sel => { const s = getComputedStyle(h.querySelector(sel)); return s.fontStyle + ' ' + s.fontWeight; }, r = { rr: cs('.rr'), word: cs('.crow:not(.fold) .ctx-b > span'), nb: cs('.crow:not(.fold) .ctx-b b'), ex: cs('.ctx-b em'), lesson: cs('.crow.fold .ctx-b > span') }; h.remove(); return r; });
+  ok('review answer + Russian line of word rows italic 500; nb word, example and lesson rows upright (' + JSON.stringify(more) + ')',
+    more.rr === 'italic 500' && more.word === 'italic 500' && /^normal/.test(more.nb) && /^normal/.test(more.ex) && /^normal/.test(more.lesson));
   await ctx.close();
 });
