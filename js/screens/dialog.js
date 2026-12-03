@@ -2,30 +2,30 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=e57aedc624';
-import { cover } from '../data/covers.js?v=e57aedc624';
-import { register, back, go } from '../core/router.js?v=e57aedc624';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=e57aedc624';
-import { state, update } from '../core/store.js?v=e57aedc624';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=e57aedc624';
-import * as P from '../core/player.js?v=e57aedc624';
-import { endBlock } from '../core/player.js?v=e57aedc624';
-import { karaoke } from '../features/karaoke.js?v=e57aedc624';
-import { speakView } from '../features/speakview.js?v=e57aedc624';
-import { warmup } from '../features/warmup.js?v=e57aedc624';
-import { pronCheck } from '../features/pron.js?v=e57aedc624';
-import { openMic, closeMic } from '../exam/rec.js?v=e57aedc624';
-import { buzz, swipes } from '../core/tg.js?v=e57aedc624';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=e57aedc624';
-import { toast } from '../features/toast.js?v=e57aedc624';
-import { hint, seen, markSeen } from '../features/hints.js?v=e57aedc624';
-import { BUILD } from '../core/build.js?v=e57aedc624';
-import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=e57aedc624';
-import { TASK_LABEL } from './hub.js?v=e57aedc624';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=e57aedc624';
-import { ringSVG, setRing } from '../core/ring.js?v=e57aedc624';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=e57aedc624';
-import { icon } from '../core/icons.js?v=e57aedc624';
+import { DIALOGS } from '../data/dialogs.js?v=ff793535ca';
+import { cover } from '../data/covers.js?v=ff793535ca';
+import { register, back, go } from '../core/router.js?v=ff793535ca';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=ff793535ca';
+import { state, update } from '../core/store.js?v=ff793535ca';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=ff793535ca';
+import * as P from '../core/player.js?v=ff793535ca';
+import { endBlock } from '../core/player.js?v=ff793535ca';
+import { karaoke } from '../features/karaoke.js?v=ff793535ca';
+import { speakView } from '../features/speakview.js?v=ff793535ca';
+import { warmup } from '../features/warmup.js?v=ff793535ca';
+import { pronCheck } from '../features/pron.js?v=ff793535ca';
+import { openMic, closeMic } from '../exam/rec.js?v=ff793535ca';
+import { buzz, swipes } from '../core/tg.js?v=ff793535ca';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=ff793535ca';
+import { toast } from '../features/toast.js?v=ff793535ca';
+import { hint, seen, markSeen } from '../features/hints.js?v=ff793535ca';
+import { BUILD } from '../core/build.js?v=ff793535ca';
+import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=ff793535ca';
+import { TASK_LABEL } from './hub.js?v=ff793535ca';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=ff793535ca';
+import { ringSVG, setRing } from '../core/ring.js?v=ff793535ca';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=ff793535ca';
+import { icon } from '../core/icons.js?v=ff793535ca';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = icon('play', 28);
@@ -36,7 +36,6 @@ const ICON = {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TR_ICON = icon('languages');
-const PR_ICON = icon('mic-vocal');
 register('dialog', (app, { i, task, autoplay }) => {
   const d = DIALOGS[i];
   const mode = ['listen', 'follow', 'speak'].includes(task) ? task : recTask(d.id);
@@ -72,7 +71,6 @@ register('dialog', (app, { i, task, autoplay }) => {
         (mode === 'listen' ? listenBody(total) : followBody()) +
         '<div class="dock glass" id="dock">' +
           (mode === 'listen' ? '' : '<button class="tr-btn' + (showTr ? ' on' : '') + '" id="tr" aria-label="' + L('Перевод', 'Translate') + '" aria-pressed="' + showTr + '">' + TR_ICON + '</button>') +   // AD 2.12: no text on Listen → no translate button there   // SHEET-HEADER SPEC 2.12: translate takes the old speed slot; no speed at all (owner rule)
-          (speak ? '<button class="tr-btn pr-btn' + (state.pron ? ' on' : '') + '" id="pr" aria-label="' + L('Проверять произношение', 'Check pronunciation') + '" aria-pressed="' + !!state.pron + '">' + PR_ICON + '</button>' : '') +   // EASY-START §2: next to translate, same toggle style
           (speak ? '<div class="dmid sp-mid"><p class="sp-st" id="spst"></p></div><button class="play sp-go" id="play"></button>'   // SPEAK-SPEC §4: session timer only, never audio
             : '<div class="dmid"><div class="pl-track" id="trk"><i id="fill"></i><b id="thumb"></b></div><div class="tm-row"><span class="tm" id="cur">0:00</span><span class="tm" id="rem">−0:00</span></div></div>' +
               '<button class="play" id="play" aria-label="' + L('Играть', 'Play') + '">' + (audio.paused ? PLAY : PAUSE) + '</button>') +
@@ -120,7 +118,8 @@ register('dialog', (app, { i, task, autoplay }) => {
     if(!counted){ counted = true; update(s => { s.followOpens = (s.followOpens || 0) + 1; }); }
     const hint = speak && (st.sec.s || 0) < 600 ? '<p class="hint1 sp-hint">' + L('Говори вслух. Диктор — только по нажатию на строку.', 'Speak on your own, aloud. The speaker plays only when you tap a line.') + '</p>' : '';   // SPEAK-SPEC §6: first ~10 min
     return '<div class="sheet"><div class="sheet-in" id="sc">' +
-      hint + (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') +
+      hint + (speak ? '<div class="pr-row"><span id="pr-l">' + L('Проверять произношение', 'Check pronunciation') + '</span><button class="sw" id="pr" role="switch" aria-checked="' + !!state.pron + '" aria-labelledby="pr-l"><i></i></button></div>' : '') +   // AD 3.12 (owner: two mic buttons in the dock): a labelled switch under the instruction, not a dock toggle
+      (offline ? '<p class="tip">' + L('Нет меток слов: подсветка недоступна, звук работает.', 'No word timings: highlighting unavailable, audio works.') + '</p>' : '') +
       '<div id="kh"></div>' +
       '<div class="mastered" aria-hidden="true"></div>' +   // the full-width band under the lines stays (it runs behind the player); its plate moved to the hub
       '</div></div>';
@@ -129,7 +128,6 @@ register('dialog', (app, { i, task, autoplay }) => {
   // first-meet hints (HOW-TO SPEC §1): Follow → «tap a word» (skipped once there are cards), on a later open → the translate button; Speak → «tap a line»
   function firstHints(){
     const firstLine = () => [...app.querySelectorAll('#kh .kl')].find(l => { const r = l.getBoundingClientRect(); return r.height && r.top > 80 && r.bottom < innerHeight - 200; });
-    if(speak && seen('speak-line')) return hint('pron-toggle', () => app.querySelector('#pr'), { ru: ['Проверка произношения', 'Повтори строку — покажу пропуски'], en: ['Pronunciation check', 'Repeat the line — I show what I missed'], round: true, pass: '#pr' });
     if(speak) return hint('speak-line', firstLine, { ru: ['Нажми на строку — прозвучит только она', 'Послушай и повтори вслух сам'], en: ['Tap a line to hear just that line', 'Listen, then say it aloud yourself'], pass: '#kh .kl' });
     if(!seen('follow-word') && !state.cards.list.length) return hint('follow-word', firstLine, { ru: ['Нажми на любое слово — перевод, звук и карточка', 'Слово сохранится в «Мои карточки»'], en: ['Tap any word for translation, sound and a card', 'The word is saved to My cards'], pass: '#kh .kw' });
     markSeen('follow-word');
@@ -142,7 +140,7 @@ register('dialog', (app, { i, task, autoplay }) => {
     // «Перевод» only flips a class: no re-render of the lines (rebuilding 20 blurred lines froze iPhones)
     const trb = q('#tr'); if(trb) trb.onclick = () => { showTr = !showTr; trb.classList.toggle('on', showTr); trb.setAttribute('aria-pressed', showTr); const kh = app.querySelector('#kh'); if(kh) kh.classList.toggle('tr-on', showTr); };
     const prb = q('#pr'); if(prb) prb.onclick = async () => {
-      const on = !state.pron, set = v => { update(s => { s.pron = v; }); prb.classList.toggle('on', v); prb.setAttribute('aria-pressed', v); };
+      const on = !state.pron, set = v => { update(s => { s.pron = v; }); prb.setAttribute('aria-checked', v); };
       buzz('select');
       if(!on){ set(false); if(pc) pc.cancel(); closeMic(); return; }
       set(true);                                                  // optimistic: the mic prompt opens now, inside this tap
@@ -223,7 +221,7 @@ register('dialog', (app, { i, task, autoplay }) => {
     }
     const el = app.querySelector('#spst'); if(!el) return;
     const t = sessShown + (sessOn === null ? 0 : (performance.now() - sessOn) / 1000);
-    const h = sessOn !== null ? L('Говоришь', 'Speaking') + ' · <b>' + mmss(t) + '</b>' : t >= 1 ? L('Пауза', 'Paused') + ' · <b>' + mmss(t) + '</b>' : L('Нажми и говори', 'Tap and speak');
+    const h = sessOn !== null ? L('Говоришь', 'Speaking') + ' · <b>' + mmss(t) + '</b>' : t >= 1 ? L('Пауза', 'Paused') + ' · <b>' + mmss(t) + '</b>' : L('Нажми, когда начнёшь говорить', 'Tap when you start speaking');
     if(el.innerHTML !== h) el.innerHTML = h;
   }
   // owner 2.12: Follow needs the text on screen — app hidden or screen left → pause (no Follow time without the text); Listen keeps playing

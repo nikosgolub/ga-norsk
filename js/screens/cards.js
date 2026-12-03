@@ -1,18 +1,18 @@
 // «Мои карточки»: повторение (главное действие), список, добавление за «+», удаление с «Отменить».
-import { register, go, back, rerender } from '../core/router.js?v=e57aedc624';
-import { L, wordsN } from '../core/i18n.js?v=e57aedc624';
-import * as cards from '../features/cards.js?v=e57aedc624';
-import { buzz } from '../core/tg.js?v=e57aedc624';
-import { toast } from '../features/toast.js?v=e57aedc624';
-import { update } from '../core/store.js?v=e57aedc624';
-import { DIALOGS } from '../data/dialogs.js?v=e57aedc624';
-import { cover } from '../data/covers.js?v=e57aedc624';
-import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=e57aedc624';
-import { playWord, stopWord } from '../features/wordaudio.js?v=e57aedc624';
-import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=e57aedc624';
-import { openSheet, closeSheet } from '../features/wordcard.js?v=e57aedc624';
-import { emKey, emojiOf } from '../features/emoji.js?v=e57aedc624';
-import { icon } from '../core/icons.js?v=e57aedc624';
+import { register, go, back, rerender } from '../core/router.js?v=ff793535ca';
+import { L, wordsN } from '../core/i18n.js?v=ff793535ca';
+import * as cards from '../features/cards.js?v=ff793535ca';
+import { buzz } from '../core/tg.js?v=ff793535ca';
+import { toast } from '../features/toast.js?v=ff793535ca';
+import { update } from '../core/store.js?v=ff793535ca';
+import { DIALOGS } from '../data/dialogs.js?v=ff793535ca';
+import { cover } from '../data/covers.js?v=ff793535ca';
+import { nbTitle, numTitle, dnSpan, dnum } from './path.js?v=ff793535ca';
+import { playWord, stopWord } from '../features/wordaudio.js?v=ff793535ca';
+import { findLine, playContext, stopContext } from '../features/ctxaudio.js?v=ff793535ca';
+import { openSheet, closeSheet } from '../features/wordcard.js?v=ff793535ca';
+import { emKey, emojiOf } from '../features/emoji.js?v=ff793535ca';
+import { icon } from '../core/icons.js?v=ff793535ca';
 let tab = 'learn';   // «Изучаю» / «Знаю» — kept for the session
 
 const ctxText = s => String(s || '').replace(/^[–-]\s*/, '').replace(/^[^:]{1,24}:\s*/, '');   // no speaker names in contexts

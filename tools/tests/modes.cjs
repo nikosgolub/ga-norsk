@@ -21,7 +21,7 @@ run('modes', async ({ ok, page }) => {
     await p.click('#bk'); await p.waitForSelector('.hub'); await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(800);
     const S = await p.evaluate(() => { const a = [...document.querySelectorAll('audio')]; return { tr: document.querySelector('#kh').classList.contains('tr-on'), seg: !!document.querySelector('.seg-s, .roles'), trk: !!document.querySelector('#trk'), on: !!document.querySelector('#kh .kl.on'),
       hint: (document.querySelector('.sp-hint') || {}).textContent || '', mic: document.querySelector('#play').getAttribute('aria-label'), st: document.querySelector('#spst').textContent, words: !!document.querySelector('.more-btn') }; });
-    ok(T + ': Говорить: silent text view, no mode switch / roles / progress bar / «…», first-visit hint, «Я говорю»', !S.tr && !S.seg && !S.trk && !S.on && !S.words && /^Говори вслух\. Диктор/.test(N(S.hint)) && S.mic === 'Я говорю' && /Нажми и говори/.test(N(S.st)));
+    ok(T + ': Говорить: silent text view, no mode switch / roles / progress bar / «…», first-visit hint, «Я говорю»', !S.tr && !S.seg && !S.trk && !S.on && !S.words && /^Говори вслух\. Диктор/.test(N(S.hint)) && S.mic === 'Я говорю' && /Нажми, когда начнёшь говорить/.test(N(S.st)));
     ok(T + ': Говорить: audio is paused on open (even after Слушать played)', await p.evaluate(() => { const P = window.__gaAudio && window.__gaAudio(); return !P || P.paused; }));
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/speak-' + scheme + '.png' });
     if(scheme === 'light' && w === 393){

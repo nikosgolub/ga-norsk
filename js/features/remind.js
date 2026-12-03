@@ -1,11 +1,12 @@
 // Morning reminder (EASY-START §3, AD 3.12): the bot @ganorsk_app writes once a morning «Доброе утро! …» (worker/remind).
 // state.remind = { on, t: 'HH:MM', tz, asked, done: local day reported as counted }. Off by default; offered once after the first counted day.
 // Enabling asks Telegram for write access (requestWriteAccess) inside the tap; declined → stays off, no message. Test hooks: __gaInit, __gaWrite.
-import { L } from '../core/i18n.js?v=e57aedc624';
-import { state, update, subscribe } from '../core/store.js?v=e57aedc624';
-import { TG, inTelegram } from '../core/tg.js?v=e57aedc624';
-import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=e57aedc624';
-import { popup, popupOpen, closePopup } from './popup.js?v=e57aedc624';
+import { L } from '../core/i18n.js?v=ff793535ca';
+import { state, update, subscribe } from '../core/store.js?v=ff793535ca';
+import { TG, inTelegram } from '../core/tg.js?v=ff793535ca';
+import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=ff793535ca';
+import { popup, popupOpen, closePopup } from './popup.js?v=ff793535ca';
+import { icon } from '../core/icons.js?v=ff793535ca';
 
 export const REMIND_URL = 'https://ga-remind.nikosgolub.workers.dev';
 export const DEFAULT_T = '07:30';
@@ -26,7 +27,7 @@ function writeAccess(){
 export const remindAvailable = () => !!init();
 // AD 3.12 (owner: «не вижу, где выбрать время»): one time row for Stats and the offer popup — always visible, the WHOLE row (≥48) is the
 // picker: a transparent <input type=time> stretched over it (iOS opens the wheel on a direct tap); showPicker() where supported as a fallback.
-export const timeRowHTML = (id, t, off, cls) => '<label class="srow rm-tr' + (off ? ' off' : '') + (cls ? ' ' + cls : '') + '"><span>' + L('Время', 'Time') + '</span><b class="rm-v">' + t + '</b>' +
+export const timeRowHTML = (id, t, off, cls) => '<label class="srow rm-tr' + (off ? ' off' : '') + (cls ? ' ' + cls : '') + '"><span>' + L('Время', 'Time') + '</span><b class="rm-v">' + t + '</b><i class="rm-ic" aria-hidden="true">' + icon('clock', 16) + '</i>' +
   '<input class="rm-t" id="' + id + '" type="time" value="' + t + '" aria-label="' + L('Время напоминания', 'Reminder time') + '"></label>';
 export function bindTimeRow(root, id, onPick){
   const t = root.querySelector('#' + id); if(!t) return;
