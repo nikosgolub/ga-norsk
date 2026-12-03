@@ -1,0 +1,12 @@
+# Morning reminder (EASY-START §3): opt-in from the app (signed initData), cron every 15 min sends one bot message a day.
+# Deploy: cd worker/remind && npx wrangler@4 deploy. Secrets: BOT_TOKEN (@ganorsk_app).
+name = "ga-remind"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "SUBS"
+id = "6d5de590b11e4dbd941090252dac00ee"

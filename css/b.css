@@ -881,3 +881,12 @@ button.ab-v:active{opacity:.55}
 #kh.spv .pr-r{margin:4px 0 0;height:20px;font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #kh.spv .kw.miss{color:var(--ink)}
 .dock .pr-btn{margin-left:-8px}   /* translate + check read as one pair: 8 between them, the dock gap elsewhere */
+/* Reminder setting in Stats (EASY-START §3): switch 52×32 (knob 28), time field as the row value */
+.sw{position:relative;width:52px;height:32px;flex:none;border:0;border-radius:16px;padding:0;background:var(--pill-fill);cursor:pointer;transition:background 200ms var(--ease);-webkit-tap-highlight-color:transparent}
+.sw i{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,20,40,.25);transition:transform 200ms var(--ease)}
+.sw[aria-checked=true]{background:var(--accent)}
+.sw[aria-checked=true] i{transform:translateX(20px)}
+.sw:disabled{opacity:.6}
+:root:not(.theme-light) .sw:not([aria-checked=true]){background:#4A4A5A}
+.rm-t{border:0;background:none;padding:0;font-family:inherit;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;color-scheme:light dark}
+@media (prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}

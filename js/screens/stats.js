@@ -1,11 +1,13 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=9098a4a0db';
-import { state } from '../core/store.js?v=9098a4a0db';
-import { L } from '../core/i18n.js?v=9098a4a0db';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=9098a4a0db';
-import { DIALOGS } from '../data/dialogs.js?v=9098a4a0db';
-import { nbTitle, numTitle } from './path.js?v=9098a4a0db';
-import { rerender } from '../core/router.js?v=9098a4a0db';
+import { register } from '../core/router.js?v=1c44960691';
+import { state } from '../core/store.js?v=1c44960691';
+import { L } from '../core/i18n.js?v=1c44960691';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=1c44960691';
+import { DIALOGS } from '../data/dialogs.js?v=1c44960691';
+import { nbTitle, numTitle } from './path.js?v=1c44960691';
+import { rerender } from '../core/router.js?v=1c44960691';
+import { enable, disable, setTime, remindAvailable, DEFAULT_T } from '../features/remind.js?v=1c44960691';
+import { buzz } from '../core/tg.js?v=1c44960691';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];
@@ -85,6 +87,18 @@ function chart(c){
     '</div><div class="slabs">' + c.bars.map(b => '<span>' + b.lab + '</span>').join('') + '</div></div>';
 }
 
+// EASY-START §3: morning reminder setting (bot message), only inside Telegram
+const rm = () => state.remind || {};
+const remindHTML = () => !remindAvailable() ? '' :
+  '<h2 class="sh2">' + L('Напоминание', 'Reminder') + '</h2>' +
+  '<div class="srow"><span>' + L('Напоминать утром', 'Morning reminder') + '</span><button class="sw" id="rm-sw" role="switch" aria-checked="' + !!rm().on + '" aria-label="' + L('Напоминать утром', 'Morning reminder') + '"><i></i></button></div>' +
+  (rm().on ? '<div class="srow"><span>' + L('Время', 'Time') + '</span><input class="rm-t" id="rm-t" type="time" value="' + (rm().t || DEFAULT_T) + '" aria-label="' + L('Время напоминания', 'Reminder time') + '"></div>' : '');
+function bindRemind(app){
+  const sw = app.querySelector('#rm-sw'); if(!sw) return;
+  sw.onclick = async () => { buzz('select'); const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', on); sw.disabled = true;
+    if(on) await enable(); else await disable(); sw.disabled = false; rerender(); };   // declined write access → enable() leaves it off, the switch flips back
+  const t = app.querySelector('#rm-t'); if(t) t.onchange = () => { if(/^\d\d:\d\d$/.test(t.value)) setTime(t.value); };
+}
 register('stats', app => {
   const c = build(per);
   const rows = c.rows.map(r => '<div class="srow"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
@@ -98,7 +112,8 @@ register('stats', app => {
   }
   app.innerHTML = '<h1 class="h1 pg-t">' + L('Статистика', 'Statistics') + '</h1>' +
     '<div class="sseg" role="tablist">' + PERIODS.map(p => '<button role="tab" data-p="' + p[0] + '" aria-selected="' + (per === p[0]) + '">' + L(p[1], p[2]) + '</button>').join('') + '</div>' +
-    '<p class="slab">' + c.label + '</p><p class="stot">' + dur(c.total) + '</p><p class="scmp">' + c.cmp + '</p>' + chart(c) + '<div class="srows">' + rows + '</div>' + below;
+    '<p class="slab">' + c.label + '</p><p class="stot">' + dur(c.total) + '</p><p class="scmp">' + c.cmp + '</p>' + chart(c) + '<div class="srows">' + rows + '</div>' + below + remindHTML();
   app.querySelectorAll('.sseg [data-p]').forEach(b => { b.onclick = () => { per = b.dataset.p; rerender(); }; });
+  bindRemind(app);
   return null;
 });
