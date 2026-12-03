@@ -22,6 +22,8 @@ run('pron', async ({ ok, page }) => {
   { const [ctx, p] = await page(st(), { init: fakeMic }); await route(p); await toSpeak(p);
     const d = await p.evaluate(() => { const a = document.querySelector('#tr').getBoundingClientRect(), b = document.querySelector('#pr').getBoundingClientRect(); return { pressed: document.querySelector('#pr').getAttribute('aria-pressed'), gap: Math.round(b.left - a.right), w: b.width }; });
     ok('dock: toggle right of translate, 48, 8 apart, off by default (' + JSON.stringify(d) + ')', d.pressed === 'false' && d.gap === 8 && d.w === 48);
+    const lines = await p.evaluate(() => { const e = document.querySelector('#spst'); return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)); });
+    ok('idle dock copy «Нажми и говори» on ≤2 lines (' + lines + ')', /Нажми\sи\sговори/.test(await p.textContent('#spst')) && lines <= 2);
     await playLine(p); await p.waitForTimeout(1500);
     ok('off: a line tap plays and sends nothing, shows nothing (' + n + ')', n === 0 && !(await res(p)).t);
     await p.click('#pr'); await p.waitForTimeout(300);

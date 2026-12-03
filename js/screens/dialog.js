@@ -2,30 +2,30 @@
 // «Говорить» (SPEAK-SPEC 1.12: the person speaks alone; silent text, a tap plays one line; the dock runs the session timer). The hub picks the task;
 // No «Готово» and no done state (EXAM-SPEC §0, owner 1.12): the tasks are three ways to practise; the exam is the only check.
 // Звук — синглтон (core/player.js): уход с экрана его не останавливает.
-import { DIALOGS } from '../data/dialogs.js?v=663ebba108';
-import { cover } from '../data/covers.js?v=663ebba108';
-import { register, back, go } from '../core/router.js?v=663ebba108';
-import { L, fmtDur, fmtLive } from '../core/i18n.js?v=663ebba108';
-import { state, update } from '../core/store.js?v=663ebba108';
-import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=663ebba108';
-import * as P from '../core/player.js?v=663ebba108';
-import { endBlock } from '../core/player.js?v=663ebba108';
-import { karaoke } from '../features/karaoke.js?v=663ebba108';
-import { speakView } from '../features/speakview.js?v=663ebba108';
-import { warmup } from '../features/warmup.js?v=663ebba108';
-import { pronCheck } from '../features/pron.js?v=663ebba108';
-import { openMic, closeMic } from '../exam/rec.js?v=663ebba108';
-import { buzz, swipes } from '../core/tg.js?v=663ebba108';
-import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=663ebba108';
-import { toast } from '../features/toast.js?v=663ebba108';
-import { hint, seen, markSeen } from '../features/hints.js?v=663ebba108';
-import { BUILD } from '../core/build.js?v=663ebba108';
-import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=663ebba108';
-import { TASK_LABEL } from './hub.js?v=663ebba108';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=663ebba108';
-import { ringSVG, setRing } from '../core/ring.js?v=663ebba108';
-import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=663ebba108';
-import { icon } from '../core/icons.js?v=663ebba108';
+import { DIALOGS } from '../data/dialogs.js?v=9098a4a0db';
+import { cover } from '../data/covers.js?v=9098a4a0db';
+import { register, back, go } from '../core/router.js?v=9098a4a0db';
+import { L, fmtDur, fmtLive } from '../core/i18n.js?v=9098a4a0db';
+import { state, update } from '../core/store.js?v=9098a4a0db';
+import { dlgState, dlgTotal, addTime, recTask, setLast } from '../core/path.js?v=9098a4a0db';
+import * as P from '../core/player.js?v=9098a4a0db';
+import { endBlock } from '../core/player.js?v=9098a4a0db';
+import { karaoke } from '../features/karaoke.js?v=9098a4a0db';
+import { speakView } from '../features/speakview.js?v=9098a4a0db';
+import { warmup } from '../features/warmup.js?v=9098a4a0db';
+import { pronCheck } from '../features/pron.js?v=9098a4a0db';
+import { openMic, closeMic } from '../exam/rec.js?v=9098a4a0db';
+import { buzz, swipes } from '../core/tg.js?v=9098a4a0db';
+import { openWordCard, openSheet, closeSheet } from '../features/wordcard.js?v=9098a4a0db';
+import { toast } from '../features/toast.js?v=9098a4a0db';
+import { hint, seen, markSeen } from '../features/hints.js?v=9098a4a0db';
+import { BUILD } from '../core/build.js?v=9098a4a0db';
+import { nbTitle, ruTitle, numTitle, dnum } from './path.js?v=9098a4a0db';
+import { TASK_LABEL } from './hub.js?v=9098a4a0db';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote } from './blocks.js?v=9098a4a0db';
+import { ringSVG, setRing } from '../core/ring.js?v=9098a4a0db';
+import { number, remaining, blockLen, dayDone } from '../core/blocks.js?v=9098a4a0db';
+import { icon } from '../core/icons.js?v=9098a4a0db';
 
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const PLAY = icon('play', 28);
@@ -223,7 +223,7 @@ register('dialog', (app, { i, task, autoplay }) => {
     }
     const el = app.querySelector('#spst'); if(!el) return;
     const t = sessShown + (sessOn === null ? 0 : (performance.now() - sessOn) / 1000);
-    const h = sessOn !== null ? L('Говоришь', 'Speaking') + ' · <b>' + mmss(t) + '</b>' : t >= 1 ? L('Пауза', 'Paused') + ' · <b>' + mmss(t) + '</b>' : L('Нажми, когда начнёшь говорить', 'Tap when you start speaking');
+    const h = sessOn !== null ? L('Говоришь', 'Speaking') + ' · <b>' + mmss(t) + '</b>' : t >= 1 ? L('Пауза', 'Paused') + ' · <b>' + mmss(t) + '</b>' : L('Нажми и говори', 'Tap and speak');
     if(el.innerHTML !== h) el.innerHTML = h;
   }
   // owner 2.12: Follow needs the text on screen — app hidden or screen left → pause (no Follow time without the text); Listen keeps playing

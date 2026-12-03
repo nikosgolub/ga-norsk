@@ -1,4 +1,4 @@
-import { TG, inTelegram } from '../core/tg.js?v=663ebba108';
+import { TG, inTelegram } from '../core/tg.js?v=9098a4a0db';
 // Microphone capture for the exam: raw PCM through Web Audio (no MediaRecorder: iOS gives mp4/AAC that the
 // recognizer may not decode), stops by itself after ~1.2 s of silence once speech started, returns a 16 kHz mono WAV.
 const TARGET = 16000;
