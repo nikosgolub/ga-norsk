@@ -461,6 +461,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .hub{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .tg-native .hub-top{display:none}
 .hub-cv{display:block;width:100%;aspect-ratio:16/10;height:auto;object-fit:cover;border-radius:28px;margin-top:8px;background:var(--surface)}
+@media (max-height:759.98px){.hub-cv{aspect-ratio:8/3;object-position:50% 50%}}   /* hub-fold SPEC H1: short screens keep «Говорить» above the fold */
 .theme-light .hub-cv{box-shadow:inset 0 0 0 1px rgba(20,20,20,.06);outline:1px solid rgba(20,20,20,.06);outline-offset:-1px}
 .hub-t{font-size:var(--t-h2);line-height:var(--t-h2-lh);text-wrap:balance;font-weight:600;letter-spacing:-.03em;margin:16px 0 2px}
 .hub-s{font-size:var(--t-ui);line-height:var(--t-ui-lh);color:var(--ink-2);text-wrap:pretty}
@@ -498,7 +499,7 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .hub-next{display:flex;align-items:center;margin:8px auto 0;height:44px;padding:0 24px;border-radius:22px;background:#7D7AFF;color:#141414;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:600}
 @media (prefers-reduced-motion:reduce){.hb-chk.pop,.hub-bar i.f.pop{animation:none}}
 /* AD live check 1.12: the three required cards keep one height even when the recommended one's hint wraps next to «Дальше» */
-.hb-task[data-task="listen"],.hb-task[data-task="follow"],.hb-task[data-task="speak"]{min-height:calc(24px + var(--t-ui-lh) + 1px + 2 * var(--t-sm-lh))}   /* = a card whose hint wraps to 2 lines (padding 12+12, title, gap 1, two 14/20 lines = 85): the three lesson rows match whichever row has the pill */
+.hb-task[data-task="listen"],.hb-task[data-task="follow"],.hb-task[data-task="speak"]{min-height:calc(24px + var(--t-ui-lh) + 1px + var(--t-sm-lh))}   /* hub-fold SPEC 3.12: one-line hints → 68, the three lesson rows match whichever row has the pill */
 .hb-tx small{text-wrap:balance}
 .ccard{cursor:pointer}
 /* «По ролям» (hub SPEC §2): role chips in speaker colors, the unselected one at 50 %; every line sharp, the other speaker's at 55 % ink */

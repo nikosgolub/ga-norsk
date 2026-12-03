@@ -25,9 +25,9 @@ run('hub', async ({ ok, page }) => {
       return { audio: !document.querySelector('.mini'), ex: document.querySelector('.hub-ex') && document.querySelector('.hub-ex').textContent, noBar: !document.querySelector('.hub-bar') && !document.querySelector('.hub-prog') && !document.querySelector('.hb-chk'), noH: !/\d\s*(ч|мин)/.test(document.querySelector('.hub').textContent),
         sec: [...document.querySelectorAll('.hub-sec')].map(x => x.textContent).join('|'),
         tasks: ts.map(t => t.dataset.task + ':' + (t.querySelector('.hub-pill') ? 'next' : 'chev') + (t.classList.contains('rec') ? '+rec' : '')),
-        cv: Math.abs(cv.width / cv.height - 1.6) < 0.02 && Math.abs(cv.width - (innerWidth - 48)) < 2, h44: ts.every(t => t.getBoundingClientRect().height >= 44) && ts.slice(0, 3).every(t => Math.abs(t.getBoundingClientRect().height - ts[0].getBoundingClientRect().height) < 1), sx: document.documentElement.scrollWidth <= innerWidth,
+        cv: Math.abs(cv.width / cv.height - (innerHeight < 760 ? 8 / 3 : 1.6)) < 0.02 && Math.abs(cv.width - (innerWidth - 48)) < 2, h44: ts.every(t => t.getBoundingClientRect().height >= 44) && ts.slice(0, 3).every(t => Math.abs(t.getBoundingClientRect().height - ts[0].getBoundingClientRect().height) < 1), sx: document.documentElement.scrollWidth <= innerWidth,
         oneLine: [...document.querySelectorAll('.hb-tx small')].every(s => s.getBoundingClientRect().height < 24) }; });
-    ok(T + ': hub: status «Экзамен впереди», no bar / count / checks / time, cover 16:10 full width, sections «Занятия | Экзамен | Дополнительно»', N(U.ex) === 'Экзамен впереди' && U.noBar && U.noH && U.cv && U.sx && U.sec === 'Занятия|Экзамен|Дополнительно');
+    ok(T + ': hub: status «Экзамен впереди», no bar / count / checks / time, cover 16:10 (8:3 below 760 high) full width, sections «Занятия | Экзамен | Дополнительно»', N(U.ex) === 'Экзамен впереди' && U.noBar && U.noH && U.cv && U.sx && U.sec === 'Занятия|Экзамен|Дополнительно');
     ok(T + ': last used Слушать → Следить recommended, others chevron (' + U.tasks.join(' ') + ')', U.tasks.join(' ') === 'listen:chev follow:next+rec speak:chev exam:chev words:chev chips:chev' && U.h44);
     if(process.env.SHOT && w === 393) await p.screenshot({ path: process.env.SHOT + '/hub-' + scheme + '.png', fullPage: true });
     await p.click('[data-task="speak"]'); await p.waitForSelector('#kh .kl'); await p.waitForTimeout(600);
@@ -53,6 +53,19 @@ run('hub', async ({ ok, page }) => {
       if(!(await p.$('.ccard'))){ await p.click('.tab[data-tab="home"]'); await p.waitForSelector('.ccard'); }
       ok('Home follows the dialog used last (dialog 2 opened from the path)', /^02/.test(N(await p.evaluate(() => document.querySelector('.ccard .lab').textContent))));
     }
+    await ctx.close();
+  }
+  // hub-fold SPEC 3.12: all three lessons above the fold on short screens, one-line hints, whichever row carries «Дальше»; dialog 29 (2-line title) too
+  for(const [w, h] of [[375, 667], [393, 700]]) for(const [di, last] of [[0, 'speak'], [0, 'listen'], [0, 'follow'], [28, null]]){
+    const id = di === 0 ? '01nor' : '29nor', pth = { stage: 'follow', sec: { l: 900, f: 0, s: 0 }, heard: [], rec: {} }; if(last) pth.last = last;
+    const st = Object.assign(base(), { path: { [id]: pth } }); if(di) for(let k = 1; k <= 28; k++) st.path[String(k).padStart(2, '0') + 'nor'] = { stage: 'done', sec: { l: 0, f: 0, s: 0 }, heard: [], rec: {} };
+    const [ctx, p] = await page(st, { w, h });
+    await p.waitForSelector('.ccard'); await p.click('.tab[data-tab="path"]'); await p.waitForSelector('.ti[data-i="' + di + '"]');
+    await p.$eval('.ti[data-i="' + di + '"]', e => e.scrollIntoView()); await p.click('.ti[data-i="' + di + '"]'); await p.waitForSelector('.hub'); await p.waitForTimeout(400);
+    const F = await p.evaluate(() => { const sp = document.querySelector('[data-task=speak]').getBoundingClientRect(), t = document.querySelector('.hub-t').getBoundingClientRect();
+      return { b: Math.round(sp.bottom + scrollY), ih: innerHeight, rec: (document.querySelector('.hb-task.rec') || {}).dataset?.task, h1: Math.round(t.height),
+        one: [...document.querySelectorAll('.hb-task small')].every(s => s.getBoundingClientRect().height <= 20) }; });
+    ok(w + '×' + h + ' dialog ' + (di + 1) + ' rec=' + F.rec + ' (h1 ' + F.h1 + '): «Говорить» bottom ' + F.b + ' ≤ ' + (F.ih - 16) + ', all hints one line', F.b <= F.ih - 16 && F.one);
     await ctx.close();
   }
   // a passed dialog (stage done): hub says «Диалог пройден» with a check and offers the next dialog
