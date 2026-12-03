@@ -6,7 +6,7 @@ const LONG = 'Hvordan var det da du var liten?';
 const measure = p => p.evaluate(() => {
   const mk = el => { const m = document.createElement('span'); m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(m); const y = m.getBoundingClientRect().bottom; m.remove(); return y; };
   const tt = document.querySelector('#dtt'), b = tt.querySelector('b'), sm = tt.querySelector('small'), tb = document.querySelector('#tring b'), top = document.querySelector('.dlg-top').getBoundingClientRect();
-  const sh = document.querySelector('.sheet').getBoundingClientRect(), first = document.querySelector('#kh .kl').getBoundingClientRect();
+  const sh = document.querySelector('.sheet').getBoundingClientRect(), first = (document.querySelector('.sheet-in > .pr-row') || document.querySelector('#kh .kl')).getBoundingClientRect();
   return { hd: !!document.querySelector('.sh-hd'), txt: b.textContent, cap: sm.textContent.replace(/\s+/g, ' '), fs: getComputedStyle(b).fontSize, fw: getComputedStyle(b).fontWeight, cfs: getComputedStyle(sm).fontSize,
     d: Math.abs(mk(b) - mk(tb)), rowH: Math.round(top.height), pad: Math.round(first.top - sh.top), ell: b.scrollWidth > b.clientWidth, gapR: Math.round(document.querySelector('#tring').getBoundingClientRect().left - b.getBoundingClientRect().right) };
 });
@@ -19,7 +19,7 @@ run('titlerow', async ({ ok, page }) => {
     const a = await measure(p);
     ok(T + ': no sheet header; title 15/700 without «· N» + «01 · <ru title>» 12/16 (SCALE.md) (' + JSON.stringify(a) + ')', !a.hd && !/·/.test(a.txt) && a.fs === '15px' && a.fw === '700' && /^01 · Будильник/.test(a.cap) && a.cfs === '12px');
     ok(T + ': timer digits on the title baseline (Δ ' + a.d.toFixed(2) + ')', a.d <= 0.5);
-    ok(T + ': row height 44 (+48 top padding), first line ~24 px below the sheet top (' + a.rowH + ', ' + a.pad + ')', a.rowH === 92 && a.pad >= 20 && a.pad <= 30);
+    ok(T + ': row height 44 (+48 top padding), first line (Speak: the pronunciation switch row) ~24 px below the sheet top (' + a.rowH + ', ' + a.pad + ')', a.rowH === 92 && a.pad >= 20 && a.pad <= 30);
     if(tg && w === 375){
       await p.evaluate(t => { document.querySelector('#dtt b').textContent = t; }, LONG); await p.waitForTimeout(50);
       const c = await measure(p);
