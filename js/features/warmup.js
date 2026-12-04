@@ -1,11 +1,11 @@
 // Warm-up before «Говорить» (EASY-START SPEC §3, AD 3.12): a compact popup, 4 mouth/lip exercises and a 60 s ring timer.
 // Once a day at most; «Больше не показывать» turns it off for good (state.warmup = { day, off }). No time goes into the day ring.
-import { L } from '../core/i18n.js?v=c8fba02886';
-import { state, update } from '../core/store.js?v=c8fba02886';
-import { popup, popupOpen } from './popup.js?v=c8fba02886';
-import { ringSVG, setRing } from '../core/ring.js?v=c8fba02886';
-import { dkey } from '../core/blocks.js?v=c8fba02886';
-import { buzz } from '../core/tg.js?v=c8fba02886';
+import { L } from '../core/i18n.js?v=9148d528c5';
+import { state, update } from '../core/store.js?v=9148d528c5';
+import { popup, popupOpen } from './popup.js?v=9148d528c5';
+import { ringSVG, setRing } from '../core/ring.js?v=9148d528c5';
+import { dkey } from '../core/blocks.js?v=9148d528c5';
+import { buzz } from '../core/tg.js?v=9148d528c5';
 
 const SEC = 60;
 const STEPS = [

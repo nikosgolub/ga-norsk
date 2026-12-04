@@ -28,10 +28,6 @@
 .ti .nd.ring{border:4px solid var(--ring-day)}
 .ti .nd.hol{border:2px solid var(--line)}
 .ti.nx .nd{top:50%;margin-top:-12px}
-.ti.done{min-height:24px;align-items:center}
-.ti.done .tl{display:flex;align-items:baseline;gap:var(--sp-1);flex-wrap:wrap}
-.ti.done b{font-family:var(--f-no);font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:700}
-.ti.done i{font-style:normal;font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2)}
 .ti.nx img{width:56px;height:56px;border-radius:var(--r-chip);object-fit:cover;flex-shrink:0;background:var(--paper)}
 .ti.nx .tx{min-width:0;display:flex;flex-direction:column;gap:var(--sp-1)}
 .ti.nx .tx b{font-family:var(--f-no);font-size:var(--t-row);font-weight:800;line-height:var(--t-row-lh);color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

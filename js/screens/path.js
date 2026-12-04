@@ -1,10 +1,10 @@
 // Path as a vertical thread (direction C): done = collapsed line with a check, current = ring node + expanded card, next = thumb + title.
-import { DIALOGS } from '../data/dialogs.js?v=c8fba02886';
-import { cover } from '../data/covers.js?v=c8fba02886';
-import { L } from '../core/i18n.js?v=c8fba02886';
-import { dlgState, currentIndex } from '../core/path.js?v=c8fba02886';
-import { register, go, back } from '../core/router.js?v=c8fba02886';
-import { icon } from '../core/icons.js?v=c8fba02886';
+import { DIALOGS } from '../data/dialogs.js?v=9148d528c5';
+import { cover } from '../data/covers.js?v=9148d528c5';
+import { L } from '../core/i18n.js?v=9148d528c5';
+import { dlgState, currentIndex } from '../core/path.js?v=9148d528c5';
+import { register, go, back } from '../core/router.js?v=9148d528c5';
+import { icon } from '../core/icons.js?v=9148d528c5';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const nbTitleRaw = d => d.title.replace(/\s+[-–—]\s+\d+$/, '');
@@ -16,8 +16,8 @@ export const ruTitle = d => esc(d.sub.split(' · ')[0].replace(/^(.*?)(\s+[-–�
 const CHECK = icon('check', 16);
 export const STAGE_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'], exam: ['Экзамен', 'Exam'], done: ['Пройден', 'Done'] };
 
-export const doneItem = i => { const d = DIALOGS[i];   // no time on done rows (owner 1.12: hours must not read as a norm)
-  return '<button class="ti done" data-i="' + i + '"><span class="nd ok" aria-label="' + L('Пройден', 'Done') + '">' + CHECK + '</span><span class="tl"><b lang="nb">' + dnSpan(i) + nbTitle(d) + '</b></span></button>'; };
+export const doneItem = i => { const d = DIALOGS[i];   // no time on done rows (owner 1.12: hours must not read as a norm); cover like a next row (done-cover SPEC, owner 4.12)
+  return '<button class="ti nx done" data-i="' + i + '"><span class="nd ok" aria-label="' + L('Пройден', 'Done') + '">' + CHECK + '</span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx"><b lang="nb">' + dnSpan(i) + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
 export const nextItem = (i, current = false) => { const d = DIALOGS[i];
   return '<button class="ti nx' + (current ? ' is-cur' : '') + '" data-i="' + i + '"><span class="nd ' + (current ? 'ring' : 'hol') + '"></span><img src="' + cover(d.id) + '" alt="" width="56" height="56" loading="lazy"><span class="tx"><b lang="nb">' + dnSpan(i) + nbTitle(d) + '</b><small>' + ruTitle(d) + '</small></span></button>'; };
 // The rail ends at the centre of the last row's dot (was a bg-coloured mask that painted over «Как это работает», owner bug 1.12).
