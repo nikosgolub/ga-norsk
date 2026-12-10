@@ -2,9 +2,9 @@
 // a tapped line plays once → at its natural end the mic records the user's repeat (exam/rec.js) → Whisper (worker/stt) → the line's missed
 // words fade, one result line under the text: «Всё слышно» / «Не расслышал: hus, gammel и ещё 2». No score, no percentages.
 // E5 (AD 3.12): no speech → «Не услышал тебя — попробуй громче»; network/worker error or no answer in 6 s → «Не получилось проверить — нет сети». A new tap on any line cancels the take in flight.
-import { L } from '../core/i18n.js?v=d8145ecb8b';
-import { openMic, record, transcribe } from '../exam/rec.js?v=d8145ecb8b';
-import { score } from '../exam/score.js?v=d8145ecb8b';
+import { L } from '../core/i18n.js?v=819da2a277';
+import { openMic, record, transcribe } from '../exam/rec.js?v=819da2a277';
+import { score } from '../exam/score.js?v=819da2a277';
 
 export const TIMEOUT = 6000;
 const MAX_NAMED = 3;

@@ -1,7 +1,7 @@
 // Модель пути: этап диалога, секунды по этапам. Этапы переключает человек, не таймер.
-import { state, update } from './store.js?v=d8145ecb8b';
-import { ensureBlocks } from './blocks.js?v=d8145ecb8b';
-import { DIALOGS } from '../data/dialogs.js?v=d8145ecb8b';
+import { state, update } from './store.js?v=819da2a277';
+import { ensureBlocks } from './blocks.js?v=819da2a277';
+import { DIALOGS } from '../data/dialogs.js?v=819da2a277';
 
 export const STAGES = ['listen', 'follow', 'speak', 'exam', 'done'];
 export const DAY_GOAL_SEC = 3 * 3600;
