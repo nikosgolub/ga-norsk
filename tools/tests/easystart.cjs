@@ -28,7 +28,7 @@ run('easystart', async ({ ok, page }) => {
     await p.evaluate(() => { const e = document.querySelector('#how'); e.scrollIntoView(); e.click(); }); await p.waitForSelector('.ob-p');
     for(let k = 0; k < 4; k++){
       if(k) { await p.click('#next'); await p.waitForTimeout(350); }
-      const txt = await p.textContent('.ob-p'), o = await orphans(p), fit = await p.evaluate(() => { const h = document.querySelector('.ob .h1'); return h.scrollWidth <= h.clientWidth; });
+      const txt = (await p.textContent('.ob-p')).replace(/\u2060/g, ''), o = await orphans(p), fit = await p.evaluate(() => { const h = document.querySelector('.ob .h1'); return h.scrollWidth <= h.clientWidth; });
       const copy = k === 1 ? /Первые 2–3 дня — без текста\. Первые диалоги занимают неделю-две и больше\./.test(txt.replace(/\s/g, ' ')) : k === 3 ? /^День засчитан, только если было три часа/.test(txt.replace(/\s/g, ' ')) : true;
       ok(`${scheme} ${w}: slide ${k + 1} copy, title fits, no one-word last line (${o.join(' | ')})`, copy && fit && !o.length);
     }
