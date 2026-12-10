@@ -36,6 +36,23 @@ register('chips', (app, { i }) => {
     placed = []; res = null;
   }
   const target = () => lineWords(k);
+  const plateHTML = () => { const tw = target(); return placed.length ? placed.map((p, n) => {
+    const cls = res ? (norm(p.w) === norm(tw[n]) ? 'ok' : 'bad') : '';
+    return '<button class="chip on-plate ' + cls + (n === fresh ? ' new' : '') + '" data-rm="' + n + '" lang="nb">' + esc(p.w) + '</button>';
+  }).join('') : '<i></i><i></i>'; };
+  // Word taps touch only the plate, the pool chip states and the Check button — a full draw() would replay the screen's rise animation.
+  function refresh(){
+    const plate = app.querySelector('.ch-plate');
+    if(!plate) return draw();
+    plate.classList.toggle('empty', !placed.length);
+    plate.innerHTML = plateHTML();
+    app.querySelectorAll('[data-add]').forEach(b => { const used = placed.some(p => p.id === b.dataset.add); b.classList.toggle('used', used); b.disabled = used; });
+    const ck = app.querySelector('#check'); if(ck) ck.disabled = placed.length !== target().length;
+    bindPlate();
+  }
+  function bindPlate(){
+    app.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => { if(res) return; placed.splice(+b.dataset.rm, 1); refresh(); }; });
+  }
   function draw(){
     const ds = doneSet(), total = d.lines.length;
     if(k < 0){
@@ -45,10 +62,6 @@ register('chips', (app, { i }) => {
       app.querySelector('#bk').onclick = back; app.querySelector('#done').onclick = back; return;
     }
     const tw = target(), full = placed.length === tw.length;
-    const placedHTML = placed.map((p, n) => {
-      const cls = res ? (norm(p.w) === norm(tw[n]) ? 'ok' : 'bad') : '';
-      return '<button class="chip on-plate ' + cls + (n === fresh ? ' new' : '') + '" data-rm="' + n + '" lang="nb">' + esc(p.w) + '</button>';
-    }).join('');
     const poolHTML = res === 'ok' ? '' : pool.map(c => '<button class="chip' + (placed.some(p => p.id === c.id) ? ' used' : '') + '" data-add="' + c.id + '" lang="nb"' + (placed.some(p => p.id === c.id) || res ? ' disabled' : '') + '>' + esc(c.w) + '</button>').join('');
     const left = total - ds.size - (res === 'ok' ? 0 : 1);
     const msg = res === 'ok' ? '<p class="ch-msg">' + L('Верно. Реплика засчитана, ещё ' + Math.max(0, left) + ' впереди.', 'Correct. Line counted, ' + Math.max(0, left) + ' to go.') + '</p>'
@@ -60,7 +73,7 @@ register('chips', (app, { i }) => {
     app.innerHTML = '<div class="chips"><div class="top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '">' + BACK + '</button><span class="t">' + L('Собери реплику', 'Build the line') + '</span><b class="rv-n">' + (ds.size + (res === 'ok' ? 0 : 1)) + L(' из ', ' of ') + total + '</b></div>' +
       '<div class="rv-bar"><i style="width:' + Math.round(ds.size / total * 100) + '%"></i></div>' +
       '<div class="ch-prompt"><div><p class="ch-spk">' + esc(speaker(k)) + '</p><p class="ch-q">' + esc(stripWho(state.lang === 'en' ? d.lines[k].en : d.lines[k].ru)) + '</p></div><button class="hb ch-snd" id="snd" aria-label="' + L('Послушать', 'Listen') + '">' + SPK + '</button></div>' +
-      '<div class="ch-plate' + (placed.length ? '' : ' empty') + '">' + (placed.length ? placedHTML : '<i></i><i></i>') + '</div>' + msg +
+      '<div class="ch-plate' + (placed.length ? '' : ' empty') + '">' + plateHTML() + '</div>' + msg +
       '<div class="ch-pool">' + poolHTML + '</div>' + btn + '</div>';
     bind();
   }
@@ -68,8 +81,8 @@ register('chips', (app, { i }) => {
     const q = s => app.querySelector(s);
     q('#bk').onclick = back;
     q('#snd').onclick = () => playContext(d.lines[k].no);
-    app.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => { if(res) return; const c = pool.find(p => p.id === b.dataset.add); if(c && !placed.some(p => p.id === c.id)){ placed.push(c); fresh = placed.length - 1; buzz('tap'); draw(); fresh = -1; } }; });
-    app.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => { if(res) return; placed.splice(+b.dataset.rm, 1); draw(); }; });
+    app.querySelectorAll('[data-add]').forEach(b => { b.onclick = () => { if(res) return; const c = pool.find(p => p.id === b.dataset.add); if(c && !placed.some(p => p.id === c.id)){ placed.push(c); fresh = placed.length - 1; buzz('tap'); refresh(); fresh = -1; } }; });
+    bindPlate();
     const ck = q('#check'); if(ck) ck.onclick = () => {
       if(placed.length !== target().length) return;
       const ok = placed.every((p, n) => norm(p.w) === norm(target()[n]));
