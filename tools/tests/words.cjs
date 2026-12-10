@@ -31,7 +31,7 @@ run('words', async ({ ok, page }) => {
     await c2.close();
   }
   // worst case at 375: «334 слова» + 12-day streak — one line, theme button whole (44), streak drops the word «дней»
-  const days = {}; for(let i = 0; i < 12; i++) days[dk(-i)] = { l: 1800, f: 0, s: 0 };
+  const days = {}; for(let i = 1; i <= 12; i++) days[dk(-i)] = { l: 10800, f: 0, s: 0 };   // a day counts only at 3 h (owner 10.12)
   const [c3, p3] = await page(Object.assign(base(), { days, knownWords: Array.from({ length: 334 }, (_, i) => 'zz' + i) }), { w: 375, h: 667 });
   await p3.waitForSelector('#wpill');
   const z = await p3.evaluate(() => { const hd = document.querySelector('.hdr'); return { fits: hd.scrollWidth <= hd.clientWidth + 1, th: document.querySelector('#th').getBoundingClientRect().width, st: document.querySelector('.hdr .streak:not(.wpill)').innerText.trim() }; });

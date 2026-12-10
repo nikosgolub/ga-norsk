@@ -1,7 +1,7 @@
 // Persistent shell: header strip (wordmark, streak chip, theme) and footer strip (tabs). Plain full-width strips (AD HEADER-FOOTER.md, 30.11).
 // Header on root screens; footer on root screens and Review. Hidden on Listen/Follow/Chips/Onboarding (focus modes).
 import { L, wordsN, cardsDueN } from './i18n.js?v=d8145ecb8b';
-import { daySec, streak, STREAK_MIN_SEC } from './path.js?v=d8145ecb8b';
+import { daySec, streak, DAY_GOAL_SEC } from './path.js?v=d8145ecb8b';
 import { GA_LOGO } from './logo.js?v=d8145ecb8b';
 import { toggleTheme } from './theme.js?v=d8145ecb8b';
 import { goRoot, rerender } from './router.js?v=d8145ecb8b';
@@ -27,7 +27,7 @@ let hdr = null, ftr = null, curName = '';
 function chip(){
   const n = streak();
   if(!n) return '';
-  const today = daySec() >= STREAK_MIN_SEC;
+  const today = daySec() >= DAY_GOAL_SEC;
   return '<button class="streak' + (today ? ' today' : '') + '" id="skpill" aria-label="' + L('Серия: ', 'Streak: ') + n + ' ' + dayWord(n) + (today ? '' : L(' — сегодня ещё нет', ' — not yet today')) + '">' +
     icon('flame', 16, '', today) + '<span class="sn"><b>' + n + '</b><span class="dw">' + nbsp + dayWord(n) + '</span></span></button>';
 }
@@ -47,11 +47,11 @@ function wordSheet(){
     '<p class="ws-f">' + L('Слово попадает сюда после экзамена по' + nbsp + 'диалогу или когда ты отмечаешь его «Знаю».', 'A word lands here once you pass the dialog exam or mark it «Known».') + '</p></div>');
   sh.querySelector('#ws-go').onclick = () => { closeSheet(); cards.setWantTab('known'); goRoot('cards'); };
 }
-// B4 (AD 3.12): the 10-minute rule left Home after day 14 — it lives here, behind the streak chip
+// Streak rule behind the streak chip: a day counts only at 3 h (owner 10.12, Zamyatkin book)
 function streakSheet(){
-  const n = streak(), today = daySec() >= STREAK_MIN_SEC;
+  const n = streak(), today = daySec() >= DAY_GOAL_SEC;
   openSheet('<div class="ws"><p class="ws-n"><b>' + n + '</b>' + nbsp + dayWord(n) + '</p><p class="ws-s">' + L('подряд с\u00a0занятиями', 'in a row with practice') + '</p>' +
-    '<p class="ws-f">' + (today ? L('Сегодня уже засчитан.', 'Today already counts.') + ' ' : '') + L('День засчитывается от\u00a010\u00a0минут занятий. Цель дня\u00a0— 3\u00a0часа.', 'A day counts from 10\u00a0minutes of practice. The daily goal is 3\u00a0hours.') + '</p></div>');
+    '<p class="ws-f">' + (today ? L('Сегодня уже засчитан.', 'Today already counts.') + ' ' : '') + L('День засчитывается от\u00a03\u00a0часов занятий.', 'A day counts from 3\u00a0hours of practice.') + '</p></div>');
 }
 function ensure(){
   if(hdr) return;

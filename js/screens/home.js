@@ -2,7 +2,7 @@
 import { DIALOGS } from '../data/dialogs.js?v=d8145ecb8b';
 import { cover } from '../data/covers.js?v=d8145ecb8b';
 import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=d8145ecb8b';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, STREAK_MIN_SEC, easyStart, dlgTotal, lastTask, examOf } from '../core/path.js?v=d8145ecb8b';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, dlgTotal, lastTask, examOf } from '../core/path.js?v=d8145ecb8b';
 import { TASK_LABEL } from './hub.js?v=d8145ecb8b';
 import { ringSVG, setRing } from '../core/ring.js?v=d8145ecb8b';
 import { GA_LOGO } from '../core/logo.js?v=d8145ecb8b';
@@ -25,15 +25,13 @@ import { icon } from '../core/icons.js?v=d8145ecb8b';
 // HOME-CRITIQUE B3 (AD 3.12): the ring is the current half-hour (fills toward the next break, then resets); the strip keeps the whole day
 const ringFrac = () => dayDone() ? 1 : onBreak() ? 0 : fracCur(P.pending());
 const ring = () => ringSVG(72, 9, ringFrac(), 'id="dring"');
-// Day line (owner 30.11): goal 3 h, minimum 1.5 h; the streak still counts from 10 min.
-// EASY-START 3.12: the first 14 days «день засчитан от 10 минут» → after 10 min «день засчитан · цель 3 ч»; no «минимум» at all.
-const remain = sec => !dayDone() && sec < DAY_GOAL_SEC && easyStart() ? (sec < STREAK_MIN_SEC ? L('день засчитан от 10 минут', 'a day counts from 10 minutes') : L('день засчитан · цель 3 ч', 'day counted · goal 3 h'))
-  : dayDone() || sec >= DAY_GOAL_SEC ? L('цель дня выполнена', 'goal reached') : L('цель 3 ч', 'goal 3 h');   // B4: after day 14 only «цель 3 ч», no «минимум» anywhere
+// Day line: goal 3 h = the day counts (owner 10.12, Zamyatkin book: no 10-min threshold, no easy first 14 days).
+const remain = sec => dayDone() || sec >= DAY_GOAL_SEC ? L('цель дня выполнена', 'goal reached') : L('цель 3 ч', 'goal 3 h');
 const dayWord = n => { const k = n % 10, h = n % 100; return L(h >= 11 && h <= 14 ? 'дней' : k === 1 ? 'день' : k >= 2 && k <= 4 ? 'дня' : 'дней', n === 1 ? 'day' : 'days'); };
 function streakHTML(){
   const n = streak();
   if(!n) return '';
-  const today = daySec() >= STREAK_MIN_SEC;
+  const today = daySec() >= DAY_GOAL_SEC;
   return '<span class="streak' + (today ? ' today' : '') + '" aria-label="' + L('Серия: ', 'Streak: ') + n + ' ' + dayWord(n) + (today ? '' : L(' — сегодня ещё нет', ' — not yet today')) + '">' +
     icon('flame', 16, '', today) + '<b>' + n + '</b> ' + dayWord(n) + '</span>';
 }

@@ -1,5 +1,5 @@
 // HOME-CRITIQUE stage B (AD 3.12): «Продолжить» resumes the last task with sound, the cover opens the hub, «Начать» (no task) → hub;
-// the main button above the tab bar at 375×667; ring = current half-hour; «0 мин»; streak chip → sheet with the 10-minute rule.
+// the main button above the tab bar at 375×667; ring = current half-hour; «0 мин»; streak chip → sheet with the 3-hour rule.
 const { run, dk, base, SCHEMES } = require('./lib.cjs');
 run('homeb', async ({ ok, page }) => {
   const mk = (last, cur = 900, l = 0) => Object.assign(base(), { days: l ? { [dk()]: { l, f: 0, s: 0 } } : {},
@@ -23,7 +23,7 @@ run('homeb', async ({ ok, page }) => {
   { const [ctx, p] = await page(mk(null, 0)); await p.waitForSelector('#go');
     const v = await p.textContent('#go'); await p.click('#go'); await p.waitForSelector('.hub', { timeout: 5000 }).catch(() => {});
     ok('no task yet: «Начать» → hub (' + v + ')', v === 'Начать' && !!(await p.$('.hub'))); await ctx.close(); }
-  { const s = mk('listen', 0, 1500); const [ctx, p] = await page(s); await p.waitForSelector('#skpill'); await p.click('#skpill'); await p.waitForTimeout(500);
+  { const s = mk('listen', 0, 10800); const [ctx, p] = await page(s); await p.waitForSelector('#skpill'); await p.click('#skpill'); await p.waitForTimeout(500);
     const t = (await p.evaluate(() => (document.querySelector('.ws') || {}).textContent || '')).replace(/\s/g, ' ');
-    ok('streak chip → sheet with the 10-minute rule (' + t + ')', /День засчитывается от 10 минут занятий/.test(t) && /Цель дня — 3 часа/.test(t)); await ctx.close(); }
+    ok('streak chip → sheet with the 3-hour rule (' + t + ')', /День засчитывается от 3 часов занятий\./.test(t) && !/10 минут/.test(t)); await ctx.close(); }
 });

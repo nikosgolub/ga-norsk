@@ -1,14 +1,14 @@
 // Morning reminder for Gå! (EASY-START §3, AD 3.12). One KV key per user: r:<uid>, everything in its metadata so the cron reads the whole
 // list with list() alone: { m: send minute in UTC (0..1439), tz: device offset in minutes (local = UTC + tz), s: local day last sent, d: local day counted }.
-// App → POST /sub { t: 'HH:MM', tz } · POST /unsub · POST /done { tz } (the day reached 10 min) — all with the signed initData in X-Tg-Init.
+// App → POST /sub { t: 'HH:MM', tz } · POST /unsub · POST /done { tz } (the day reached 3 h) — all with the signed initData in X-Tg-Init.
 // Cron */15: users whose minute fell in the last 15 min get «Доброе утро! …» + a WebApp button, unless today is already counted or sent.
 // Bot says 403 (blocked / never started) → the key is deleted silently; the app shows the toggle off at its next sync (GET /state).
 const ORIGINS = ['https://nikosgolub.github.io'];
 const APP_URL = 'https://nikosgolub.github.io/ga-norsk/';
 const INIT_MAX_AGE = 7 * 86400;
 // AD 3.12: the wording follows the chosen local time (before 12:00 = morning) and the app language (md.l)
-const TEXTS = { ru: ['Доброе утро! Первый час — матрице, соцсети подождут. Gå!', 'Пора на матрицу — хотя бы 10 минут сегодня. Gå!'],
-                en: ['Good morning! The first hour goes to the matrix, social media can wait. Gå!', 'Time for the matrix — even 10 minutes counts today. Gå!'] };
+const TEXTS = { ru: ['Доброе утро! Первый час — матрице, соцсети подождут. Gå!', 'Пора на матрицу: сегодня ещё не набралось трёх часов. Gå!'],
+                en: ['Good morning! The first hour goes to the matrix, social media can wait. Gå!', 'Time for the matrix: today\'s three hours aren\'t done yet. Gå!'] };
 export const textFor = md => { const local = ((md.m + md.tz) % 1440 + 1440) % 1440; return (TEXTS[md.l] || TEXTS.ru)[local < 720 ? 0 : 1]; };
 
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');

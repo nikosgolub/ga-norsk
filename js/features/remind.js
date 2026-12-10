@@ -4,7 +4,7 @@
 import { L } from '../core/i18n.js?v=d8145ecb8b';
 import { state, update, subscribe } from '../core/store.js?v=d8145ecb8b';
 import { TG, inTelegram } from '../core/tg.js?v=d8145ecb8b';
-import { daySec, dstr, STREAK_MIN_SEC } from '../core/path.js?v=d8145ecb8b';
+import { daySec, dstr, DAY_GOAL_SEC } from '../core/path.js?v=d8145ecb8b';
 import { popup, popupOpen, closePopup } from './popup.js?v=d8145ecb8b';
 import { icon } from '../core/icons.js?v=d8145ecb8b';
 
@@ -54,17 +54,17 @@ export async function syncRemind(){
     else if(R().tz !== tz()) await call('/sub', { t: R().t || DEFAULT_T, tz: tz(), l: state.lang }).then(() => set({ tz: tz() }));
   }catch(e){}
 }
-// the day reached 10 min → tell the worker once, so this morning's message is skipped if not yet sent
+// the day reached 3 h (counted) → tell the worker once, so this morning's message is skipped if not yet sent
 let posting = false;
 subscribe(() => {
   const r = R(), d = dstr();
-  if(!r.on || r.done === d || posting || daySec(d) < STREAK_MIN_SEC) return;
+  if(!r.on || r.done === d || posting || daySec(d) < DAY_GOAL_SEC) return;
   posting = true;
   call('/done', { tz: tz() }).then(() => set({ done: d })).catch(() => {}).finally(() => { posting = false; });
 });
 
-// Home: offered once, after the first counted day (today or earlier)
-const counted = () => Object.values(state.days || {}).some(r => (r.l || 0) + (r.f || 0) + (r.s || 0) >= STREAK_MIN_SEC);
+// Home: offered once, after the first real practice (≥ 10 min on any day). Not «a counted day»: that now needs 3 h (owner 10.12), and a beginner who never reaches 3 h needs the reminder most.
+const counted = () => Object.values(state.days || {}).some(r => (r.l || 0) + (r.f || 0) + (r.s || 0) >= 600);
 export function offerRemind(){
   if(!init() || R().asked || R().on || !counted() || popupOpen() || document.querySelector('.modal') || document.documentElement.classList.contains('is-ob')) return false;
   const t0 = R().t || DEFAULT_T;

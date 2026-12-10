@@ -17,7 +17,7 @@ run('remind', async ({ ok, page }) => {
     ok('cron: due user gets the message + «Открыть» web_app button; counted / already sent / not due skipped; 403 → removed (' + sent.map(x => x.chat_id) + ')',
       n === 1 && sent.map(x => x.chat_id).join() === '1,4' && /^Доброе утро! Первый час — матрице, соцсети подождут\. Gå!$/.test(sent[0].text) && sent[0].reply_markup.inline_keyboard[0][0].web_app.url === 'https://nikosgolub.github.io/ga-norsk/' && kv.get('r:1').s === '2026-12-03' && !kv.has('r:4'));
   }
-  ok('wording by local time + language: 07:30 morning, 13:00 / 20:00 day text, EN', /^Доброе утро/.test(W.textFor({ m: 390, tz: 60 })) && W.textFor({ m: 720, tz: 60 }) === 'Пора на матрицу — хотя бы 10 минут сегодня. Gå!' && W.textFor({ m: 1140, tz: 60 }) === W.textFor({ m: 720, tz: 60 }) && W.textFor({ m: 660, tz: 60, l: 'en' }) === 'Time for the matrix — even 10 minutes counts today. Gå!' && /^Доброе утро/.test(W.textFor({ m: 1380, tz: 120 })));
+  ok('wording by local time + language: 07:30 morning, 13:00 / 20:00 day text, EN', /^Доброе утро/.test(W.textFor({ m: 390, tz: 60 })) && W.textFor({ m: 720, tz: 60 }) === 'Пора на матрицу: сегодня ещё не набралось трёх часов. Gå!' && W.textFor({ m: 1140, tz: 60 }) === W.textFor({ m: 720, tz: 60 }) && W.textFor({ m: 660, tz: 60, l: 'en' }) === "Time for the matrix: today's three hours aren't done yet. Gå!" && /^Доброе утро/.test(W.textFor({ m: 1380, tz: 120 })));
   const calls = [];
   let write = true, stateOn = true;
   const init = s => { if(!localStorage.getItem('ga2_state')) localStorage.setItem('ga2_state', JSON.stringify(s)); window.__gaInit = 'query_id=test'; window.__gaWrite = async () => window.__write; window.__write = true; };
@@ -72,10 +72,12 @@ run('remind', async ({ ok, page }) => {
     }
     await ctx.close();
   }
-  { calls.length = 0; const [ctx, p] = await page(st({ remind: { on: true, asked: true, t: '07:30', tz: 999 }, days: { [ds(0)]: { l: 700, f: 0, s: 0 } } }), { init }); await route(p); calls.length = 0; await p.reload(); await p.waitForSelector('#go'); await p.waitForTimeout(1200);
+  { calls.length = 0; const [ctx, p] = await page(st({ remind: { on: true, asked: true, t: '07:30' }, days: { [ds(0)]: { l: 3600, f: 0, s: 0 } } }), { init }); await route(p); calls.length = 0; await p.reload(); await p.waitForSelector('#go'); await p.waitForTimeout(1200);
+    ok('on + today 1 h (< 3 h) → no /done (a day counts only at 3 h, owner 10.12)', !calls.some(c => c[0] === '/done')); await ctx.close(); }
+  { calls.length = 0; const [ctx, p] = await page(st({ remind: { on: true, asked: true, t: '07:30', tz: 999 }, days: { [ds(0)]: { l: 10800, f: 0, s: 0 } } }), { init }); await route(p); calls.length = 0; await p.reload(); await p.waitForSelector('.hdr'); await p.waitForTimeout(1200);
     const done = calls.filter(c => c[0] === '/done').length, re = calls.some(c => c[0] === '/sub');
     await p.evaluate(() => { dispatchEvent(new Event('pagehide')); }); await p.waitForTimeout(300);
-    ok('on + today ≥ 10 min → /done once; offset changed → re-/sub (' + JSON.stringify(calls.map(c => c[0])) + ')', done === 1 && re && (await saved(p)).done === ds(0));
+    ok('on + today ≥ 3 h → /done once; offset changed → re-/sub (' + JSON.stringify(calls.map(c => c[0])) + ')', done === 1 && re && (await saved(p)).done === ds(0));
     await ctx.close(); }
   { stateOn = false; const [ctx, p] = await page(st({ remind: { on: true, asked: true, t: '07:30' } }), { init }); await route(p); await p.reload(); await p.waitForSelector('#go'); await p.waitForTimeout(1200);
     ok('worker dropped the sub (bot blocked) → switch shows off after sync', (await saved(p)).on === false); await ctx.close(); stateOn = true; }
