@@ -48,7 +48,7 @@ register('hub', (app, { i }) => {
       passed ? CHK : examRec ? '<span class="hub-pill">' + (left ? L('Дальше', 'Next') : L('Начать', 'Start')) + '</span>' : CHEV, examRec ? ' rec' : '') +
     // HUB-NEXT SPEC 10.12: a passed dialog offers the next one as a regular recommended row (cover in the icon slot), not a floating pill
     (passed && nx ? '<p class="hub-sec">' + L('Дальше', 'Next') + '</p><button class="hb-task rec" id="hnext"><span class="hb-ic hb-cv"><img src="' + cover(nx.id) + '" alt="" width="44" height="44"></span>' +
-      '<span class="hb-tx"><b>' + numTitle(i + 1) + '</b><small>' + ruTitle(nx) + '</small></span><span class="hub-pill">' + L('Дальше', 'Next') + '</span></button>' : '') +
+      '<span class="hb-tx"><b>' + numTitle(i + 1) + '</b><small>' + ruTitle(nx) + '</small></span>' + CHEV + '</button>' : '') +
     '<p class="hub-sec">' + L('Дополнительно', 'Extra') + '</p>' +
     row('words', L('Слова диалога', 'Dialogue words'), fresh ? L(newWords(fresh) + ' в\u00a0карточки', fresh + (fresh === 1 ? ' new word' : ' new words') + ' for the cards') : L('Все слова отмечены как знакомые', 'All words are marked as known'), CHEV) +
     row('chips', L('Собери реплику', 'Build a line'), L('Предложения из новых слов', 'Sentences from the new words'), CHEV) +
