@@ -495,7 +495,8 @@ html.has-ftr #app.has-mini,html.has-ftr.has-bbar #app{padding-bottom:calc(var(--
 .hub-bar i.f.pop{transform-origin:0 50%;animation:hubfill 300ms ease-out backwards}
 @keyframes hubpop{from{transform:scale(.6);opacity:0}}
 @keyframes hubfill{from{transform:scaleX(0)}}
-.hub-next{display:flex;align-items:center;margin:8px auto 0;height:44px;padding:0 24px;border-radius:22px;background:#7D7AFF;color:#141414;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:600}
+.hb-cv{overflow:hidden;background:var(--paper)}
+.hb-cv img{width:100%;height:100%;object-fit:cover;display:block}
 @media (prefers-reduced-motion:reduce){.hb-chk.pop,.hub-bar i.f.pop{animation:none}}
 /* AD live check 1.12: the three required cards keep one height even when the recommended one's hint wraps next to «Дальше» */
 .hb-task[data-task="listen"],.hb-task[data-task="follow"],.hb-task[data-task="speak"]{min-height:calc(24px + var(--t-ui-lh) + 1px + var(--t-sm-lh))}   /* hub-fold SPEC 3.12: one-line hints → 68, the three lesson rows match whichever row has the pill */

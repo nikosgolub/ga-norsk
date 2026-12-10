@@ -8,7 +8,7 @@ import { recTask, dlgState, TASKS, examOf, examLeft } from '../core/path.js?v=15
 import { replN } from './exam.js?v=15270de48e';
 import * as cards from '../features/cards.js?v=15270de48e';
 import { buzz } from '../core/tg.js?v=15270de48e';
-import { nbTitle, ruTitle, numTitle, dnum, dnSpan } from './path.js?v=15270de48e';
+import { nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=15270de48e';
 import { icon } from '../core/icons.js?v=15270de48e';
 
 const IC = {
@@ -23,7 +23,7 @@ const BACK = icon('chevron-left');
 const CHK = '<span class="hb-chk">' + icon('check', 16) + '</span>';
 const CHEV = '<span class="hb-chev" aria-hidden="true">' + icon('chevron-right', 20) + '</span>';
 export const TASK_LABEL = { listen: ['Слушать', 'Listen'], follow: ['Следить', 'Follow'], speak: ['Говорить', 'Speak'] };
-const HINT = { listen: ['Пока губы не\u00a0вторят', 'Until your lips echo it'], follow: ['Читай под\u00a0голос', 'Read along to the voice'], speak: ['Говори сам, вслух.', 'Speak yourself, aloud.'] };
+const HINT = { listen: ['Пока губы не\u00a0вторят', 'Until your lips echo it'], follow: ['Читай под\u00a0голос', 'Read along to the voice'], speak: ['Говори сам, вслух', 'Speak yourself, aloud.'] };
 
 const newWords = n => { const k = n % 10, h = n % 100; return n + (h >= 11 && h <= 14 ? ' новых слов' : k === 1 ? ' новое слово' : k >= 2 && k <= 4 ? ' новых слова' : ' новых слов'); };
 
@@ -46,14 +46,16 @@ register('hub', (app, { i }) => {
     '<p class="hub-sec">' + L('Экзамен', 'Exam') + '</p>' +
     row('exam', L('Сдай диалог', 'Pass the dialogue'), left ? L('Осталось пересдать ', 'Left to retake: ') + replN(left) : L('Скажи его целиком по памяти', 'Say it all from memory'),
       passed ? CHK : examRec ? '<span class="hub-pill">' + (left ? L('Дальше', 'Next') : L('Начать', 'Start')) + '</span>' : CHEV, examRec ? ' rec' : '') +
-    (passed && nx ? '<button class="hub-next" id="hnext">' + L('Диалог ', 'Dialogue ') + dnum(i + 1) + '\u00a0›</button>' : '') +
+    // HUB-NEXT SPEC 10.12: a passed dialog offers the next one as a regular recommended row (cover in the icon slot), not a floating pill
+    (passed && nx ? '<p class="hub-sec">' + L('Дальше', 'Next') + '</p><button class="hb-task rec" id="hnext"><span class="hb-ic hb-cv"><img src="' + cover(nx.id) + '" alt="" width="44" height="44"></span>' +
+      '<span class="hb-tx"><b>' + numTitle(i + 1) + '</b><small>' + ruTitle(nx) + '</small></span><span class="hub-pill">' + L('Дальше', 'Next') + '</span></button>' : '') +
     '<p class="hub-sec">' + L('Дополнительно', 'Extra') + '</p>' +
     row('words', L('Слова диалога', 'Dialogue words'), fresh ? L(newWords(fresh) + ' в\u00a0карточки', fresh + (fresh === 1 ? ' new word' : ' new words') + ' for the cards') : L('Все слова отмечены как знакомые', 'All words are marked as known'), CHEV) +
     row('chips', L('Собери реплику', 'Build a line'), L('Предложения из новых слов', 'Sentences from the new words'), CHEV) +
     '</div>';
   app.querySelector('#bk').onclick = back;
   const hn = app.querySelector('#hnext'); if(hn) hn.onclick = () => { buzz('tap'); go('hub', { i: i + 1 }, { replace: true }); };
-  app.querySelectorAll('.hb-task').forEach(b => { b.onclick = () => {
+  app.querySelectorAll('.hb-task[data-task]').forEach(b => { b.onclick = () => {
     const x = b.dataset.task; buzz('tap');
     if(x === 'words') return go('cdlg', { i });
     if(x === 'chips') return go('chips', { i });

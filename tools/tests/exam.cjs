@@ -84,7 +84,7 @@ run('exam', async ({ ok, page }) => {
     const W = await p.evaluate(() => ({ ex: document.querySelector('.hub-ex').textContent, nx: document.querySelector('#hnext') && document.querySelector('#hnext').textContent,
       card: [...document.querySelectorAll('.hb-task[data-task="exam"] .hb-chk')].length, st: JSON.parse(localStorage.getItem('ga2_state')).path['01nor'] }));
     if(process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/hub-passed-' + scheme + '.png', fullPage: true });
-    ok('all lines passed → back on the hub: «Диалог пройден», exam card checked, «Диалог 02 ›», stage done', N(W.ex) === 'Диалог пройден' && W.card === 1 && N(W.nx) === 'Диалог 02 ›' && W.st.stage === 'done' && W.st.exam.passed);
+    ok('all lines passed → back on the hub: «Диалог пройден», exam card checked, next-dialog row «02 På supermarked», stage done', N(W.ex) === 'Диалог пройден' && W.card === 1 && /^02\s*På supermarked/.test(N(W.nx)) && W.st.stage === 'done' && W.st.exam.passed);
     await ctx.close();
   }
   // partially passed exam reopened from the hub: status «Осталось пересдать 2 реплики», card pill «Дальше», opens the saved result
