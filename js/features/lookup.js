@@ -1,8 +1,8 @@
 // «Слово по нажатию → карточка»: поиск словарной формы слова в тексте диалога.
 // Порт wcLookup из старого приложения (формы глаголов/прилагательных/существительных — js/data/forms.js).
-import { WORDS, WC_EXTRA, WC_GLOSS } from '../data/words.js?v=9148d528c5';
-import { DIALOG_GLOSS } from '../data/gloss-dialogs.js?v=9148d528c5';
-import { VERB_GROUPS, ADJ_GROUPS, DEG_GROUPS, NOUN_IRR } from '../data/forms.js?v=9148d528c5';
+import { WORDS, WC_EXTRA, WC_GLOSS } from '../data/words.js?v=019a72dc6c';
+import { DIALOG_GLOSS } from '../data/gloss-dialogs.js?v=019a72dc6c';
+import { VERB_GROUPS, ADJ_GROUPS, DEG_GROUPS, NOUN_IRR } from '../data/forms.js?v=019a72dc6c';
 
 export const clean = w => String(w || '').toLowerCase().replace(/^[^\p{L}0-9]+|[^\p{L}0-9]+$/gu, '');
 export const tokens = s => String(s || '').split(/\s+/).map(clean).filter(Boolean);
