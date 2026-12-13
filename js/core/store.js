@@ -1,6 +1,6 @@
 // Единое состояние приложения: localStorage + облако Telegram (с разбиением на куски по 4096 байт).
 // Ключи ga2_*. Старые ro_* не пишем и не удаляем (откат на старое приложение безопасен).
-import { TG, hasCloud } from './tg.js?v=a373c60cd9';
+import { TG, hasCloud } from './tg.js?v=86500d8477';
 
 const KEY = 'ga2_state';
 const CHUNK = 3800, MAX_CHUNKS = 40;       // Telegram allows 1024 keys per bot user; 40 × 3.8 KB is plenty even with all 662 words graded
@@ -89,6 +89,12 @@ function mergeStates(a, b){                       // a, b: whole states; returns
       base.exam = { passed: !!(ea.passed || eb.passed), n: ea.n || eb.n, lines, miss: ea.passed || eb.passed ? {} : miss };
     }
     m.path[id] = base;
+  }
+  if(older.pg){                                       // Polyglot (temporary): solved phrases united, minutes max per day
+    const g = m.pg || (m.pg = { d: {}, t: {} }); g.d = g.d || {}; g.t = g.t || {};
+    for(const k in older.pg.d || {}) g.d[k] = Array.from(new Set([].concat(g.d[k] || [], older.pg.d[k])));
+    for(const k in older.pg.t || {}) g.t[k] = mx(g.t[k], older.pg.t[k]);
+    if(!g.last) g.last = older.pg.last;
   }
   const key = w => String(w.n).toLowerCase();
   const by = new Map((m.cards.list || []).map(w => [key(w), w]));

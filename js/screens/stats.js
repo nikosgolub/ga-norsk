@@ -1,13 +1,14 @@
 // Statistics (AD STATS.md, 30.11): Сегодня / Неделя / Месяц / Год. Active play seconds only (same seconds as the day ring).
-import { register } from '../core/router.js?v=a373c60cd9';
-import { state } from '../core/store.js?v=a373c60cd9';
-import { L } from '../core/i18n.js?v=a373c60cd9';
-import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=a373c60cd9';
-import { DIALOGS } from '../data/dialogs.js?v=a373c60cd9';
-import { nbTitle, numTitle } from './path.js?v=a373c60cd9';
-import { rerender } from '../core/router.js?v=a373c60cd9';
-import { enable, disable, setTime, remindAvailable, DEFAULT_T, timeRowHTML, bindTimeRow } from '../features/remind.js?v=a373c60cd9';
-import { buzz } from '../core/tg.js?v=a373c60cd9';
+import { register } from '../core/router.js?v=86500d8477';
+import { state } from '../core/store.js?v=86500d8477';
+import { L } from '../core/i18n.js?v=86500d8477';
+import { dstr, streak, DAY_GOAL_SEC } from '../core/path.js?v=86500d8477';
+import { DIALOGS } from '../data/dialogs.js?v=86500d8477';
+import { nbTitle, numTitle } from './path.js?v=86500d8477';
+import { rerender } from '../core/router.js?v=86500d8477';
+import { enable, disable, setTime, remindAvailable, DEFAULT_T, timeRowHTML, bindTimeRow } from '../features/remind.js?v=86500d8477';
+import { buzz } from '../core/tg.js?v=86500d8477';
+import { polyStatsHTML } from '../poly/screens.js?v=86500d8477';
 
 let per = 'week';                     // kept for the session; the footer tab opens «Неделя» by default
 const PERIODS = [['day', 'Сегодня', 'Today'], ['week', 'Неделя', 'Week'], ['month', 'Месяц', 'Month'], ['year', 'Год', 'Year']];
@@ -112,7 +113,7 @@ register('stats', app => {
   }
   app.innerHTML = '<h1 class="h1 pg-t">' + L('Статистика', 'Statistics') + '</h1>' +
     '<div class="sseg" role="tablist">' + PERIODS.map(p => '<button role="tab" data-p="' + p[0] + '" aria-selected="' + (per === p[0]) + '">' + L(p[1], p[2]) + '</button>').join('') + '</div>' +
-    '<p class="slab">' + c.label + '</p><p class="stot">' + dur(c.total) + '</p><p class="scmp">' + c.cmp + '</p>' + chart(c) + '<div class="srows">' + rows + '</div>' + below + remindHTML();
+    '<p class="slab">' + c.label + '</p><p class="stot">' + dur(c.total) + '</p><p class="scmp">' + c.cmp + '</p>' + chart(c) + '<div class="srows">' + rows + '</div>' + polyStatsHTML(per, dur) + below + remindHTML();
   app.querySelectorAll('.sseg [data-p]').forEach(b => { b.onclick = () => { per = b.dataset.p; rerender(); }; });
   bindRemind(app);
   return null;

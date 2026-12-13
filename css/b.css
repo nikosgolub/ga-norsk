@@ -914,3 +914,54 @@ button.ab-v:active{opacity:.55}
 .tr-tip.on{opacity:1;transform:none}
 :root:not(.theme-light) .tr-tip{box-shadow:0 0 0 1px rgba(255,255,255,.10),0 10px 24px -10px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){.tr-tip{transition:none;transform:none}}
+/* Polyglot (owner-only, temporary — design-review/2026-12-13-polyglot/SPEC.md). Pink dot = the only Polyglot marker. Remove with js/poly/. */
+.pk{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ring-words);margin-right:6px;vertical-align:1px}
+.pl-card{margin-top:24px;background:var(--surface);border-radius:28px;padding:16px 16px 4px}
+.pl-row{display:flex;gap:12px;align-items:center}
+.pl-row img,.pl-li img{width:64px;height:48px;border-radius:8px;object-fit:cover;flex:none;background:var(--paper)}
+.pl-tx{flex:1;min-width:0}
+.pl-tx .lab,.pl-lab{font-size:var(--t-sm);line-height:var(--t-sm-lh);font-weight:600;color:var(--ink-2)}
+.pl-tx b{display:block;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-tx small{display:block;font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2)}
+.pl-card .btn{margin-top:16px}
+.pl-all{display:block;width:100%;text-align:center}
+.pl{display:flex;flex-direction:column;min-height:calc(100dvh - 48px - 34px)}
+.pl-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;padding-bottom:24px}
+.pl-li{padding:12px;border-radius:16px}
+.pl-li.cur{box-shadow:inset 0 0 0 2px var(--ring-day)}
+.pl-li .tx b{font-family:inherit;font-size:var(--t-ui);line-height:var(--t-ui-lh)}
+.pl-li .tx small{font-family:var(--f-no)}
+.pl-bar{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.pl-bar i{display:block;height:100%;background:var(--ring-day)}
+.pl-pc{font-size:var(--t-cap);line-height:var(--t-cap-lh);font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;flex:none}
+.pl-ck,.pl-dot.done{width:24px;height:24px;border-radius:50%;background:var(--ok);color:#141414;display:grid;place-items:center;flex:none}
+.pl-ck .ic,.pl-dot.done .ic{stroke-width:3}
+.pl-hero{border-radius:24px;overflow:hidden;margin-top:16px}
+.pl-hero img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--paper)}
+.pl-lab{margin-top:24px}
+.pl .h1{margin-top:4px}
+.pl-sub{font-family:var(--f-no);font-size:var(--t-ui);line-height:var(--t-ui-lh);color:var(--ink-2);margin-top:8px}
+.pl-parts{display:flex;flex-direction:column;margin:24px 0;background:var(--surface);border-radius:16px}
+.pl-pt{display:flex;align-items:center;gap:12px;padding:16px;min-height:64px;border-top:1px solid var(--line);text-align:left;width:100%;color:var(--ink)}
+.pl-pt:first-child{border-top:0}
+.pl-pt .tx{flex:1;min-width:0}
+.pl-pt b{display:block;font-size:var(--t-ui);line-height:var(--t-ui-lh);font-weight:700}
+.pl-pt small{display:block;font-size:var(--t-sm);line-height:var(--t-sm-lh);color:var(--ink-2)}
+.pl-dot{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px var(--line)}
+.pl-dot.now{box-shadow:none;background:conic-gradient(var(--ring-day) var(--a,0deg),var(--line) 0)}
+.pl-dot.done{box-shadow:none}
+.pl-ex.ans .ch-prompt{align-items:center}
+.pl-ex .ch-snd.on{background:#7D7AFF;color:#141414}
+.pl-big{font-family:var(--f-no);font-weight:800;font-size:33px;line-height:38px;letter-spacing:-.02em;margin-top:24px}
+.pl-big u{text-decoration:none;box-shadow:inset 0 -6px 0 var(--ring-words)}
+.pl-say{color:var(--ink-2)}
+.pl-end{display:flex;flex-direction:column;gap:4px}
+.pl-end .link{align-self:center}
+.pl-st{margin-top:0}
+.pl-cta{margin-top:auto}
+.pl-hero img{height:auto}
+@media (max-height:759.98px){.pl-hero img{aspect-ratio:8/3}}
+.pl-dock{margin-top:auto;position:sticky;bottom:0;z-index:2;margin-left:calc(-1 * var(--m));margin-right:calc(-1 * var(--m));padding:24px var(--m) calc(34px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 24px)}
+.pl-ex .ch-pool{padding-bottom:0}
+.pl-ret{color:var(--ink-2)}
+.chips.pl-ex{min-height:calc(100dvh - 48px)}
