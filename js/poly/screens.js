@@ -1,14 +1,13 @@
 // Polyglot screens (owner-only, temporary). AD SPEC design-review/2026-12-13-polyglot/SPEC.md, mechanics = Product (plans/2026-12-13-polyglot.md).
-// Removal: delete js/poly/, the import in main.js, polyCard() in home.js, polyStatsHTML() in stats.js, the #abv long-press, state.poly/state.pg.
-import { register, back, go } from '../core/router.js?v=86500d8477';
-import { state, update } from '../core/store.js?v=86500d8477';
-import { L } from '../core/i18n.js?v=86500d8477';
-import { buzz } from '../core/tg.js?v=86500d8477';
-import { icon } from '../core/icons.js?v=86500d8477';
-import { toast } from '../features/toast.js?v=86500d8477';
+// Removal: delete js/poly/, the import in main.js, polyCard() in home.js, polyStatsHTML() in stats.js, state.pg. Always visible (owner 13.12: no hidden gate).
+import { register, back, go } from '../core/router.js?v=bb2d237af6';
+import { state, update } from '../core/store.js?v=bb2d237af6';
+import { L } from '../core/i18n.js?v=bb2d237af6';
+import { buzz } from '../core/tg.js?v=bb2d237af6';
+import { icon } from '../core/icons.js?v=bb2d237af6';
 import { LESSONS, shuffle, doneOf, partN, partDone, lessonPct, lessonsComplete, nextPart, curLesson, markDone, setLast, addSec, secSince,
-  partShort, coverOf, makePool, isCorrect, closest, v2Hint, normalize, playPhrase, stopPhrase } from './engine.js?v=86500d8477';
-import { dstr } from '../core/path.js?v=86500d8477';
+  partShort, coverOf, makePool, isCorrect, closest, v2Hint, normalize, playPhrase, stopPhrase } from './engine.js?v=bb2d237af6';
+import { dstr } from '../core/path.js?v=bb2d237af6';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const BACK = icon('chevron-left'), SPK = icon('volume-2'), CK = icon('check', 14);
@@ -18,20 +17,8 @@ const pt = (l, p) => L(LESSONS[l].parts[p].t, LESSONS[l].parts[p].te || LESSONS[
 const phr = n => n + ' ' + L((n % 100 >= 11 && n % 100 <= 14) ? 'фраз' : n % 10 === 1 ? 'фразы' : n % 10 >= 2 && n % 10 <= 4 ? 'фраз' : 'фраз', n === 1 ? 'phrase' : 'phrases');
 const top = right => '<div class="top"><button class="hb round" id="bk" aria-label="' + L('Назад', 'Back') + '">' + BACK + '</button>' + (right || '') + '</div>';
 
-// ── gate: long-press 1.5 s on the Home version line toggles state.poly (SPEC §0) ──
-export function setPoly(on){ update(s => { s.poly = !!on; }); buzz('win'); toast(on ? L('Полиглот включён', 'Polyglot on') : L('Полиглот выключен', 'Polyglot off'), { ms: 2000 }); }
-export function bindPolyGate(btn, rerender){
-  let t = 0, fired = false;
-  const clear = () => clearTimeout(t);
-  btn.addEventListener('pointerdown', () => { fired = false; clear(); t = setTimeout(() => { fired = true; setPoly(!state.poly); rerender(); }, 1500); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => btn.addEventListener(e, clear));
-  btn.addEventListener('contextmenu', e => e.preventDefault());
-  btn.addEventListener('click', e => { if(fired){ fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-}
-
 // ── Home card (SPEC §1) ──
 export function polyCard(){
-  if(!state.poly) return '';
   const l = curLesson(), p = Math.max(0, nextPart(l));
   return '<div class="pl-card"><div class="pl-row"><img src="' + coverOf(l) + '" alt="" width="64" height="48"><div class="pl-tx"><p class="lab">' + PK + L('Полиглот', 'Polyglot') + '</p>' +
     '<b>' + L('Урок ', 'Lesson ') + (l + 1) + ' · ' + esc(lt(l)) + '</b><small>' + L('Часть ', 'Part ') + (p + 1) + ' · ' + partDone(l, p) + L(' из ', ' of ') + phr(partN(l, p)) + '</small></div></div>' +
@@ -44,7 +31,6 @@ export function bindPolyCard(app){
 }
 // ── Stats row (SPEC §10): minutes, outside the ring and the streak ──
 export function polyStatsHTML(per, dur){
-  if(!state.poly) return '';
   const from = per === 'day' ? dstr() : per === 'week' ? dstr(-6) : per === 'month' ? dstr(-29) : dstr(-364);
   if(!secSince(from)) return '';   // AD build1: hidden while the period has no Polyglot time
   return '<div class="srows pl-st"><div class="srow"><span>' + PK + L('Полиглот', 'Polyglot') + '</span><b>' + dur(secSince(from)) + '</b></div></div>';

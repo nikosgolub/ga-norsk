@@ -1,26 +1,26 @@
 // Home, direction C: day block (ring 72 + minutes), path as a vertical thread with the current dialog expanded.
-import { DIALOGS } from '../data/dialogs.js?v=86500d8477';
-import { cover } from '../data/covers.js?v=86500d8477';
-import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=86500d8477';
-import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, dlgTotal, lastTask, examOf } from '../core/path.js?v=86500d8477';
-import { TASK_LABEL } from './hub.js?v=86500d8477';
-import { ringSVG, setRing } from '../core/ring.js?v=86500d8477';
-import { GA_LOGO } from '../core/logo.js?v=86500d8477';
-import * as P from '../core/player.js?v=86500d8477';
-import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=86500d8477';
-import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=86500d8477';
-import { number, dayDone, fracCur } from '../core/blocks.js?v=86500d8477';
-import { register, go, rerender } from '../core/router.js?v=86500d8477';
-import { toggleTheme } from '../core/theme.js?v=86500d8477';
-import { state, update } from '../core/store.js?v=86500d8477';
-import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=86500d8477';
-import { TG, inTelegram, buzz } from '../core/tg.js?v=86500d8477';
-import * as cards from '../features/cards.js?v=86500d8477';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=86500d8477';
-import { offerRemind } from '../features/remind.js?v=86500d8477';
-import { typo } from '../core/typo.js?v=86500d8477';
-import { icon } from '../core/icons.js?v=86500d8477';
-import { polyCard, bindPolyCard, bindPolyGate } from '../poly/screens.js?v=86500d8477';   // owner-only Polyglot (temporary)
+import { DIALOGS } from '../data/dialogs.js?v=bb2d237af6';
+import { cover } from '../data/covers.js?v=bb2d237af6';
+import { L, fmtDur, fmtLive, wordsN } from '../core/i18n.js?v=bb2d237af6';
+import { dlgState, currentIndex, daySec, DAY_GOAL_SEC, streak, dlgTotal, lastTask, examOf } from '../core/path.js?v=bb2d237af6';
+import { TASK_LABEL } from './hub.js?v=bb2d237af6';
+import { ringSVG, setRing } from '../core/ring.js?v=bb2d237af6';
+import { GA_LOGO } from '../core/logo.js?v=bb2d237af6';
+import * as P from '../core/player.js?v=bb2d237af6';
+import { doneItem, nextItem, bindThread, nbTitle, ruTitle, numTitle, dnSpan } from './path.js?v=bb2d237af6';
+import { stripHTML, updateStrip, blockLabel, leftText, breakNote, doneLabelHTML, doneNote, restHomeHTML, onBreak, openBreak } from './blocks.js?v=bb2d237af6';
+import { number, dayDone, fracCur } from '../core/blocks.js?v=bb2d237af6';
+import { register, go, rerender } from '../core/router.js?v=bb2d237af6';
+import { toggleTheme } from '../core/theme.js?v=bb2d237af6';
+import { state, update } from '../core/store.js?v=bb2d237af6';
+import { BUILD, VERSION, PUBLISHED } from '../core/build.js?v=bb2d237af6';
+import { TG, inTelegram, buzz } from '../core/tg.js?v=bb2d237af6';
+import * as cards from '../features/cards.js?v=bb2d237af6';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=bb2d237af6';
+import { offerRemind } from '../features/remind.js?v=bb2d237af6';
+import { typo } from '../core/typo.js?v=bb2d237af6';
+import { icon } from '../core/icons.js?v=bb2d237af6';
+import { polyCard, bindPolyCard } from '../poly/screens.js?v=bb2d237af6';   // owner-only Polyglot (temporary)
 
 // Day indicator = ring 72, stroke 9, arc = day minutes / 3 h (RINGS.md, owner 1.12)
 // HOME-CRITIQUE B3 (AD 3.12): the ring is the current half-hour (fills toward the next break, then resets); the strip keeps the whole day
@@ -98,7 +98,7 @@ register('home', app => {
   app.querySelector('#how').onclick = () => go('onboarding');
   app.querySelector('#guide').onclick = () => go('guide');
   app.querySelector('#abv').onclick = () => { buzz('tap'); whatsNew(true); };
-  bindPolyGate(app.querySelector('#abv'), rerender); bindPolyCard(app);
+  bindPolyCard(app);
   app.querySelector('#author').onclick = e => { buzz('tap'); if(inTelegram && TG.openTelegramLink){ e.preventDefault(); try{ TG.openTelegramLink(AUTHOR); }catch(x){ location.href = AUTHOR; } } };
   const gob = app.querySelector('#go');
   const resume = () => { const lt = lastTask(DIALOGS[cur].id); lt ? go('dialog', { i: cur, task: lt, autoplay: true }) : go('hub', { i: cur }); };   // B1: same path as «Продолжить» after a break

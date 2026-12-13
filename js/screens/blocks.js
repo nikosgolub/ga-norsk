@@ -1,17 +1,17 @@
 // Blocks UI: strip (Home/Listen), break / goal / rest popups, collapsed break bar.
-import { L } from '../core/i18n.js?v=86500d8477';
-import { state, update, subscribe } from '../core/store.js?v=86500d8477';
-import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=86500d8477';
-import { currentIndex, lastTask } from '../core/path.js?v=86500d8477';
-import { DIALOGS } from '../data/dialogs.js?v=86500d8477';
-import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=86500d8477';
-import { popup, popupOpen, closePopup } from '../features/popup.js?v=86500d8477';
-import * as P from '../core/player.js?v=86500d8477';
-import { ringSVG } from '../core/ring.js?v=86500d8477';
-import { confetti } from '../features/confetti.js?v=86500d8477';
-import { buzz } from '../core/tg.js?v=86500d8477';
-import { seen, markSeen } from '../features/hints.js?v=86500d8477';
-import { icon } from '../core/icons.js?v=86500d8477';
+import { L } from '../core/i18n.js?v=bb2d237af6';
+import { state, update, subscribe } from '../core/store.js?v=bb2d237af6';
+import { blk, number, dayDone, isLongAfter, breakMs, blockLen, remaining, fracCur, minLeft, BLOCKS_PER_DAY, ensureBlocks } from '../core/blocks.js?v=bb2d237af6';
+import { currentIndex, lastTask } from '../core/path.js?v=bb2d237af6';
+import { DIALOGS } from '../data/dialogs.js?v=bb2d237af6';
+import { go, goRoot, setGuard, rerender, screenName } from '../core/router.js?v=bb2d237af6';
+import { popup, popupOpen, closePopup } from '../features/popup.js?v=bb2d237af6';
+import * as P from '../core/player.js?v=bb2d237af6';
+import { ringSVG } from '../core/ring.js?v=bb2d237af6';
+import { confetti } from '../features/confetti.js?v=bb2d237af6';
+import { buzz } from '../core/tg.js?v=bb2d237af6';
+import { seen, markSeen } from '../features/hints.js?v=bb2d237af6';
+import { icon } from '../core/icons.js?v=bb2d237af6';
 
 export const blockLabel = n => (n <= BLOCKS_PER_DAY ? L('Полчаса\u00a0', 'Half-hour\u00a0') + n + L('\u00a0из\u00a0', '\u00a0of\u00a0') + BLOCKS_PER_DAY : L('Полчаса\u00a0', 'Half-hour\u00a0') + n);   // NO-BLOCK SPEC 2.12: screen-reader only, the unit has no visible name
 

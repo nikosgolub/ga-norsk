@@ -1,12 +1,12 @@
 // Polyglot engine (owner-only, temporary — plans/2026-12-13-polyglot.md, AD SPEC design-review/2026-12-13-polyglot).
 // Ported from legacy-v1: chip pool with form decoys (FORM_OF), equal word orders (time phrase front + V2 ↔ end), V2 hint.
-import { LESSONS, FORM_OF, PROPER, FINITE, SUBJ_ALL, TIME_EXPR } from './data.js?v=86500d8477';
-import { state, update } from '../core/store.js?v=86500d8477';
-import { dstr } from '../core/path.js?v=86500d8477';
-import { wordHash } from '../features/wordhash.js?v=86500d8477';
-import * as P from '../core/player.js?v=86500d8477';
-import { stopContext } from '../features/ctxaudio.js?v=86500d8477';
-import { stopWord } from '../features/wordaudio.js?v=86500d8477';
+import { LESSONS, FORM_OF, PROPER, FINITE, SUBJ_ALL, TIME_EXPR } from './data.js?v=bb2d237af6';
+import { state, update } from '../core/store.js?v=bb2d237af6';
+import { dstr } from '../core/path.js?v=bb2d237af6';
+import { wordHash } from '../features/wordhash.js?v=bb2d237af6';
+import * as P from '../core/player.js?v=bb2d237af6';
+import { stopContext } from '../features/ctxaudio.js?v=bb2d237af6';
+import { stopWord } from '../features/wordaudio.js?v=bb2d237af6';
 
 export { LESSONS };
 const PROP = new Set(PROPER), FIN = new Set(FINITE), SUBJ = new Set(SUBJ_ALL);

@@ -4,11 +4,7 @@ const V = require('fs').readFileSync(__dirname + '/../../js/core/build.js', 'utf
 run('poly', async ({ ok, page }) => {
   // gate off: no trace
   const [c0, p0] = await page(base(), { w: 393, h: 852, scheme: 'dark' }); await p0.waitForSelector('#go');
-  ok('off: no Polyglot card on Home', !(await p0.$('.pl-card')));
-  await p0.click('#abv', { delay: 1700 }); await p0.waitForSelector('.pl-card');
-  ok('long-press on the version line turns it on (card appears), no «Что нового»', !(await p0.$('.pop')) && await p0.evaluate(() => JSON.parse(localStorage.ga2_state).poly === true));
-  await p0.click('#abv', { delay: 1700 }); await p0.waitForFunction(() => !document.querySelector('.pl-card'));
-  ok('long-press again turns it off', await p0.evaluate(() => JSON.parse(localStorage.ga2_state).poly === false));
+  ok('card is on Home by default (owner 13.12: no hidden gate)', !!(await p0.waitForSelector('.pl-card').catch(() => null)));
   const e = await p0.evaluate(async V => { const E = await import('./js/poly/engine.js?v=' + V);
     const q = E.LESSONS[0].parts[0].q[0], m = E.makePool(q, 0), m4 = E.makePool({ no: 'Bilen min er ny' }, 4);
     return { n: E.LESSONS.length, tot: E.LESSONS.reduce((a, l) => a + l.parts.reduce((b, p) => b + p.q.length, 0), 0), extra: m.pool.length - m.target.length, marked: m.marked.size, mk4: [...m4.marked],
