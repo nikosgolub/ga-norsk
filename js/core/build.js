@@ -1,6 +1,6 @@
 // Build id: stamped by tools/stamp.mjs before each publish (do not edit by hand). Used to version data fetches.
 export const BUILD = 'bb2d237af6';
 // Human version (VERSION-FOOTER SPEC 1.12): 2.N + publish date, bumped by `node tools/stamp.mjs --publish` when the build changed since the last publish.
-export const VERSION = '2.62';
+export const VERSION = '2.63';
 export const PUBLISHED = '2026-12-13';
-export const PUB_BUILD = '86500d8477';
+export const PUB_BUILD = 'bb2d237af6';
